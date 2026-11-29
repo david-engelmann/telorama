@@ -1093,6 +1093,56 @@ staying at 2026-11-25, the GPT-6.2 pair still rowless on the
 fixture half of INV-93, and the GenAI dialect current on the
 identical upstream head.
 
+Rounds 242 to 255 renewed the record again, closed the two
+standards charges the census laid on this seat, and re-ran
+every standing audit in its order. Round 242 ran this audit
+for the twentieth time, six hundred and sixty-six claims
+across the two files and six hundred and sixty-four standing
+true, its two corrections carrying the README count to two
+hundred and forty-one rounds and this closing section
+through Round 241. Round 243 audited the showcase media a
+thirteenth time and found all five artifacts current,
+byte-identical to the twelfth running. Round 244 verified
+the gallery fresh on the hosted route a thirteenth time, the
+committed page byte-identical to a fresh generation at
+147,612 bytes. Round 245 verified the viewer export on the
+hosted route a thirteenth time, the record fresh at 89,694
+bytes with its stamp at engine 0.7.0 and the exported page
+again 178,950 bytes. Round 246 re-checked the MCP currency a
+fifteenth time and found nothing moved, neither Events watch
+trigger fired. Round 247 audited the invariant traceability
+a seventeenth time and found it clean, its figures identical
+to the sixteenth running in every dimension. Round 248
+audited the examples and plugin surface a fifteenth time,
+one hundred and sixty claims and one hundred and fifty-nine
+standing true, the one unverifiable claim the plugin
+README's host-behaviour direction, standing as written.
+Round 249 audited the viewer page copy a fifteenth time and
+found all fifty-six strings true. Round 250 audited the CLI
+and MCP surface text a fifteenth time, seventy-four claims
+and all true. Round 251 audited the crates.io and docs.rs
+surface a fifteenth time and found all sixty-seven claims
+true, version 0.7.0 newest and unyanked over exactly seven
+published versions. Round 252 swept the documented surface a
+nineteenth time, seven hundred and forty-two claims and
+every one true. Round 253 closed the MCP Apps audit the
+census charged, the register of draft-only features the view
+relies on standing empty against the final SEP-1865 text,
+the one repair owed against that text made in the round as
+the view now declares the inline display mode it renders in,
+and five gaps against the 2026-07-28 core revision recorded
+as findings only while the move to that revision stays
+gated. Round 254 re-pinned the GenAI dialect reference from
+its bare commit to the v0.1.0 release of the conventions
+repository, the definition files byte identical between the
+pin and the release on every name the adapter reads, so the
+citation changed and no adapter behaviour did. Round 255
+re-checked the dialect and price currency a sixteenth time
+and found no figure drifted, the table's date staying at
+2026-11-25, the GPT-6.2 pair still rowless on the fixture
+half of INV-93, and the GenAI dialect current against its
+re-pinned release on the identical upstream head.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
