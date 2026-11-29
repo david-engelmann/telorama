@@ -2339,3 +2339,7 @@ The showcase media audit ran for the twelfth time over main at the Round 230 mer
 ## Round 232: gallery freshness (2026-11-27)
 
 The gallery freshness check ran for the twelfth time over main at the Round 231 merge and found the committed gallery page byte-identical to a fresh generation. The page stands at 147,612 bytes under hash 367eb5fb on main, and a hosted regeneration on the standing evidence route, run 46232914878, reported the same byte count and the same hash after regenerating, with the working tree clean for the page and the gallery test passing. The page therefore stands exactly as the current renders produce it, as the eleventh running found before it. No text changed in this round.
+
+## Round 233: viewer export verification (2026-11-27)
+
+The viewer export verification ran for the twelfth time over main at the Round 232 merge and found the committed viewer record byte-identical to a fresh generation. The record stands at 89,694 bytes under hash 5fd3979b on main, and a hosted regeneration on the standing evidence route, run 46234343399, reported the same byte count and the same hash after regenerating, with the record test passing and the working tree clean for the record, and the record's own meta reading engine 0.7.0 across six fixtures and four sessions. The static export built in the same run again measured 178,950 bytes at its index page. The record therefore stands exactly as the current engine produces it, as the eleventh running found before it. No text changed in this round.
