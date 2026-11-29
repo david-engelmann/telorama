@@ -13,15 +13,17 @@
 //! generations added cache token attributes and a response model.
 //! The adapter reads the union of the 1.30, 1.37, and 1.41 shapes,
 //! so a span from any of those generations maps the same way. The
-//! conventions have since moved to their own repository, which
-//! cut its first standalone release, v0.1.0, on 2026-11-21, two
-//! days before this pin, so the adapter pins to that repository
-//! at commit
-//! ae8214a8f3a98786071736855093b74621174dc4 (2026-11-23), read
-//! against the released 1.41 text, plus the deltas the Round 3
-//! currency pass verified from the current sources: cache
-//! creation's new spelling gen_ai.usage.cache_write.input_tokens,
-//! the invoke_workflow operation, and the generate_content
+//! conventions have since moved to their own repository, and the
+//! adapter pins to that repository at its first standalone
+//! release, v0.1.0 (2026-11-21, commit
+//! d0e74ba6c48bcc4ded473b1828a8212f06b23753), which depends on
+//! the core conventions at v1.45.0 and keeps every stability
+//! marker at development, so the pin is to a release text and
+//! not to a settled standard. The release is read against the
+//! released 1.41 text, plus the deltas the Round 3 currency pass
+//! verified from the current sources: cache creation's new
+//! spelling gen_ai.usage.cache_write.input_tokens, the
+//! invoke_workflow operation, and the generate_content
 //! operation.
 //!
 //! Token accounting follows the house rule: reported input counts
