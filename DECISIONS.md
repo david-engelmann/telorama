@@ -2543,3 +2543,7 @@ The showcase media audit ran for the sixteenth time over main at the Round 281 m
 ## Round 283: gallery freshness (2026-11-27)
 
 The gallery freshness audit ran for the sixteenth time over main at the Round 282 merge and proved the committed gallery page still byte for byte what a fresh generation produces. The hosted evidence run 46386164851 on the scratch branch was dispatched exactly once and completed in success, its log reading 147,612 bytes and hash 367eb5fb before regeneration and the same 147,612 bytes and the same hash 367eb5fb after it, with the working tree clean for the page and the generating test passing. The scratch branch was deleted once the evidence stood. No text changed in this round.
+
+## Round 284: viewer export (2026-11-27)
+
+The viewer export audit ran for the sixteenth time over main at the Round 283 merge and proved the committed viewer record still byte for byte what a fresh generation produces. The hosted evidence run 46388755468 on the scratch branch was dispatched exactly once and completed in success, its log reading 89,694 bytes and hash 5fd3979b before regeneration and the same 89,694 bytes and the same hash 5fd3979b after it, with the record test passing, the working tree clean for the record, the engine stamp reading 0.7.0 over six fixtures and four sessions, and the static export building to an index of 178,950 bytes. The scratch branch was deleted once the evidence stood. No text changed in this round.
