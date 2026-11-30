@@ -1262,6 +1262,45 @@ time and found no figure drifted, the table's date staying at
 INV-93, and the GenAI dialect current against its re-pinned
 release on the identical upstream head.
 
+Rounds 293 to 304 renewed the record again and re-ran every
+standing audit in its order. Round 293 ran this audit for
+the twenty-fourth time, eight hundred and sixty-one claims
+across the two files and eight hundred and fifty-nine
+standing true, its two corrections carrying the README count
+to two hundred and ninety-two rounds and this closing
+section through Round 292. Round 294 audited the showcase
+media a seventeenth time and found all five artifacts
+current, byte-identical to the captures the record names.
+Round 295 verified the gallery fresh on the hosted route a
+seventeenth time, the committed page byte-identical to a
+fresh generation at 147,612 bytes. Round 296 verified the
+viewer export on the hosted route a seventeenth time, the
+record fresh at 89,694 bytes with its stamp at engine 0.7.0
+and the exported page again 178,950 bytes. Round 297 re-
+checked the MCP currency a nineteenth time and found nothing
+moved, neither Events watch trigger fired. Round 298 audited
+the invariant traceability a twenty-first time and found it
+clean, its figures identical to the twentieth running in
+every dimension. Round 299 audited the examples and plugin
+surface a nineteenth time, one hundred and sixty claims and
+one hundred and fifty-nine standing true, the one
+unverifiable claim the plugin README's host-behaviour
+direction, standing as written. Round 300 audited the viewer
+page copy a nineteenth time and found all fifty-six strings
+true. Round 301 audited the CLI and MCP surface text a
+nineteenth time, seventy-four claims and all true. Round 302
+audited the crates.io and docs.rs surface a nineteenth time
+and found all sixty-seven claims true, version 0.7.0 newest
+and unyanked over exactly seven published versions. Round
+303 swept the documented surface a twenty-third time, nine
+hundred and thirty-eight claims across the thirty-five
+documents under docs and every one true. Round 304 re-
+checked the dialect and price currency a twentieth time and
+found no figure drifted, the table's date staying at
+2026-11-25, the GPT-6.2 pair still rowless on the fixture
+half of INV-93, and the GenAI dialect current against its
+re-pinned release on the identical upstream head.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
