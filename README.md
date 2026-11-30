@@ -11,7 +11,11 @@
 
 An AI agent describes the diagram it wants in a small structured document called a scene spec. telorama checks the spec against a set of honesty rules, works out the geometry itself, and renders a finished diagram that can appear inside an AI chat, a pull request, or a plain file.
 
-![A live session stepping through its frames, the whole picture replaced at each turn boundary](docs/media/frames.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/frames-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/frames.gif">
+  <img alt="A live session stepping through its frames, the whole picture replaced at each turn boundary" src="docs/media/frames.gif">
+</picture>
 
 ## Quickstart
 
@@ -38,9 +42,17 @@ The [gallery](docs/gallery.html) shows every scene family rendered from the test
 - **Incident scenes** composed by telorama itself from a window of traces, picking the failing service and one exemplar trace and assembling a service map, a rate error duration summary, the exemplar waterfall, and a latency heatmap under a headline derived from the same numbers the panels print
 - **Frame streams** that turn a session into one complete scene per turn boundary, each frame showing the session only up to that turn, so an investigator can step through the run as it unfolded
 
-![An agent run diagram with its turns, model calls, and cost](docs/media/agent-run.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/agent-run-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/agent-run.png">
+  <img alt="An agent run diagram with its turns, model calls, and cost" src="docs/media/agent-run.png">
+</picture>
 
-![An agent state panel drawn from the agent's own report](docs/media/agent-state.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/agent-state-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/agent-state.png">
+  <img alt="An agent state panel drawn from the agent's own report" src="docs/media/agent-state.png">
+</picture>
 
 ## What it reads
 
@@ -57,7 +69,11 @@ The [gallery](docs/gallery.html) shows every scene family rendered from the test
 - Findings rank what an investigator should look at first in a fixed order, errors before latency before waiting before cost, each with its evidence numbers and a real exemplar from the data, and each stating evidence only and never a remedy
 - Every scene renders in a light theme or a dark one, the choice carried in the spec itself, with the dark palette checked pair by pair against contrast floors computed from its own constants and the two themes proven to differ only in color
 
-![The incident scene telorama composes for the checkout window, headed by the ranked findings strip](docs/media/incident.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/incident-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/incident.png">
+  <img alt="The incident scene telorama composes for the checkout window, headed by the ranked findings strip" src="docs/media/incident.png">
+</picture>
 
 ## How it is used
 

@@ -20,7 +20,11 @@ decision and which calls were subagents. The run's coverage block
 reports the fusion honestly, eleven log events read, six spans
 read, two spans merged into steps.
 
-![The demo session rendered as a run diagram](<../docs/media/agent-run.png>)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/media/agent-run-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/media/agent-run.png">
+  <img alt="The demo session rendered as a run diagram" src="../docs/media/agent-run.png">
+</picture>
 
 ## Codex
 

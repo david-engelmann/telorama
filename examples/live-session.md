@@ -14,7 +14,11 @@ telorama frames \
   --html framebook.html
 ```
 
-![The demo session stepping through its two frames](<../docs/media/frames.gif>)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/media/frames-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="../docs/media/frames.gif">
+  <img alt="The demo session stepping through its two frames" src="../docs/media/frames.gif">
+</picture>
 
 The output file carries one JSON payload per frame. Each payload
 names its frame number, how many turns it covers, the frame's

@@ -4,7 +4,11 @@ The command line tool of the telorama visualization engine. It reads a scene spe
 
 Install it with cargo install telorama. The same engine runs as an MCP server from the telorama-mcp crate, and the project packages that server for Claude Code together with an agent skill.
 
-![A live session stepping through its frames](https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/frames.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/frames-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/frames.gif">
+  <img alt="A live session stepping through its frames" src="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/frames.gif">
+</picture>
 
 The project lives at https://github.com/david-engelmann/telorama, where the gallery shows every scene family rendered from the test fixtures.
 
