@@ -1,0 +1,25 @@
+name: gen-goldens
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          components: rustfmt, clippy
+      - name: Regenerate the gallery page
+        run: UPDATE_GALLERY=1 cargo test -p telorama-svg --test gallery_tests -- --nocapture
+      - name: Commit only the gallery page back
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/gallery.html
+          echo "STATUS_BEGIN"
+          git status --porcelain
+          echo "STATUS_END"
+          git commit -m "Round 317: regenerate the gallery with both themes" -m "Signed-off-by: David Engelmann <81196676+david-engelmann@users.noreply.github.com>"
+          git push
