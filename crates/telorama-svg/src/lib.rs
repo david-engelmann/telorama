@@ -2885,11 +2885,15 @@ pub fn standalone_html(title: &str, svg: &str) -> String {
 }
 
 /// Wrap a rendered SVG in a standalone HTML document painted with
-/// the given palette, so a dark scene exports as a dark page.
+/// the given palette, so a dark scene exports as a dark page. The
+/// document declares the palette's own color scheme, so the host's
+/// chrome is drawn for the scheme the page actually paints.
 pub fn standalone_html_themed(title: &str, svg: &str, palette: &Palette) -> String {
     format!(
-        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>{}</title>\n<style>body{{margin:0;background:{};color:{};font-family:system-ui,sans-serif}}main{{max-width:1000px;margin:0 auto;padding:24px}}svg{{width:100%;height:auto}}</style>\n</head>\n<body>\n<main>\n{}</main>\n</body>\n</html>\n",
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"color-scheme\" content=\"{}\">\n<title>{}</title>\n<style>:root{{color-scheme:{}}}body{{margin:0;background:{};color:{};font-family:system-ui,sans-serif}}main{{max-width:1000px;margin:0 auto;padding:24px}}svg{{width:100%;height:auto}}</style>\n</head>\n<body>\n<main>\n{}</main>\n</body>\n</html>\n",
+        if palette.dark { "dark" } else { "light" },
         escape_xml(title),
+        if palette.dark { "dark" } else { "light" },
         palette.background,
         palette.ink,
         svg

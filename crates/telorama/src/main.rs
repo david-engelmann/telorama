@@ -392,7 +392,7 @@ fn cmd_frames(args: &[String]) -> Result<String, String> {
     let mut summary = format!("wrote {} frames to {}\n", frames.len(), out_path);
     if let Some(html_path) = flag(args, "--html")? {
         let doc = format!(
-            "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Session {} frames</title></head>\n<body>\n<h1>Session {} · {} frames</h1>\n{}</body>\n</html>\n",
+            "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Session {} frames</title><style>:root{color-scheme:light}body{background:#FFFFFF}</style></head>\n<body>\n<h1>Session {} · {} frames</h1>\n{}</body>\n</html>\n",
             escape_html(&run.session_id),
             escape_html(&run.session_id),
             frames.len(),

@@ -427,6 +427,25 @@ fn html_export_wraps_the_svg_without_external_references() {
     );
     assert!(!html.contains("href="), "no external links");
     assert!(!html.contains("src="), "no external assets");
+    assert!(
+        html.contains("color-scheme:light"),
+        "the light export declares its scheme"
+    );
+    let (mut dark_scene, dark_spans) = load("checkout_scene.json", "otel-demo-checkout.json");
+    dark_scene.theme = telorama_scene::Theme::Dark;
+    let dark_data = telorama_svg::SceneData {
+        spans: &dark_spans,
+        stacks: &[],
+        agent_run: None,
+        agent_state: &[],
+        findings: &[],
+    };
+    let dark_html =
+        telorama_svg::render_scene_html(&dark_scene, &dark_data).expect("dark html must render");
+    assert!(
+        dark_html.contains("color-scheme:dark"),
+        "the dark export declares its scheme"
+    );
 }
 
 #[test]
