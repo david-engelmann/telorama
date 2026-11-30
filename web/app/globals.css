@@ -5,6 +5,7 @@
   --line: #d8dde2;
   --ground: #f4f5f2;
   --card: #ffffff;
+  --scene-ground: #ffffff;
   --band: #101418;
   --band-ink: #e8ecf0;
   --accent: #0072b2;
@@ -21,6 +22,7 @@
     --line: #3a3a3a;
     --ground: #121212;
     --card: #1e1e1e;
+    --scene-ground: #ffffff;
     --accent: #56b4e9;
     --kind-errors: #ee8434;
     --kind-latency: #e69f00;
@@ -192,7 +194,7 @@ main {
 }
 
 .scene {
-  background: #ffffff;
+  background: var(--scene-ground);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px;

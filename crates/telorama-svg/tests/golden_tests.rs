@@ -431,6 +431,10 @@ fn html_export_wraps_the_svg_without_external_references() {
         html.contains("color-scheme:light"),
         "the light export declares its scheme"
     );
+    assert!(
+        html.contains("<meta name=\"color-scheme\" content=\"light\">"),
+        "the light export carries the scheme meta tag"
+    );
     let (mut dark_scene, dark_spans) = load("checkout_scene.json", "otel-demo-checkout.json");
     dark_scene.theme = telorama_scene::Theme::Dark;
     let dark_data = telorama_svg::SceneData {
@@ -445,6 +449,10 @@ fn html_export_wraps_the_svg_without_external_references() {
     assert!(
         dark_html.contains("color-scheme:dark"),
         "the dark export declares its scheme"
+    );
+    assert!(
+        dark_html.contains("<meta name=\"color-scheme\" content=\"dark\">"),
+        "the dark export carries the scheme meta tag"
     );
 }
 
