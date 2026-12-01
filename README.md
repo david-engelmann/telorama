@@ -121,7 +121,7 @@ The same engine also runs as an MCP server, the telorama-mcp program, speaking J
 
 ## Current state
 
-Milestones 1 through 5 are complete, and three hundred and twenty-nine rounds of the perfection roadmap have followed them.
+Milestones 1 through 5 are complete, and three hundred and forty-one rounds of the perfection roadmap have followed them.
 
 - The scene spec, the honesty validator, the field system of units and thresholds, the OTLP trace and profile readers, the session adapters for Claude Code, Codex, GenAI, and OpenInference, the deterministic SVG renderer, the standalone HTML export, the MCP server with its interactive view, incident composition, the Claude Code plugin and agent skill packaging, and worked examples are in place
 - The live observability milestone is landed on top of that static core, with renders carrying a ranked investigation layer whose findings derive from the same numbers the panels print
