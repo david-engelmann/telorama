@@ -1301,6 +1301,60 @@ found no figure drifted, the table's date staying at
 half of INV-93, and the GenAI dialect current against its
 re-pinned release on the identical upstream head.
 
+Rounds 305 to 317 renewed the record again, re-running every
+standing audit in its order through Round 316 and closing with a
+build round. Round 305 ran this audit for the twenty-fifth time,
+nine hundred and three claims across the two files and nine
+hundred and one standing true, its two corrections carrying the
+README count to three hundred and four rounds and this closing
+section through Round 304. Round 306 audited the showcase media
+an eighteenth time and found all five artifacts current, byte-
+identical to the captures the record names. Round 307 verified
+the gallery fresh on the hosted route an eighteenth time, the
+committed page byte-identical to a fresh generation at 147,612
+bytes. Round 308 verified the viewer export on the hosted route
+an eighteenth time, the record fresh at 89,694 bytes with its
+stamp at engine 0.7.0 and the exported page again 178,950 bytes.
+Round 309 re-checked the MCP currency a twentieth time and found
+nothing moved, neither Events watch trigger fired. Round 310
+audited the invariant traceability a twenty-second time and found
+it clean, its figures identical to the twenty-first running in
+every dimension. Round 311 audited the examples and plugin
+surface a twentieth time, one hundred and sixty claims and one
+hundred and fifty-nine standing true, the one unverifiable claim
+the plugin README's host-behaviour direction, standing as
+written. Round 312 audited the viewer page copy a twentieth time
+and found all fifty-six strings true. Round 313 audited the CLI
+and MCP surface text a twentieth time, seventy-four claims and
+all true. Round 314 audited the crates.io and docs.rs surface a
+twentieth time and found all sixty-seven claims true, version
+0.7.0 newest and unyanked over exactly seven published versions.
+Round 315 swept the documented surface a twenty-fourth time, nine
+hundred and eighty claims across the thirty-five documents under
+docs and every one true. Round 316 re-checked the dialect and
+price currency a twenty-first time and found no figure drifted,
+the table's date staying at 2026-11-25, the GPT-6.2 pair still
+rowless on the fixture half of INV-93, and the GenAI dialect
+current against its re-pinned release on the identical upstream
+head. Round 317 answered David's dark-mode charge whole, ahead of
+the audit rotation, and made every public surface dual-theme, its
+four dark pictures produced from the renderer's own dark theme
+through the rasterizer the reproduction gate proved, the two
+panel pictures and the dark incident rasterized from the
+committed dark goldens, the incident's provenance corrected by
+the red team's caption read before its dark twin was derived. The
+GitHub-rendered surfaces were rewired to the theme-fragment pair
+after rendered-state verification proved the picture element
+follows the system colour scheme rather than the GitHub theme,
+and the four crate READMEs kept the picture element, its worst
+case there the light fallback. The gallery was rebuilt in both
+themes at 292,823 bytes and thirty-two cards, its shell's spacing
+and overflow faults fixed at cause, and the render-html export,
+the MCP Apps view, and the CLI framebook each gained their
+colour-scheme declaration. The spec review and the standards
+review approved, their minor findings repaired in one commit, and
+the red team's one major finding was repaired in the same pass.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
