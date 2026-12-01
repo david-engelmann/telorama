@@ -1478,6 +1478,48 @@ the fixture half of INV-93, and the GenAI dialect current in
 the strongest form against its re-pinned release on the
 identical upstream head.
 
+Rounds 354 to 365 renewed the record again and re-ran every
+standing audit in its order. Round 354 ran this audit for the
+twenty-ninth time, one thousand and eighty-seven claims across
+the two files and one thousand and eighty-five standing true,
+its two corrections carrying the README count to three hundred
+and fifty-three rounds and this closing section through Round
+353. Round 355 audited the showcase media a twenty-second time
+and found all nine artifacts standing confirmed at their
+recorded blobs, sizes, and dimensions, the five standing files
+byte-identical to the twenty-first running and the four dark
+files to their Round 317 landing, with the frame censuses
+exact. Round 356 verified the gallery fresh on the hosted route
+a twenty-third time, the committed page byte-identical to a
+fresh generation at 292,823 bytes and thirty-two cards. Round
+357 verified the viewer export on the hosted route a twenty-
+fourth time, the record fresh at 89,694 bytes with its stamp at
+engine 0.7.0 and the exported page again 178,950 bytes. Round
+358 re-checked the MCP currency a twenty-fourth time and found
+nothing moved, neither Events watch trigger fired, and the gap
+register against the newer core standing at five. Round 359
+audited the invariant traceability a twenty-sixth time and
+found no defects, its figures identical to the twenty-fifth
+running in every dimension. Round 360 audited the examples and
+plugin surface a twenty-fourth time, one hundred and sixty
+claims and one hundred and fifty-nine standing true, the one
+unverifiable claim the plugin README's host-behaviour
+direction, standing as written. Round 361 audited the viewer
+page copy a twenty-fourth time and found all fifty-six strings
+true. Round 362 audited the CLI and MCP surface text a twenty-
+fourth time, seventy-four claims and all true. Round 363
+audited the crates.io and docs.rs surface a twenty-fourth time
+and found all sixty-seven claims true, version 0.7.0 newest and
+unyanked over exactly seven published versions. Round 364 swept
+the documented surface a twenty-eighth time, one thousand one
+hundred and sixty-seven claims across the thirty-five documents
+under docs and every one true. Round 365 re-checked the dialect
+and price currency a twenty-fifth time and found no figure
+drifted, the table's date staying at 2026-11-25, the GPT-6.2
+pair still rowless on the fixture half of INV-93, and the GenAI
+dialect current in the strongest form against its re-pinned
+release on the identical upstream head.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
