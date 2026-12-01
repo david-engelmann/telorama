@@ -16,13 +16,44 @@ An AI agent describes the diagram it wants in a small structured document called
 
 ## Quickstart
 
+Install the command line tool and the MCP server from crates.io.
+
 ```text
 cargo install telorama
 cargo install telorama-mcp
-telorama render --scene scene.json --traces traces.json --out scene.svg
-telorama validate scene.json
-telorama inspect traces.json
 ```
+
+### A first run from a clone
+
+These commands run from the repository root against the nine-span checkout trace the test suite uses. They inspect the export, validate a scene spec written against it, and render that scene.
+
+```sh
+git clone https://github.com/david-engelmann/telorama
+cd telorama
+cargo run -q -p telorama -- inspect tests/fixtures/otel-demo-checkout.json
+cargo run -q -p telorama -- validate tests/fixtures/scenes/checkout_scene.json
+cargo run -q -p telorama -- render --scene tests/fixtures/scenes/checkout_scene.json --traces tests/fixtures/otel-demo-checkout.json --out checkout.svg
+```
+
+The standard output, captured from a clean clone at the pinned toolchain.
+
+```text
+spans: 9
+traces: 1
+window: 2026-11-16T14:30:00Z .. 2026-11-16T14:30:00Z
+service checkout: 2 spans, 0 errors
+service currency: 1 spans, 0 errors
+service email: 1 spans, 1 errors
+service frontend: 1 spans, 0 errors
+service inventory: 1 spans, 0 errors
+service payment: 1 spans, 0 errors
+service product-catalog: 1 spans, 0 errors
+service shipping: 1 spans, 0 errors
+valid: Checkout trace 4bf92f35 (3 panels, 1 data sources)
+wrote checkout.svg (15480 bytes, fnv1a64 12bfcca72b2e2888)
+```
+
+Open `checkout.svg` in a browser to see the ranked findings strip, the waterfall over the trace, the p95 duration stat, and the rate error duration row, with the email span marked as the one error. The [trace walkthrough](examples/trace-investigation.md) reads that render panel by panel.
 
 The [gallery](docs/gallery.html) shows every scene family rendered from the test fixtures, each carrying the findings the investigation layer reports for its data. The verdict viewer in the web directory renders one recorded investigation end to end, and its [scene reel](docs/media/viewer-reel.mp4) is a recording of the page itself, walked through its sessions frame by frame with the page's own controls.
 
@@ -98,6 +129,14 @@ Milestones 1 through 5 are complete, and three hundred and sixty-five rounds of 
 - The dialect adapters and the price table are kept current against the conventions as they move, and the engine is proven at ten thousand spans and a hundred thousand samples against wall-clock ceilings set from its own measured runs
 - Every public item in the library crates carries a doc comment under a deny gate, every derivation terminates on cyclic input, and agent runs nest under a stated budget of 512 subagent levels that the session builders enforce by refusing a deeper session whole
 - The command line and the MCP server rank the same findings over the same inputs for the same session, every crate carries full package metadata, and all five crates are published on crates.io at version 0.7.0
+
+## Documentation
+
+- [Worked examples](examples/README.md) for a trace investigation, agent sessions in all four dialects, an incident scene, and a live session frame stream
+- [Gallery](docs/gallery.html) of every scene family rendered from the test fixtures
+- [Invariants](docs/INVARIANTS.md) telorama holds, each traced to the test or record that enforces it
+- [Roadmap](docs/ROADMAP.md) and the [decision record](DECISIONS.md) for how the project got here
+- [API reference](https://docs.rs/telorama) on docs.rs
 
 ## Licence
 
