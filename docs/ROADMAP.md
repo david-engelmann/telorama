@@ -1395,6 +1395,46 @@ fixture half of INV-93, and the GenAI dialect current in the
 strongest form against its re-pinned release on the identical
 upstream head.
 
+Rounds 330 to 341 renewed the record again and re-ran every
+standing audit in its order. Round 330 ran this audit for the
+twenty-seventh time, nine hundred and ninety-nine claims across
+the two files and nine hundred and ninety-seven standing true,
+its two corrections carrying the README count to three hundred
+and twenty-nine rounds and this closing section through Round
+329. Round 331 audited the showcase media a twentieth time and
+found all nine artifacts standing confirmed at their recorded
+blobs, sizes, and dimensions, the five standing files byte-
+identical to the nineteenth running, with the dark pictures
+graded under the corrected provenance Round 317 established.
+Round 332 verified the gallery fresh on the hosted route a
+twenty-first time, the committed page byte-identical to a fresh
+generation at 292,823 bytes and thirty-two cards. Round 333
+verified the viewer export on the hosted route a twenty-second
+time, the record fresh at 89,694 bytes with its stamp at engine
+0.7.0 and the exported page again 178,950 bytes. Round 334 re-
+checked the MCP currency a twenty-second time and found nothing
+moved, neither Events watch trigger fired. Round 335 audited the
+invariant traceability a twenty-fourth time and found it clean,
+its figures identical to the twenty-third running in every
+dimension. Round 336 audited the examples and plugin surface a
+twenty-second time, one hundred and sixty claims and one hundred
+and fifty-nine standing true, the one unverifiable claim the
+plugin README's host-behaviour direction, standing as written.
+Round 337 audited the viewer page copy a twenty-second time and
+found all fifty-six strings true. Round 338 audited the CLI and
+MCP surface text a twenty-second time, seventy-four claims and
+all true. Round 339 audited the crates.io and docs.rs surface a
+twenty-second time and found all sixty-seven claims true, version
+0.7.0 newest and unyanked over exactly seven published versions.
+Round 340 swept the documented surface a twenty-sixth time, one
+thousand and seventy-eight claims across the thirty-five
+documents under docs and every one true. Round 341 re-checked the
+dialect and price currency a twenty-third time and found no
+figure drifted, the table's date staying at 2026-11-25, the
+GPT-6.2 pair still rowless on the fixture half of INV-93, and the
+GenAI dialect current in the strongest form against its re-pinned
+release on the identical upstream head.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
