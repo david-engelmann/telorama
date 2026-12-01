@@ -14,7 +14,8 @@ to write the spec to a file and `--render` to write the rendered
 SVG alongside it. The same composition is available over MCP as
 the `incident_scene` tool.
 
-![The incident scene composed for the checkout window](<../docs/media/incident.png>)
+<img alt="The incident scene composed for the checkout window" src="../docs/media/incident.png#gh-light-mode-only">
+<img alt="The incident scene composed for the checkout window" src="../docs/media/incident-dark.png#gh-dark-mode-only">
 
 ## What the template composes
 

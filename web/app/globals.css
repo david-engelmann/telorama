@@ -1,9 +1,11 @@
 :root {
+  color-scheme: light dark;
   --ink: #1a1d21;
   --muted: #5a626b;
   --line: #d8dde2;
   --ground: #f4f5f2;
   --card: #ffffff;
+  --scene-ground: #ffffff;
   --band: #101418;
   --band-ink: #e8ecf0;
   --accent: #0072b2;
@@ -11,6 +13,22 @@
   --kind-latency: #e69f00;
   --kind-wait: #0072b2;
   --kind-cost: #009e73;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #ededed;
+    --muted: #a3a3a3;
+    --line: #3a3a3a;
+    --ground: #121212;
+    --card: #1e1e1e;
+    --scene-ground: #ffffff;
+    --accent: #56b4e9;
+    --kind-errors: #ee8434;
+    --kind-latency: #e69f00;
+    --kind-wait: #4da3d8;
+    --kind-cost: #2fbf8f;
+  }
 }
 
 * {
@@ -176,7 +194,7 @@ main {
 }
 
 .scene {
-  background: var(--card);
+  background: var(--scene-ground);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px;

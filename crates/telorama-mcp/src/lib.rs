@@ -50,8 +50,9 @@ pub const VIEW_HTML: &str = concat!(
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <title>telorama scene</title>
-<style>body{margin:0;background:#FFFFFF;color:#1A1A1A;font-family:system-ui,sans-serif}main{padding:12px}svg{width:100%;height:auto}nav{display:none;padding:8px 12px;gap:10px;align-items:center}nav button{font:inherit;padding:2px 10px}nav span{color:#555555}</style>
+<style>body{margin:0;background:#FFFFFF;color:#1A1A1A;font-family:system-ui,sans-serif}main{padding:12px}svg{width:100%;height:auto}nav{display:none;padding:8px 12px;gap:10px;align-items:center}nav button{font:inherit;padding:2px 10px}nav span{color:#555555}@media (prefers-color-scheme:dark){body{background:#121212;color:#EDEDED}nav span{color:#A3A3A3}}</style>
 </head>
 <body>
 <nav id="stepper"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></nav>
