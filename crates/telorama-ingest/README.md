@@ -4,7 +4,11 @@ The readers of the telorama visualization engine. This crate parses OpenTelemetr
 
 Four session dialects are supported. Claude Code and Codex sessions adapt from their log and span exports, and sessions recorded as spans alone map through the GenAI semantic conventions and OpenInference. Codex exports no cost of its own, so calls in that dialect are priced from the engine's own table and marked as its estimate. The GenAI adapter reads the union of the convention generations, pinned to a named commit of the conventions repository, so a span from any generation maps the same way.
 
-![An agent run diagram drawn from a recorded session](https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-run.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-run-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-run.png">
+  <img alt="An agent run diagram drawn from a recorded session" src="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-run.png">
+</picture>
 
 The project lives at https://github.com/david-engelmann/telorama, where the gallery shows every scene family rendered from the test fixtures.
 

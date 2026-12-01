@@ -130,6 +130,14 @@ fn resources_read_returns_the_app_view() {
         "the stepper shows whenever a frame stream is delivered"
     );
     assert!(
+        html.contains("<meta name=\"color-scheme\" content=\"light dark\">"),
+        "the view declares both schemes for its chrome"
+    );
+    assert!(
+        html.contains("@media (prefers-color-scheme:dark){body{background:#121212;color:#EDEDED}"),
+        "the view paints its chrome dark under a dark host"
+    );
+    assert!(
         !html.contains("transition"),
         "frames replace: the view declares no transitions"
     );

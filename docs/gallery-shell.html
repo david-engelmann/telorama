@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>telorama gallery</title>
 <style>
   :root {
+    color-scheme: light dark;
     --ink: #1a1a1a;
     --muted: #5a5a5a;
     --ground: #f4f4f2;
@@ -15,6 +17,23 @@
     --header: #101418;
     --header-text: #eef3f5;
     --header-muted: #b9c6cc;
+  }
+  .theme-dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #ededed;
+      --muted: #a3a3a3;
+      --ground: #121212;
+      --card: #1e1e1e;
+      --line: #3a3a3a;
+      --accent: #56b4e9;
+      --header: #0b0e11;
+      --header-text: #eef3f5;
+      --header-muted: #b9c6cc;
+    }
+    .card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+    .theme-light { display: none; }
+    .theme-dark { display: block; }
   }
   * { box-sizing: border-box; }
   body {
@@ -32,15 +51,15 @@
   header h1 { margin: 0 0 10px; font-size: 36px; font-weight: 700; }
   header p { margin: 0; max-width: 720px; font-size: 16px; line-height: 1.55; color: var(--header-muted); }
   main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 8px; }
-  .showcase { margin-bottom: 12px; }
+  .showcase { margin-bottom: 24px; }
   .showcase h2, .family {
     font-size: 21px;
     font-weight: 700;
-    margin: 34px 0 6px;
+    margin: 40px 0 8px;
     padding-left: 10px;
     border-left: 4px solid var(--accent);
   }
-  .showcase p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; max-width: 760px; }
+  .showcase p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; max-width: 760px; overflow-wrap: break-word; }
   .showcase img {
     width: 100%;
     height: auto;
@@ -48,7 +67,7 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 14px;
+    padding: 20px 22px;
   }
   .card {
     background: var(--card);
@@ -56,18 +75,23 @@
     border-radius: 10px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     padding: 20px 22px;
-    margin: 18px 0;
+    margin: 16px 0;
   }
-  .card h3 { margin: 0 0 4px; font-size: 17px; }
-  .card .question { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .card h3 { margin: 0 0 4px; font-size: 17px; overflow-wrap: break-word; }
+  .card .question { margin: 0 0 14px; color: var(--muted); font-size: 14px; overflow-wrap: break-word; }
   .card .scene svg { width: 100%; height: auto; display: block; }
   footer {
     max-width: 1080px;
     margin: 0 auto;
-    padding: 18px 24px 42px;
+    padding: 24px 24px 42px;
     color: var(--muted);
     font-size: 13px;
     line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  @media (max-width: 640px) {
+    header { padding: 36px 20px 30px; }
+    header h1 { font-size: 30px; }
   }
 </style>
 </head>
@@ -82,12 +106,25 @@
   <div class="showcase">
     <h2>A session, frame by frame</h2>
     <p>A live agent session stepping through its frames. The whole picture is replaced at each turn boundary, the way the live view works, and each frame is a complete deterministic render of the turns that exist at that moment.</p>
-    <img src="media/frames.gif" alt="A live session stepping through its frames, the whole picture replaced at each turn boundary">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="media/frames-dark.gif">
+      <source media="(prefers-color-scheme: light)" srcset="media/frames.gif">
+      <img src="media/frames.gif" alt="A live session stepping through its frames, the whole picture replaced at each turn boundary">
+    </picture>
     <h2>An incident, composed</h2>
     <p>The incident composition over the checkout traces. The engine picks the failing service, builds the scene that explains it, and the investigation layer puts its findings strip at the head of the picture.</p>
-    <img src="media/incident.png" alt="The incident composition over the checkout traces with the findings strip at its head">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="media/incident-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="media/incident.png">
+      <img src="media/incident.png" alt="The incident composition over the checkout traces with the findings strip at its head">
+    </picture>
   </div>
+<div class="theme-light">
 <!--GALLERY_SECTIONS-->
+</div>
+<div class="theme-dark">
+<!--GALLERY_SECTIONS_DARK-->
+</div>
 </main>
 <footer>
   Every picture on this page is the renderer's own output, produced through the same render path the tools use. A test in the repository re-derives each picture and fails if this page ever drifts from the current renders.

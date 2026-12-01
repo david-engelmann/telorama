@@ -4,7 +4,8 @@ This directory packages telorama for Claude Code as a plugin. It
 registers the telorama MCP server and ships the telorama skill,
 which teaches an agent when to render what.
 
-![An agent state panel drawn from a working agent's own report](<../docs/media/agent-state.png>)
+<img alt="An agent state panel drawn from a working agent's own report" src="../docs/media/agent-state.png#gh-light-mode-only">
+<img alt="An agent state panel drawn from a working agent's own report" src="../docs/media/agent-state-dark.png#gh-dark-mode-only">
 
 ## What you need first
 

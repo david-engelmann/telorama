@@ -6,7 +6,11 @@ A render returns short text a model can read, structured figures drawn from the 
 
 Install it with cargo install telorama-mcp. The project packages the server for Claude Code together with a skill that teaches an agent when to render what.
 
-![An agent state panel drawn from a working agent's own report](https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-state.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-state-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-state.png">
+  <img alt="An agent state panel drawn from a working agent's own report" src="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-state.png">
+</picture>
 
 The project lives at https://github.com/david-engelmann/telorama, where the gallery shows every scene family rendered from the test fixtures.
 

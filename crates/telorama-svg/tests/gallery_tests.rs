@@ -3,9 +3,12 @@
 //! at docs/gallery-shell.html and one render per golden scene
 //! family, each through the tool render path, so the findings
 //! strip is drawn in whenever the investigation layer finds
-//! something. Run with UPDATE_GALLERY=1 it writes the assembled
-//! page. Run normally it asserts the committed page is that
-//! assembly, byte for byte.
+//! something. Every section is assembled twice, once in the
+//! light theme and once in the dark, and the shell shows the
+//! body matching the reader's color scheme. Run with
+//! UPDATE_GALLERY=1 it writes the assembled page. Run normally
+//! it asserts the committed page is that assembly, byte for
+//! byte.
 //!
 //! The findings rule, stated once here because the tools wire
 //! it in several places. Every surface ranks a session's
@@ -45,6 +48,7 @@ struct Section {
     family: &'static str,
     scene: Scene,
     svg: String,
+    svg_dark: String,
 }
 
 /// Render one section through the tool render path. The
@@ -62,18 +66,25 @@ fn tool_render(
     findings_over: &[Span],
 ) -> Section {
     let findings = telorama_scene::investigate(findings_over, run, scene.context.range.seconds());
-    let svg = telorama_svg::render_scene_with_data(
-        &scene,
-        &telorama_svg::SceneData {
-            spans,
-            stacks,
-            agent_run: run,
-            agent_state: state,
-            findings: &findings,
-        },
-    )
-    .expect("gallery scene must render");
-    Section { family, scene, svg }
+    let data = telorama_svg::SceneData {
+        spans,
+        stacks,
+        agent_run: run,
+        agent_state: state,
+        findings: &findings,
+    };
+    let svg =
+        telorama_svg::render_scene_with_data(&scene, &data).expect("gallery scene must render");
+    let mut dark_scene = scene.clone();
+    dark_scene.theme = telorama_scene::Theme::Dark;
+    let svg_dark = telorama_svg::render_scene_with_data(&dark_scene, &data)
+        .expect("gallery scene must render in the dark theme");
+    Section {
+        family,
+        scene,
+        svg,
+        svg_dark,
+    }
 }
 
 fn trace_section(family: &'static str, scene_file: &str, traces_file: &str) -> Section {
@@ -246,7 +257,7 @@ fn sections() -> Vec<Section> {
         .expect("checkout fixture must parse");
         let scene = telorama_scene::incident_scene(&spans, None, "agent")
             .expect("composition must succeed");
-        out.push(tool_render(
+        let mut section = tool_render(
             "Incident composition",
             scene,
             &spans,
@@ -254,7 +265,31 @@ fn sections() -> Vec<Section> {
             None,
             &[],
             &spans,
-        ));
+        );
+        // The composed section's dark body is recomposed with
+        // the themed constructor rather than the theme flip the
+        // fixture sections take.
+        let dark_scene = telorama_scene::incident_scene_with_theme(
+            &spans,
+            None,
+            "agent",
+            telorama_scene::Theme::Dark,
+        )
+        .expect("dark composition must succeed");
+        let findings =
+            telorama_scene::investigate(&spans, None, dark_scene.context.range.seconds());
+        section.svg_dark = telorama_svg::render_scene_with_data(
+            &dark_scene,
+            &telorama_svg::SceneData {
+                spans: &spans,
+                stacks: &[],
+                agent_run: None,
+                agent_state: &[],
+                findings: &findings,
+            },
+        )
+        .expect("dark composition must render");
+        out.push(section);
     }
     // Trace diagrams.
     out.push(trace_section(
@@ -308,11 +343,10 @@ fn sections() -> Vec<Section> {
     out
 }
 
-fn assemble_gallery() -> String {
-    let shell = workspace_file("docs/gallery-shell.html");
+fn sections_body(built: &[Section], dark: bool) -> String {
     let mut body = String::new();
     let mut last_family = "";
-    for section in sections() {
+    for section in built {
         if section.family != last_family {
             body.push_str(&format!(
                 "<h2 class=\"family\">{}</h2>\n",
@@ -324,10 +358,18 @@ fn assemble_gallery() -> String {
             "<section class=\"card\">\n<h3>{}</h3>\n<p class=\"question\">{}</p>\n<div class=\"scene\">\n{}\n</div>\n</section>\n",
             escape_html(&section.scene.title),
             escape_html(&section.scene.context.provenance.question),
-            section.svg
+            if dark { &section.svg_dark } else { &section.svg }
         ));
     }
-    shell.replace("<!--GALLERY_SECTIONS-->", &body)
+    body
+}
+
+fn assemble_gallery() -> String {
+    let shell = workspace_file("docs/gallery-shell.html");
+    let built = sections();
+    shell
+        .replace("<!--GALLERY_SECTIONS-->", &sections_body(&built, false))
+        .replace("<!--GALLERY_SECTIONS_DARK-->", &sections_body(&built, true))
 }
 
 /// Every fixture scene's title and question pair, read from
@@ -409,8 +451,8 @@ fn gallery_page_matches_the_current_renders() {
     );
     assert_eq!(
         committed.matches("<section class=\"card\">").count(),
-        built.len(),
-        "one card per built section"
+        built.len() * 2,
+        "one card per built section in each theme"
     );
     // The README's first screen links the page (INV-64).
     let readme = workspace_file("README.md");
