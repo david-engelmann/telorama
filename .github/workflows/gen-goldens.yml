@@ -1,0 +1,25 @@
+name: gen-goldens
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.0
+      - name: Record the committed gallery page
+        run: |
+          echo "BEFORE_BYTES=$(wc -c < docs/gallery.html)"
+          echo "BEFORE_HASH=$(git hash-object docs/gallery.html)"
+      - name: Regenerate the gallery page
+        run: |
+          UPDATE_GALLERY=1 cargo test -p telorama-svg --test gallery_tests gallery_page_matches_the_current_renders -- --nocapture
+      - name: Record the regenerated gallery page
+        run: |
+          echo "AFTER_BYTES=$(wc -c < docs/gallery.html)"
+          echo "AFTER_HASH=$(git hash-object docs/gallery.html)"
+          echo "GIT_STATUS_BEGIN"
+          git status --porcelain -- docs/gallery.html
+          echo "GIT_STATUS_END"
