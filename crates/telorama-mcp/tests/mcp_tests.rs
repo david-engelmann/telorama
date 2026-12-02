@@ -682,7 +682,13 @@ fn modern_ping_is_method_not_found() {
         "method": "ping",
         "params": {"_meta": modern_meta()}
     }));
-    assert_eq!(reply["error"]["code"], -32601);
+    assert_eq!(
+        reply["error"],
+        json!({
+            "code": -32601,
+            "message": "method not found: ping"
+        })
+    );
     // The legacy path keeps ping's empty result.
     let legacy = call(json!({"jsonrpc": "2.0", "id": 23, "method": "ping"}));
     assert_eq!(legacy["result"], json!({}));
@@ -700,8 +706,14 @@ fn legacy_and_modern_requests_interleave_on_one_handler() {
         "method": "initialize",
         "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}
     }));
-    assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
-    assert!(init["result"].get("resultType").is_none());
+    assert_eq!(
+        init["result"],
+        json!({
+            "protocolVersion": "2025-06-18",
+            "capabilities": {"tools": {}, "resources": {}},
+            "serverInfo": {"name": "telorama", "version": env!("CARGO_PKG_VERSION")}
+        })
+    );
     let scene = workspace_file("tests/fixtures/scenes/checkout_scene.json");
     let modern = call(json!({
         "jsonrpc": "2.0",
@@ -716,8 +728,8 @@ fn legacy_and_modern_requests_interleave_on_one_handler() {
     assert_eq!(modern["result"]["isError"], false);
     assert_eq!(modern["result"]["resultType"], "complete");
     assert_eq!(
-        modern["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
-        "telorama"
+        modern["result"]["_meta"]["io.modelcontextprotocol/serverInfo"],
+        json!({"name": "telorama", "version": env!("CARGO_PKG_VERSION")})
     );
     let bare = call(json!({
         "jsonrpc": "2.0",

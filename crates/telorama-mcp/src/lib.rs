@@ -49,6 +49,12 @@ const META_PROTOCOL_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
 const META_CLIENT_CAPABILITIES: &str = "io.modelcontextprotocol/clientCapabilities";
 const META_SERVER_INFO: &str = "io.modelcontextprotocol/serverInfo";
 
+/// The cache hints the four cacheable results carry, an hour
+/// in milliseconds and the public scope, because those payloads
+/// are constants of the compiled binary.
+const CACHE_TTL_MS: u64 = 3600000;
+const CACHE_SCOPE: &str = "public";
+
 /// The MCP Apps view: one self-contained HTML document. It speaks the
 /// app bridge (ui/initialize, then it waits for the tool result
 /// notification) and injects the SVG the render tool carried in its
@@ -150,10 +156,10 @@ pub fn handle_message(line: &str) -> Option<String> {
         .get("_meta")
         .and_then(|meta| meta.get(META_PROTOCOL_VERSION));
     let modern = declared.is_some();
-    if let Some(declared) = declared {
-        if let Some(line) = check_modern_envelope(&id, &params, declared) {
-            return Some(line);
-        }
+    if let Some(declared) = declared
+        && let Some(line) = check_modern_envelope(&id, &params, declared)
+    {
+        return Some(line);
     }
     let result = match method {
         "initialize" if !modern => Ok(json!({
@@ -239,12 +245,9 @@ fn modern_result(result: &mut Value, method: &str) {
         result["_meta"] = json!({});
     }
     result["_meta"][META_SERVER_INFO] = server_info();
-    if matches!(
-        method,
-        "server/discover" | "tools/list" | "resources/list" | "resources/read"
-    ) {
-        result["ttlMs"] = json!(3600000);
-        result["cacheScope"] = json!("public");
+    if matches!(method, "server/discover" | "tools/list" | "resources/list" | "resources/read") {
+        result["ttlMs"] = json!(CACHE_TTL_MS);
+        result["cacheScope"] = json!(CACHE_SCOPE);
     }
 }
 
