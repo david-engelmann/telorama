@@ -1520,6 +1520,54 @@ pair still rowless on the fixture half of INV-93, and the GenAI
 dialect current in the strongest form against its re-pinned
 release on the identical upstream head.
 
+Rounds 366 to 378 renewed the record again and re-ran every
+standing audit in its order. Round 366 ran this audit for the
+thirtieth time, one thousand one hundred and thirty-three
+claims across the two files and one thousand one hundred and
+thirty-one standing true, its two corrections carrying the
+README count to three hundred and sixty-five rounds and this
+closing section through Round 365. Round 367 audited the
+showcase media a twenty-third time and found all nine artifacts
+standing confirmed at their recorded blobs, sizes, and
+dimensions, the five light files byte-identical to the copies
+the twenty-second running graded and the four dark files to
+their Round 317 landing, with the final-row census exact. Round
+368 verified the gallery fresh on the hosted route a twenty-
+fourth time, the committed page byte-identical to a fresh
+generation at 292,823 bytes and thirty-two cards. Round 369
+verified the viewer export on the hosted route a twenty-fifth
+time, the record fresh at 89,694 bytes with its stamp at engine
+0.7.0 and the exported page again 178,950 bytes. Round 370
+graded the claims the Grokbot README landing had added, forty-
+five in the new text and forty-three standing true, the
+capture's provenance and the render line's figures standing
+unverifiable, and the theme-fragment wiring preserved byte for
+byte. Round 371 re-checked the MCP currency a twenty-fifth time
+and found nothing moved, neither Events watch trigger fired,
+and the gap register against the newer core standing at five.
+Round 372 audited the invariant traceability a twenty-seventh
+time and found no defects, its figures identical to the twenty-
+sixth running in every dimension. Round 373 audited the
+examples and plugin surface a twenty-fifth time, one hundred
+and sixty claims and one hundred and fifty-nine standing true,
+the one unverifiable claim the plugin README's host-behaviour
+sentence. Round 374 audited the viewer page copy a twenty-fifth
+time and found all fifty-six strings true. Round 375 audited
+the CLI and MCP surface text a twenty-fifth time, seventy-four
+claims and all true. Round 376 audited the crates.io and
+docs.rs surface a twenty-fifth time and found all sixty-seven
+claims true, version 0.7.0 newest and unyanked over exactly
+seven published versions. Round 377 swept the documented
+surface a twenty-ninth time, one thousand two hundred and
+thirteen claims across the thirty-five documents under docs and
+every one true. Round 378 re-checked the dialect and price
+currency a twenty-sixth time and found no figure drifted, the
+table's date staying at 2026-11-25, the GPT-6.2 pair still
+rowless on the fixture half of INV-93, and the GenAI dialect
+current in the strongest form against its re-pinned release,
+the upstream head advanced one commit on a lock file change
+that touches no model content.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
