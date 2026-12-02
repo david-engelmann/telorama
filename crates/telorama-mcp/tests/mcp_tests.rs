@@ -600,7 +600,35 @@ fn modern_tools_list_carries_the_envelope() {
                     "name": "telorama",
                     "version": env!("CARGO_PKG_VERSION")
                 }
-            }
+            },
+            "ttlMs": 3600000,
+            "cacheScope": "public"
+        })
+    );
+}
+
+#[test]
+fn discover_advertises_the_modern_revision() {
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 26,
+        "method": "server/discover",
+        "params": {"_meta": modern_meta()}
+    }));
+    assert_eq!(
+        reply["result"],
+        json!({
+            "resultType": "complete",
+            "supportedVersions": ["2026-07-28"],
+            "capabilities": {"tools": {}, "resources": {}},
+            "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                    "name": "telorama",
+                    "version": env!("CARGO_PKG_VERSION")
+                }
+            },
+            "ttlMs": 3600000,
+            "cacheScope": "public"
         })
     );
 }

@@ -162,6 +162,10 @@ pub fn handle_message(line: &str) -> Option<String> {
             "serverInfo": server_info()
         })),
         "ping" if !modern => Ok(json!({})),
+        "server/discover" if modern => Ok(json!({
+            "supportedVersions": [MODERN_PROTOCOL_VERSION],
+            "capabilities": server_capabilities()
+        })),
         "tools/list" => Ok(json!({"tools": tool_definitions()})),
         "tools/call" => Ok(call_tool(&params)),
         "resources/list" => Ok(json!({
@@ -178,7 +182,7 @@ pub fn handle_message(line: &str) -> Option<String> {
     match result {
         Ok(mut value) => {
             if modern {
-                modern_result(&mut value);
+                modern_result(&mut value, method);
             }
             Some(
                 serde_json::to_string(&json!({"jsonrpc": "2.0", "id": id, "result": value}))
@@ -221,16 +225,27 @@ fn check_modern_envelope(id: &Value, params: &Value, declared: &Value) -> Option
 }
 
 /// Carry the modern envelope on a result on its way out
-/// (INV-94): resultType complete, and the server identity
-/// stamped into the result's `_meta`, merged into whatever
-/// `_meta` the result already carries, which for tool results
-/// is the telorama payload keys.
-fn modern_result(result: &mut Value) {
+/// (INV-94): resultType complete, the server identity stamped
+/// into the result's `_meta`, merged into whatever `_meta` the
+/// result already carries, which for tool results is the
+/// telorama payload keys, and the cache hints on the four
+/// cacheable results. Those four payloads are constants of the
+/// compiled binary, identical for every caller and unable to
+/// change during the life of the process, so they carry the
+/// hour and the public scope the revision's examples print.
+fn modern_result(result: &mut Value, method: &str) {
     result["resultType"] = json!("complete");
     if !result["_meta"].is_object() {
         result["_meta"] = json!({});
     }
     result["_meta"][META_SERVER_INFO] = server_info();
+    if matches!(
+        method,
+        "server/discover" | "tools/list" | "resources/list" | "resources/read"
+    ) {
+        result["ttlMs"] = json!(3600000);
+        result["cacheScope"] = json!("public");
+    }
 }
 
 /// The capabilities object every answer carries, in either era.
