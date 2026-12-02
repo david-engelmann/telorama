@@ -1,0 +1,39 @@
+name: gen-goldens
+on:
+  workflow_dispatch:
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.0
+      - name: Regenerate the viewer record and report
+        run: |
+          echo BEFORE_BYTES
+          wc -c web/data/record.json
+          echo BEFORE_HASH
+          git hash-object web/data/record.json
+          UPDATE_RECORD=1 cargo test -p telorama-mcp --test viewer_record_tests viewer_record_matches_the_committed_record
+          echo RECORD_REPORT_BEGIN
+          echo AFTER_BYTES
+          wc -c web/data/record.json
+          echo AFTER_HASH
+          git hash-object web/data/record.json
+          echo RECORD_META
+          python3 -c "import json; d=json.load(open('web/data/record.json')); print('engine_version', d['record']['engine_version']); print('fixtures', len(d['record']['fixtures'])); print('sessions', len(d['sessions']))"
+          echo STATUS_BEGIN
+          git status --porcelain -- web/data/record.json
+          echo STATUS_END
+          echo RECORD_REPORT_END
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the static export and report
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          echo EXPORT_REPORT_BEGIN
+          echo INDEX_BYTES
+          wc -c out/index.html
+          echo EXPORT_REPORT_END
