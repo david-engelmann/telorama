@@ -1660,6 +1660,52 @@ pair still rowless on the fixture half of INV-93, and the
 GenAI dialect current in the strongest form against its
 re-pinned release on the identical upstream head.
 
+Rounds 404 to 415 renewed the record again and re-ran every
+standing audit in its order. Round 404 ran this audit for
+the thirty-third time, one thousand three hundred and
+forty-eight claims across the two files and one thousand
+three hundred and forty-four standing true, its two
+corrections carrying the README count to four hundred and
+three rounds and this closing section through Round 403.
+Round 405 audited the showcase media a twenty-sixth time and
+confirmed all nine artifacts at their recorded blobs, sizes,
+and dimensions, no figure moved, with the final-row census
+reproducing the standing record exactly. Round 406 verified
+the gallery fresh on the hosted route a twenty-seventh time,
+the committed page byte-identical to a fresh generation at
+292,823 bytes and thirty-two cards. Round 407 verified the
+viewer export on the hosted route a twenty-eighth time, the
+record fresh at 89,694 bytes with its stamp at engine 0.7.0
+and the exported page again 178,950 bytes. Round 408
+re-checked the MCP currency a twenty-eighth time and
+confirmed all six of its checks, neither Events watch
+trigger fired, and the gap register against the newer core
+standing at five. Round 409 audited the invariant
+traceability a thirtieth time and found no defects, every
+standing figure reproduced fresh, and both standing
+observations re-derived as recorded, the citation split
+under both of its rules and the sixty-ninth invariant's
+ceiling count at nine of its eleven scale tests. Round 410
+audited the examples and plugin surface a twenty-eighth
+time, one hundred and sixty claims and one hundred and
+fifty-nine standing true, the one unverifiable claim the
+plugin README's host-loading sentence. Round 411 audited the
+viewer page copy a twenty-eighth time and found all
+fifty-six strings true. Round 412 audited the CLI and MCP
+surface text a twenty-eighth time, seventy-four claims and
+all true. Round 413 audited the crates.io and docs.rs
+surface a twenty-eighth time and found all sixty-seven
+claims true, version 0.7.0 newest and unyanked over exactly
+seven published versions. Round 414 swept the documented
+surface a thirty-second time, one thousand three hundred and
+sixty claims across the thirty-five documents under docs and
+every one true. Round 415 re-checked the dialect and price
+currency a twenty-ninth time and found no figure moved in
+either half, the table's date staying at 2026-11-25, the
+GPT-6.2 pair still rowless on the fixture half of INV-93,
+and the GenAI dialect current in the strongest form against
+its re-pinned release on the identical upstream head.
+
 DECISIONS.md carries the record of every
 round, this one included, and stands as
 the live account of the programme.
