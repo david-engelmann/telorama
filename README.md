@@ -119,6 +119,19 @@ The validate command checks a scene spec against the schema and the honesty rule
 
 The same engine also runs as an MCP server, the telorama-mcp program, speaking JSON-RPC over standard input and output. A host connects it once and its tools validate a spec, summarize a trace export, adapt a session, build a session frame stream, compose an incident scene, and render a scene. A render returns short text the model can read, structured figures drawn from the same workings as the picture, and the picture itself for hosts that can show the interactive view. The frame stream tool hands the view every frame, and the view steps through them by replacement, and nothing in the data ever animates. One further tool exists only for that view and fetches the detail behind a single panel, so drilling down costs the model no context. The scene spec stays the same across every surface. The plugin directory packages the server for Claude Code together with a skill that teaches an agent when to render what.
 
+## Crates
+
+The workspace publishes five crates to crates.io, and the plugin directory ships the Claude Code packaging.
+
+| Package | Role |
+| --- | --- |
+| [telorama](https://crates.io/crates/telorama) | Command line front end |
+| [telorama-mcp](https://crates.io/crates/telorama-mcp) | MCP server |
+| [telorama-scene](https://crates.io/crates/telorama-scene) | Scene spec, honesty validator, and telemetry derivations |
+| [telorama-ingest](https://crates.io/crates/telorama-ingest) | OpenTelemetry file ingest |
+| [telorama-svg](https://crates.io/crates/telorama-svg) | Deterministic display list and SVG rendering |
+| [plugin](plugin) | The MCP server packaged for Claude Code, with an agent skill |
+
 ## Current state
 
 Milestones 1 through 5 are complete, and three hundred and seventy-eight rounds of the perfection roadmap have followed them.
@@ -137,6 +150,14 @@ Milestones 1 through 5 are complete, and three hundred and seventy-eight rounds 
 - [Invariants](docs/INVARIANTS.md) telorama holds, each traced to the test or record that enforces it
 - [Roadmap](docs/ROADMAP.md) and the [decision record](DECISIONS.md) for how the project got here
 - [API reference](https://docs.rs/telorama) on docs.rs
+
+## Related projects
+
+Other open source repositories by the same author.
+
+- [chronicle-lob](https://github.com/david-engelmann/chronicle-lob) is a single-threaded deterministic limit order book with a CRC32C write-ahead log and atomic snapshots.
+- [simraft-kv](https://github.com/david-engelmann/simraft-kv) is a sans-I/O Raft replicated key-value store with deterministic simulation testing.
+- [wyrd-ai](https://github.com/david-engelmann/wyrd-ai) is a Rust-first benchmark for data poisoning across pre-training, post-training, knowledge bases, and graphs.
 
 ## Licence
 
