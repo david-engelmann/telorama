@@ -245,7 +245,10 @@ fn modern_result(result: &mut Value, method: &str) {
         result["_meta"] = json!({});
     }
     result["_meta"][META_SERVER_INFO] = server_info();
-    if matches!(method, "server/discover" | "tools/list" | "resources/list" | "resources/read") {
+    if matches!(
+        method,
+        "server/discover" | "tools/list" | "resources/list" | "resources/read"
+    ) {
         result["ttlMs"] = json!(CACHE_TTL_MS);
         result["cacheScope"] = json!(CACHE_SCOPE);
     }
