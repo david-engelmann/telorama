@@ -569,3 +569,225 @@ fn the_stdio_server_answers_a_non_utf8_line_and_keeps_serving() {
             .contains("telorama")
     );
 }
+
+/// The modern envelope a 2026-07-28 request carries in its
+/// params `_meta` (INV-94): the two required fields, plus the
+/// optional client identity the server reads for nothing.
+fn modern_meta() -> Value {
+    json!({
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientInfo": {"name": "test", "version": "0"},
+        "io.modelcontextprotocol/clientCapabilities": {}
+    })
+}
+
+#[test]
+fn modern_tools_list_carries_the_envelope() {
+    let legacy = call(json!({"jsonrpc": "2.0", "id": 24, "method": "tools/list"}));
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 25,
+        "method": "tools/list",
+        "params": {"_meta": modern_meta()}
+    }));
+    assert_eq!(
+        reply["result"],
+        json!({
+            "resultType": "complete",
+            "tools": legacy["result"]["tools"],
+            "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                    "name": "telorama",
+                    "version": env!("CARGO_PKG_VERSION")
+                }
+            },
+            "ttlMs": 3600000,
+            "cacheScope": "public"
+        })
+    );
+}
+
+#[test]
+fn discover_advertises_the_modern_revision() {
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 26,
+        "method": "server/discover",
+        "params": {"_meta": modern_meta()}
+    }));
+    assert_eq!(
+        reply["result"],
+        json!({
+            "resultType": "complete",
+            "supportedVersions": ["2026-07-28"],
+            "capabilities": {"tools": {}, "resources": {}},
+            "_meta": {
+                "io.modelcontextprotocol/serverInfo": {
+                    "name": "telorama",
+                    "version": env!("CARGO_PKG_VERSION")
+                }
+            },
+            "ttlMs": 3600000,
+            "cacheScope": "public"
+        })
+    );
+}
+
+#[test]
+fn modern_request_without_capabilities_is_invalid_params() {
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 20,
+        "method": "tools/list",
+        "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
+    }));
+    assert_eq!(
+        reply["error"],
+        json!({
+            "code": -32602,
+            "message": "missing required _meta field: io.modelcontextprotocol/clientCapabilities"
+        })
+    );
+}
+
+#[test]
+fn modern_request_with_an_unknown_version_names_the_supported_set() {
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 21,
+        "method": "tools/list",
+        "params": {"_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-01-01",
+            "io.modelcontextprotocol/clientCapabilities": {}
+        }}
+    }));
+    assert_eq!(
+        reply["error"],
+        json!({
+            "code": -32022,
+            "message": "Unsupported protocol version",
+            "data": {
+                "supported": ["2026-07-28", "2025-06-18"],
+                "requested": "2026-01-01"
+            }
+        })
+    );
+}
+
+#[test]
+fn modern_ping_is_method_not_found() {
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 22,
+        "method": "ping",
+        "params": {"_meta": modern_meta()}
+    }));
+    assert_eq!(
+        reply["error"],
+        json!({
+            "code": -32601,
+            "message": "method not found: ping"
+        })
+    );
+    // The legacy path keeps ping's empty result.
+    let legacy = call(json!({"jsonrpc": "2.0", "id": 23, "method": "ping"}));
+    assert_eq!(legacy["result"], json!({}));
+}
+
+#[test]
+fn legacy_and_modern_requests_interleave_on_one_handler() {
+    // A legacy initialize, a modern tools/call, and a bare
+    // tools/call in sequence: each answer comes back in its own
+    // era's shape, because era is chosen per message and no
+    // state bleeds between eras (INV-94).
+    let init = call(json!({
+        "jsonrpc": "2.0",
+        "id": 30,
+        "method": "initialize",
+        "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test", "version": "0"}}
+    }));
+    assert_eq!(
+        init["result"],
+        json!({
+            "protocolVersion": "2025-06-18",
+            "capabilities": {"tools": {}, "resources": {}},
+            "serverInfo": {"name": "telorama", "version": env!("CARGO_PKG_VERSION")}
+        })
+    );
+    let scene = workspace_file("tests/fixtures/scenes/checkout_scene.json");
+    let modern = call(json!({
+        "jsonrpc": "2.0",
+        "id": 31,
+        "method": "tools/call",
+        "params": {
+            "name": "validate_scene",
+            "arguments": {"scene": scene.clone()},
+            "_meta": modern_meta()
+        }
+    }));
+    assert_eq!(modern["result"]["isError"], false);
+    assert_eq!(modern["result"]["resultType"], "complete");
+    assert_eq!(
+        modern["result"]["_meta"]["io.modelcontextprotocol/serverInfo"],
+        json!({"name": "telorama", "version": env!("CARGO_PKG_VERSION")})
+    );
+    let bare = call(json!({
+        "jsonrpc": "2.0",
+        "id": 32,
+        "method": "tools/call",
+        "params": {"name": "validate_scene", "arguments": {"scene": scene}}
+    }));
+    assert_eq!(bare["result"]["isError"], false);
+    assert!(bare["result"].get("resultType").is_none());
+    assert!(bare["result"].get("_meta").is_none());
+}
+
+#[test]
+fn modern_render_keeps_the_triple_contract() {
+    let scene = workspace_file("tests/fixtures/scenes/checkout_scene.json");
+    let traces = workspace_file("tests/fixtures/otel-demo-checkout.json");
+    let legacy = call_tool(
+        33,
+        "render_scene",
+        json!({"scene": scene.clone(), "traces": traces.clone()}),
+    );
+    let reply = call(json!({
+        "jsonrpc": "2.0",
+        "id": 34,
+        "method": "tools/call",
+        "params": {
+            "name": "render_scene",
+            "arguments": {"scene": scene, "traces": traces},
+            "_meta": modern_meta()
+        }
+    }));
+    let modern = reply["result"].clone();
+    // The contract inside the envelope is the legacy contract:
+    // the same text, the same structuredContent, the same SVG.
+    assert_eq!(modern["content"], legacy["content"]);
+    assert_eq!(modern["structuredContent"], legacy["structuredContent"]);
+    assert_eq!(
+        modern["_meta"]["telorama/svg"],
+        legacy["_meta"]["telorama/svg"]
+    );
+    // Only the envelope fields differ.
+    assert_eq!(modern["resultType"], "complete");
+    assert_eq!(
+        modern["_meta"]["io.modelcontextprotocol/serverInfo"],
+        json!({"name": "telorama", "version": env!("CARGO_PKG_VERSION")})
+    );
+    assert!(
+        modern.get("ttlMs").is_none(),
+        "tools/call is not a cacheable result"
+    );
+    let mut stripped = modern.clone();
+    stripped
+        .as_object_mut()
+        .expect("result object")
+        .remove("resultType");
+    stripped["_meta"]
+        .as_object_mut()
+        .expect("meta object")
+        .remove("io.modelcontextprotocol/serverInfo");
+    assert_eq!(stripped, legacy);
+}

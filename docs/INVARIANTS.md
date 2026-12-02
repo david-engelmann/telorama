@@ -261,6 +261,24 @@ later milestones are marked as validator-side.
   summaries, so the view and the picture never disagree.
   Enforced by mcp_tests tools_list_links_the_view_and_hides_the_drilldown
   and mcp_tests panel_detail_drills_into_one_panel.
+- INV-94. The MCP server is dual-era. It answers the
+  legacy initialize handshake at revision 2025-06-18
+  exactly as it always has, and it answers any request
+  whose _meta declares revision 2026-07-28 under that
+  revision's rules, with server/discover implemented,
+  the supported set named in the version error, and
+  resultType and the serverInfo stamp carried on every
+  modern result. Era is chosen per message from the
+  message's own shape, and the server keeps no state
+  between messages in either era.
+  Enforced by mcp_tests discover_advertises_the_modern_revision,
+  mcp_tests modern_tools_list_carries_the_envelope, mcp_tests
+  modern_request_without_capabilities_is_invalid_params,
+  mcp_tests
+  modern_request_with_an_unknown_version_names_the_supported_set,
+  mcp_tests modern_ping_is_method_not_found, mcp_tests
+  legacy_and_modern_requests_interleave_on_one_handler, and
+  mcp_tests modern_render_keeps_the_triple_contract.
 
 ## Span dialects (telorama-ingest span_dialects)
 

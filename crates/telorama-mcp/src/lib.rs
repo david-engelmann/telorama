@@ -38,8 +38,22 @@ use telorama_scene::{
 /// The MCP Apps view resource the render tool links to.
 pub const VIEW_URI: &str = "ui://telorama/scene";
 
-const PROTOCOL_VERSION: &str = "2025-06-18";
+const LEGACY_PROTOCOL_VERSION: &str = "2025-06-18";
+const MODERN_PROTOCOL_VERSION: &str = "2026-07-28";
 const VIEW_MIME: &str = "text/html;profile=mcp-app";
+
+/// The reserved `_meta` keys of the modern envelope: the two
+/// required fields a modern request carries in its params, and
+/// the server identity stamp every modern result carries back.
+const META_PROTOCOL_VERSION: &str = "io.modelcontextprotocol/protocolVersion";
+const META_CLIENT_CAPABILITIES: &str = "io.modelcontextprotocol/clientCapabilities";
+const META_SERVER_INFO: &str = "io.modelcontextprotocol/serverInfo";
+
+/// The cache hints the four cacheable results carry, an hour
+/// in milliseconds and the public scope, because those payloads
+/// are constants of the compiled binary.
+const CACHE_TTL_MS: u64 = 3600000;
+const CACHE_SCOPE: &str = "public";
 
 /// The MCP Apps view: one self-contained HTML document. It speaks the
 /// app bridge (ui/initialize, then it waits for the tool result
@@ -133,13 +147,31 @@ pub fn handle_message(line: &str) -> Option<String> {
     id.as_ref()?;
     let id = id.expect("checked above");
     let params = msg.get("params").cloned().unwrap_or(Value::Null);
+    // Era is chosen per message, from the message's own shape
+    // (INV-94): a request whose params carry the modern envelope
+    // in `_meta` takes the modern path, and every other request,
+    // the initialize handshake included, takes the legacy path,
+    // which is the behaviour the server has always had.
+    let declared = params
+        .get("_meta")
+        .and_then(|meta| meta.get(META_PROTOCOL_VERSION));
+    let modern = declared.is_some();
+    if let Some(declared) = declared
+        && let Some(line) = check_modern_envelope(&id, &params, declared)
+    {
+        return Some(line);
+    }
     let result = match method {
-        "initialize" => Ok(json!({
-            "protocolVersion": PROTOCOL_VERSION,
-            "capabilities": {"tools": {}, "resources": {}},
-            "serverInfo": {"name": "telorama", "version": env!("CARGO_PKG_VERSION")}
+        "initialize" if !modern => Ok(json!({
+            "protocolVersion": LEGACY_PROTOCOL_VERSION,
+            "capabilities": server_capabilities(),
+            "serverInfo": server_info()
         })),
-        "ping" => Ok(json!({})),
+        "ping" if !modern => Ok(json!({})),
+        "server/discover" if modern => Ok(json!({
+            "supportedVersions": [MODERN_PROTOCOL_VERSION],
+            "capabilities": server_capabilities()
+        })),
         "tools/list" => Ok(json!({"tools": tool_definitions()})),
         "tools/call" => Ok(call_tool(&params)),
         "resources/list" => Ok(json!({
@@ -154,12 +186,83 @@ pub fn handle_message(line: &str) -> Option<String> {
         _ => Err((-32601, format!("method not found: {method}"))),
     };
     match result {
-        Ok(value) => Some(
-            serde_json::to_string(&json!({"jsonrpc": "2.0", "id": id, "result": value}))
-                .expect("response must serialize"),
-        ),
+        Ok(mut value) => {
+            if modern {
+                modern_result(&mut value, method);
+            }
+            Some(
+                serde_json::to_string(&json!({"jsonrpc": "2.0", "id": id, "result": value}))
+                    .expect("response must serialize"),
+            )
+        }
         Err((code, message)) => Some(error_line(id, code, &message)),
     }
+}
+
+/// Validate the modern envelope a request carries in its
+/// `_meta`. Returns the error line to answer with, or None when
+/// the envelope is well formed: both required fields present,
+/// and the declared revision the modern one this server
+/// implements. The clientInfo field is read for nothing and
+/// required for nothing, and the capabilities object is read
+/// only for presence, because the server relies on no client
+/// capability at all.
+fn check_modern_envelope(id: &Value, params: &Value, declared: &Value) -> Option<String> {
+    let meta = params.get("_meta").expect("the envelope rides in _meta");
+    if meta.get(META_CLIENT_CAPABILITIES).is_none() {
+        return Some(error_line(
+            id.clone(),
+            -32602,
+            &format!("missing required _meta field: {META_CLIENT_CAPABILITIES}"),
+        ));
+    }
+    if declared.as_str() != Some(MODERN_PROTOCOL_VERSION) {
+        return Some(error_line_with_data(
+            id.clone(),
+            -32022,
+            "Unsupported protocol version",
+            json!({
+                "supported": [MODERN_PROTOCOL_VERSION, LEGACY_PROTOCOL_VERSION],
+                "requested": declared
+            }),
+        ));
+    }
+    None
+}
+
+/// Carry the modern envelope on a result on its way out
+/// (INV-94): resultType complete, the server identity stamped
+/// into the result's `_meta`, merged into whatever `_meta` the
+/// result already carries, which for tool results is the
+/// telorama payload keys, and the cache hints on the four
+/// cacheable results. Those four payloads are constants of the
+/// compiled binary, identical for every caller and unable to
+/// change during the life of the process, so they carry the
+/// hour and the public scope the revision's examples print.
+fn modern_result(result: &mut Value, method: &str) {
+    result["resultType"] = json!("complete");
+    if !result["_meta"].is_object() {
+        result["_meta"] = json!({});
+    }
+    result["_meta"][META_SERVER_INFO] = server_info();
+    if matches!(
+        method,
+        "server/discover" | "tools/list" | "resources/list" | "resources/read"
+    ) {
+        result["ttlMs"] = json!(CACHE_TTL_MS);
+        result["cacheScope"] = json!(CACHE_SCOPE);
+    }
+}
+
+/// The capabilities object every answer carries, in either era.
+fn server_capabilities() -> Value {
+    json!({"tools": {}, "resources": {}})
+}
+
+/// The server identity: the initialize answer's serverInfo,
+/// and the stamp every modern result carries in its `_meta`.
+fn server_info() -> Value {
+    json!({"name": "telorama", "version": env!("CARGO_PKG_VERSION")})
 }
 
 fn error_line(id: Value, code: i64, message: &str) -> String {
@@ -167,6 +270,15 @@ fn error_line(id: Value, code: i64, message: &str) -> String {
         "jsonrpc": "2.0",
         "id": id,
         "error": {"code": code, "message": message}
+    }))
+    .expect("error response must serialize")
+}
+
+fn error_line_with_data(id: Value, code: i64, message: &str, data: Value) -> String {
+    serde_json::to_string(&json!({
+        "jsonrpc": "2.0",
+        "id": id,
+        "error": {"code": code, "message": message, "data": data}
     }))
     .expect("error response must serialize")
 }
