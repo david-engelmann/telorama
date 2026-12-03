@@ -151,7 +151,7 @@ supply geometry, decimals or CSS (the Flint and Grafana-JSON lesson).
 2. Licence MIT OR Apache-2.0.
 3. Rust 2024 edition, latest stable pinned via rust-toolchain.toml,
    Cargo.lock committed.
-4. Dependency discipline per the fleet rule: core crates dependency-light;
+4. Dependency discipline: core crates dependency-light;
    named exceptions are serde (spec), fontdb and harfrust (text), petgraph
    (graph model); HTTP and MCP machinery lives in the server crate only.
 5. Determinism law: byte-identical output for identical spec, data and
@@ -159,10 +159,10 @@ supply geometry, decimals or CSS (the Flint and Grafana-JSON lesson).
 6. Realistic-data testing: OTel Demo traces and sanitized recorded Claude
    Code and Codex session telemetry as fixtures; no private data in the repo.
 7. docs/INVARIANTS.md with one-to-one invariant traceability; DECISIONS.md
-   immutable inside the seat once locked; deviations escalate to Main Muse.
+   immutable once locked; deviations escalate to the owner.
 8. Seed and sweep discipline adapted: the golden corpus plus property tests
    over the derivations (conservation, bucketing, critical path) on every PR.
-9. Milestone gates audited by Main Muse in the flagship pattern; merging is
+9. Milestone gates audited by review before merge; merging is
    the owner's act alone.
 
 ## Open risks carried honestly

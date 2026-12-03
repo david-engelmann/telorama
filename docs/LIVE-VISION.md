@@ -8,7 +8,7 @@ animated, dynamic, stunning front ends quickly is leverage here: a new type
 of monitoring and visual observability, one that forces the agent into using
 the tools we know will help it be better.
 
-## The synthesis (Main Muse, for the design record)
+## The synthesis, for the design record
 
 **Two readers, one scene.** A human investigator and an agent investigator
 consume the same derived truths (critical path, self-time, RED per edge,
@@ -27,9 +27,9 @@ without re-deriving it.
 **Live means a stream of honest frames.** Live mode is a sequence of
 complete scene frames, each frame deterministic and byte-identical for its
 input window. Frames replace; values never interpolate or tween. This keeps
-the determinism the whole design stands on and keeps house law on live
+the determinism the whole design stands on and keeps the standing rule on live
 surfaces (payload data never animates, numbers never transition) while the
-front end around the frames can be as dynamic and polished as Stageshow
+front end around the frames can be as dynamic and polished as showcase
 craft allows. The stunning part is the shell, the framing, and the demo
 material; the data stays exact.
 
@@ -55,7 +55,7 @@ displays it.
 This extends the dossier; it does not replace it. The deterministic frame
 renderer (M1) is the foundation live mode stands on, so live frames,
 agent-state panels, and the investigation layer scope as their own milestone
-after the static core, recorded by the seat as a design addendum. The fences
+after the static core, recorded as a design addendum. The fences
 hold: no datastore (frames render from supplied or streamed telemetry,
 nothing is stored), no query language, no dashboard editor, no alerting, no
 hosted renderer.

@@ -7,8 +7,8 @@ golden fixtures, each with its findings strip and its
 provenance line, the incident scene and the frame stream at
 its head, linked from the README's first screen. David's
 frontend ruling adds the standard of the verdict-viewer
-treatment, a page that sells the work on sight. Stageshow
-law bounds the material to demo and showcase surfaces only,
+treatment, a page that sells the work on sight. The showcase
+rule bounds the material to demo and showcase surfaces only,
 real renders only, and no animation of payload data.
 
 ## What the page is
