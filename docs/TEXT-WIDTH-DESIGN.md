@@ -1,7 +1,7 @@
 # Design record: honest text width for wide and combining scripts
 
 This record designs the mitigation the DOSSIER has carried as
-an open spike since the research programme, in its open risks.
+an open spike since the original research, in its open risks.
 Latin-subset fonts fail CJK and Arabic service names. The
 spike is now taken up as a design, and this record is the
 design. Nothing in it authorizes the build on its own.
@@ -102,7 +102,7 @@ the same way Round 30 did.
 
 ## Why this arc, from the records
 
-The seat audited every item the records still name as open
+This record audited every item the records still name as open
 before choosing. The dated snapshot model id normalization
 closed under INV-84. The Claude Code api_refusal convention
 closed under INV-83. The CLI session findings divergence
@@ -111,5 +111,5 @@ fence, because the host that would reopen it has not
 appeared. MCP Events stays on the Round 26 watch, because
 neither of its triggers has fired. The text width spike is
 the one named item that is open, unbuilt, and buildable
-inside the fences the programme already keeps, so it is the
+inside the fences the project already keeps, so it is the
 arc.

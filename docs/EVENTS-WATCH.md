@@ -65,8 +65,8 @@ leaving Beta with SDK support in a stack telorama builds on,
 paired with a designed watcher mode that consumes events as a
 client. Either trigger earns a design record of its own. Until
 one fires, the re-check cadence is the next MCP protocol
-revision or the extension leaving Beta, whichever the seat
-notices first.
+revision or the extension leaving Beta, whichever comes
+first.
 
 ## Re-check (2026-11-25)
 

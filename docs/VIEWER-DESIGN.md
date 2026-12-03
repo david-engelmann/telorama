@@ -3,7 +3,7 @@
 ## Why this round exists
 
 David's frontend ruling set the standard of the verdict-viewer
-treatment for the fleet's showcase surfaces, crosscheck first and
+treatment for the showcase surfaces, crosscheck first and
 telorama next. The gallery already claims that standard as a look.
 This record defines the treatment itself for telorama, as a surface
 of its own, before any build. Crosscheck's viewer stands finished in
@@ -78,7 +78,7 @@ displays delivered artifacts only.
 
 The gallery is untouched and INV-64 stands as written. The
 standalone HTML export is untouched and INV-39 stands. The viewer
-is showcase material under the Stageshow law, stated in its own
+is showcase material under the showcase rule, stated in its own
 readme and footer the way crosscheck states it. Payload data never
 animates, no figure transitions, no intermediate frames are
 synthesized, and stepping replaces whole frames, the INV-56 pattern
@@ -106,7 +106,7 @@ view. The generator uses the tools as they stand. The build lands
 the web app, the committed record, the generator, the freshness
 gate, and INV-91. Hosting the static export is out of scope, as it
 is for crosscheck. A money-shot video of the viewer belongs to the
-showcase pass after the build, under the Stageshow standard.
+showcase pass after the build, under the same showcase rule.
 
 ## Amendment from the build (2026-11-23)
 

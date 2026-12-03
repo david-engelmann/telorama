@@ -44,5 +44,6 @@ span.
 The headline and the narrative are derived from the same numbers
 the panels print, so the words and the picture cannot drift
 apart. The composed scene passes the same validator as a hand
-authored scene, and rendering it produces
-`tests/golden/incident_checkout_scene.svg` byte for byte.
+authored scene. The `--render` output is the scene in
+`tests/golden/incident_checkout_scene.svg` with the ranked findings
+strip on top, which every command line render carries.

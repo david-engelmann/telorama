@@ -92,7 +92,7 @@ result carries the frames key, the view shows shell chrome with a
 previous button, a next button, and a frame position label.
 Switching frames replaces the whole SVG in the data container. The
 data container carries no transitions. Polish lives in the shell
-chrome only, under the standing house law that payload data never
+chrome only, under the standing rule that payload data never
 animates and numbers never transition.
 
 ## Invariants drafted before build

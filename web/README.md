@@ -2,7 +2,7 @@
 
 A static page that renders one recorded run of the telorama
 investigation layer over committed fixture data. It follows the
-verdict-viewer treatment David ruled for the fleet's showcase
+verdict-viewer treatment David ruled for the showcase
 surfaces, crosscheck first and telorama next, under the design
 record in docs/VIEWER-DESIGN.md.
 
@@ -13,7 +13,7 @@ the investigation, the frame builder, and the renderer. Nothing
 on the page is computed in the browser. The page displays the
 delivered SVG and the recorded findings, stepping replaces whole
 frames, and payload data never animates. This is demo material
-under the Stageshow law. The product is the deterministic engine.
+under the showcase rule. The product is the deterministic engine.
 
 ## Build
 
