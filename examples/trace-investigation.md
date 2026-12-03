@@ -12,6 +12,22 @@ scene.
 telorama inspect tests/fixtures/otel-demo-checkout.json
 ```
 
+The standard output, captured from a clean clone.
+
+```text
+spans: 9
+traces: 1
+window: 2026-11-16T14:30:00Z .. 2026-11-16T14:30:00Z
+service checkout: 2 spans, 0 errors
+service currency: 1 spans, 0 errors
+service email: 1 spans, 1 errors
+service frontend: 1 spans, 0 errors
+service inventory: 1 spans, 0 errors
+service payment: 1 spans, 0 errors
+service product-catalog: 1 spans, 0 errors
+service shipping: 1 spans, 0 errors
+```
+
 The summary reports nine spans across eight services in one
 trace, with one error, the email span. Inspection is the cheap
 first move, it tells you whether the export is what you think it
@@ -21,6 +37,10 @@ is before any scene is authored against it.
 
 ```sh
 telorama validate tests/fixtures/scenes/checkout_scene.json
+```
+
+```text
+valid: Checkout trace 4bf92f35 (3 panels, 1 data sources)
 ```
 
 The scene names its data entry, a window, provenance, and three
@@ -48,7 +68,15 @@ telorama render --scene tests/fixtures/scenes/checkout_scene.json \
   --out checkout.svg
 ```
 
-The output is byte-identical to `tests/golden/checkout_scene.svg`.
+The command prints one line naming the file it wrote.
+
+```text
+wrote checkout.svg (15480 bytes, fnv1a64 12bfcca72b2e2888)
+```
+
+The render is the scene in `tests/golden/checkout_scene.svg` with
+the ranked findings strip on top, which every command line render
+carries, so the two files are not byte-identical.
 Reading the render top to bottom, the headline states the finding,
 the waterfall shows the critical path through the frontend root,
 the checkout span, and the email span, with the email span
@@ -100,7 +128,8 @@ telorama render --scene tests/fixtures/scenes/sankey_scene.json \
   --out sankey.svg
 ```
 
-The output is byte-identical to `tests/golden/sankey_scene.svg`.
+The render is the scene in `tests/golden/sankey_scene.svg` with
+the ranked findings strip on top.
 The nine spans stage one at the root depth, one beneath it,
 six at the next depth, and one nested a level deeper. Every
 parent in this trace stands in the export, so the residual
