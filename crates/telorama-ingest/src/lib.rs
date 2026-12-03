@@ -349,6 +349,18 @@ pub struct ServiceSummary {
 
 /// Summarize spans deterministically: services sorted by name, window
 /// from the earliest start to the latest end.
+///
+/// # Example
+///
+/// An empty set summarizes to zero counts and a zero window.
+///
+/// ```rust
+/// let summary = telorama_ingest::summarize(&[]);
+/// assert_eq!(summary.span_count, 0);
+/// assert_eq!(summary.trace_count, 0);
+/// assert_eq!((summary.from_unix_nano, summary.to_unix_nano), (0, 0));
+/// assert!(summary.services.is_empty());
+/// ```
 pub fn summarize(spans: &[Span]) -> Summary {
     let mut traces: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
     let mut by_service: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
@@ -387,6 +399,22 @@ pub fn summarize(spans: &[Span]) -> Summary {
 ///
 /// Bad lines fail loudly with their line number: a profile with a
 /// silent hole in it would render as a confident lie.
+///
+/// # Example
+///
+/// Two stacks parse into their frames and counts, and a line with no
+/// count is refused with its line number.
+///
+/// ```rust
+/// let samples = telorama_ingest::parse_folded_stacks("main;parse 3\nmain;render;draw 5\n")
+///     .expect("both lines are well formed");
+/// assert_eq!(samples.len(), 2);
+/// assert_eq!(samples[1].frames, ["main", "render", "draw"]);
+/// assert_eq!(samples[1].count, 5);
+///
+/// let err = telorama_ingest::parse_folded_stacks("main;parse 3\nmain;render\n").unwrap_err();
+/// assert!(err.to_string().contains("line 2"));
+/// ```
 pub fn parse_folded_stacks(text: &str) -> Result<Vec<StackSample>, IngestError> {
     let mut out = Vec::new();
     for (i, raw) in text.lines().enumerate() {
