@@ -1,0 +1,9 @@
+{"timestamp":"2026-12-01T11:00:00.000Z","type":"session_meta","payload":{"id":"codex-native-01","model":"gpt-5.3-codex"}}
+{"timestamp":"2026-12-01T11:00:00.200Z","type":"event_msg","payload":{"type":"user_message","message":"Render the checkout service map and inspect findings."}}
+{"timestamp":"2026-12-01T11:00:01.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call_01","arguments":"{\"cmd\":\"telorama inspect tests/fixtures/otel-demo-checkout.json\"}"}}
+{"timestamp":"2026-12-01T11:00:01.700Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_01","output":"Process exited with code 0\nspans: 9\ntraces: 1"}}
+{"timestamp":"2026-12-01T11:00:02.400Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":3200,"cached_input_tokens":1200,"output_tokens":410}}}}
+{"timestamp":"2026-12-01T11:00:05.000Z","type":"event_msg","payload":{"type":"user_message","message":"Check packaging tests."}}
+{"timestamp":"2026-12-01T11:00:06.100Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"call_02","arguments":"{\"cmd\":\"cargo test -p telorama\"}"}}
+{"timestamp":"2026-12-01T11:00:07.500Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_02","output":"Process exited with code 101\nassertion failed"}}
+{"timestamp":"2026-12-01T11:00:08.300Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":2100,"cached_input_tokens":900,"output_tokens":290}}}}

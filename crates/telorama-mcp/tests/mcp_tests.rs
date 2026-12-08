@@ -141,6 +141,11 @@ fn resources_read_returns_the_app_view() {
         !html.contains("transition"),
         "frames replace: the view declares no transitions"
     );
+    assert!(html.contains("Download SVG"), "view offers SVG download");
+    assert!(
+        html.contains("scene_panel_detail"),
+        "view supports panel drill-down"
+    );
 }
 
 #[test]
@@ -790,4 +795,30 @@ fn modern_render_keeps_the_triple_contract() {
         .expect("meta object")
         .remove("io.modelcontextprotocol/serverInfo");
     assert_eq!(stripped, legacy);
+}
+
+#[test]
+fn session_tools_autodetect_native_claude_and_codex_jsonl() {
+    let cc_native = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let cx_native = workspace_file("tests/fixtures/agents/codex-rollout-native.jsonl");
+
+    let res_cc = call_tool(50, "session_run", json!({"logs": cc_native}));
+    assert_eq!(res_cc["isError"], false, "{res_cc}");
+    assert_eq!(res_cc["structuredContent"]["dialect"], "claude_code_jsonl");
+    assert_eq!(res_cc["structuredContent"]["session_id"], "cc-native-01");
+
+    let res_cx = call_tool(
+        51,
+        "session_frames",
+        json!({"logs": cx_native, "dialect": "auto"}),
+    );
+    assert_eq!(res_cx["isError"], false, "{res_cx}");
+    assert_eq!(res_cx["structuredContent"]["dialect"], "codex_jsonl");
+    assert_eq!(
+        res_cx["structuredContent"]["frames"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
 }
