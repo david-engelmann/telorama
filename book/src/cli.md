@@ -1,77 +1,47 @@
 # CLI Reference
 
 ```text
-telorama inspect <traces.json>
-telorama validate <scene.json>
-telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] --out <scene.svg>
-telorama render-html --scene <scene.json> [...] --out <scene.html>
-telorama session (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]
-telorama frames (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] --out <frames.jsonl> [--html <framebook.html>]
-telorama incident --traces <traces.json> [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--out <scene.json>] [--render <scene.svg>]
-telorama schema
+Zero-config commands:
+  telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+  telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+  telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+  telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+  telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type <type>] [--theme light|dark] [--html]
+  telorama agent <session-file> [--spans <spans.json>] [--dialect <dialect>] --out <out.svg|out.html> [--theme light|dark] [--html] [--frames]
+  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html>] [--html]
+
+Scene & session pipeline:
+  telorama inspect <traces.json>
+  telorama validate <scene.json>
+  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg>
+  telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html>
+  telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]
+  telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]
+  telorama schema
 ```
+
+All rendering commands accept `--theme light|dark` and emit zero-script standalone HTML whenever `--html` or a `.html` output extension is supplied. Session commands accept `--dialect auto` (default), `claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, or `openinference`.
 
 ## Subcommands & examples
 
-- **`inspect`** — summarizes span counts, trace counts, time window, and per-service errors:
+- **`trace` / `map` / `sankey` / `heatmap` / `profile`** — zero-config diagram composition straight from telemetry exports:
 
 ```sh
-telorama inspect tests/fixtures/otel-demo-checkout.json
+telorama trace tests/fixtures/otel-demo-checkout.json --out trace.svg
+telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
+telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
 ```
 
-- **`validate`** — checks a scene spec against the JSON schema and honesty rules:
+- **`agent`** — auto-detects OTLP session exports or native Claude Code / Codex JSONL transcripts and writes either an SVG/HTML timeline or (`--frames`) a themed static framebook:
 
 ```sh
-telorama validate tests/fixtures/scenes/checkout_scene.json
+telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
+telorama agent tests/fixtures/agents/codex-rollout-native.jsonl --frames --theme dark --out frames.html
 ```
 
-- **`render`** — renders a scene to deterministic SVG, ranking `Look here first` findings over the combined input spans and agent run:
-
-```sh
-telorama render \
-  --scene tests/fixtures/scenes/checkout_scene.json \
-  --traces tests/fixtures/otel-demo-checkout.json \
-  --out checkout.svg
-```
-
-- **`render-html`** — wraps the deterministic SVG in a zero-script standalone HTML document matching the scene theme (`light` or `dark`):
-
-```sh
-telorama render-html \
-  --scene tests/fixtures/scenes/checkout_scene.json \
-  --traces tests/fixtures/otel-demo-checkout.json \
-  --out checkout.html
-```
-
-- **`session`** — normalizes an agent session (`claude_code`, `codex`, `genai`, or `openinference`) to canonical JSON:
-
-```sh
-telorama session \
-  --logs tests/fixtures/agents/codex-session-logs.json \
-  --dialect codex
-```
-
-- **`frames`** — writes one JSONL payload per turn boundary and optionally a zero-script static `--html` framebook:
-
-```sh
-telorama frames \
-  --logs tests/fixtures/agents/claude-code-session-logs.json \
-  --spans tests/fixtures/agents/claude-code-session-spans.json \
-  --out frames.jsonl \
-  --html framebook.html
-```
-
-- **`incident`** — composes an incident scene JSON from traces (and optional overlapping session) and renders it when `--render` is passed:
-
-```sh
-telorama incident \
-  --traces tests/fixtures/otel-demo-checkout.json \
-  --out incident.json \
-  --render incident.svg
-```
-
-- **`schema`** — prints the canonical scene spec JSON Schema:
-
-```sh
-telorama schema > scene.schema.json
-```
+- **`inspect`** — summarizes span counts, trace counts, time window, and per-service errors.
+- **`validate`** — checks a scene spec against the JSON Schema and honesty rules.
+- **`render` / `render-html`** — renders a scene spec deterministically with ranked `Look here first` findings.
+- **`session` / `frames`** — normalizes an agent session to canonical JSON or writes per-turn JSONL + static framebooks.
+- **`incident`** — composes an incident scene JSON from traces (plus optional overlapping session) and renders SVG/HTML with `--render`.
+- **`schema`** — prints the canonical scene spec JSON Schema (`telorama schema > scene.schema.json`).

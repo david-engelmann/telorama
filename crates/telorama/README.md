@@ -1,8 +1,8 @@
 # telorama
 
-The command line tool of the telorama visualization engine. It reads a scene spec plus the data its panels name and writes an SVG image. It checks a spec against the schema and the honesty rules without rendering it, summarizes a trace export, prints an agent session as JSON, composes an incident scene from a window of traces, and writes a session as a stream of frame payloads, one complete scene per turn boundary.
+The command line tool of the telorama visualization engine. It reads a scene spec plus the data its panels name and writes an SVG image or standalone HTML document, checks specs against schema and honesty rules, summarizes trace exports, and provides zero-config one-liners (`trace`, `map`, `sankey`, `heatmap`, `profile`, `agent`, and `incident`) across OTLP exports, folded CPU profiles, and native Claude Code / Codex JSONL session transcripts.
 
-Install it with cargo install telorama. The same engine runs as an MCP server from the telorama-mcp crate, and the project packages that server for Claude Code together with an agent skill.
+Install prebuilt binaries from [GitHub Releases](https://github.com/david-engelmann/telorama/releases) (or `cargo binstall telorama` / `cargo install telorama`). The same engine runs as an MCP server from the `telorama-mcp` crate, packaged for Claude Code, Codex, and Cursor together with the `telorama` skill.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/frames-dark.gif">

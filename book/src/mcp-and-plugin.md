@@ -28,10 +28,10 @@ Install `telorama-mcp` (`cargo install telorama-mcp`) and register it in any MCP
 
 ## Interactive MCP Apps view (`ui://telorama/scene`)
 
-Hosts that support MCP Apps (SEP-1865) render `VIEW_HTML` inside a sandboxed iframe with `connect-src 'none'`. The view includes frame stepping (`Previous`/`Next` + keyboard arrows), zoom controls (`-`, `Fit`, `+`), `Copy SVG`, and a compact `Look here first` findings strip populated directly from `structuredContent.investigation`.
+Hosts that support MCP Apps (SEP-1865) render `VIEW_HTML` inside a sandboxed iframe with `connect-src 'none'`. The view includes frame stepping (`Previous`/`Next` + keyboard arrows), zoom controls (`-`, `Fit`, `+`), `Copy SVG`, `Download SVG`, clickable panel drill-down pills (calling app-only `scene_panel_detail`), and a `Look here first` findings strip with evidence and exemplar chips.
 
-## Claude Code plugin
+## Multi-client plugin manifests
 
-The `plugin/` directory in the repository packages `telorama-mcp` together with `skills/telorama/SKILL.md` so an agent knows when to choose a waterfall, service map, Sankey, heatmap, flame graph, agent run, agent state card, or incident composition.
+Root `.claude-plugin/`, `.codex-plugin/`, and `.cursor-plugin/` manifests (together with `plugin/` and synced `skills/telorama/SKILL.md`) register `telorama-mcp` and guide agents on when to choose a waterfall, service map, Sankey, heatmap, flame graph, agent run, agent state card, or incident composition.
 
 ![Agent state panel drawn from an active worker report](media/agent-state.png)
