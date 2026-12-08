@@ -55,7 +55,7 @@
 #![deny(missing_docs)]
 
 use std::collections::BTreeMap;
-use std::fmt;
+use std::fmt::{self, Write as _};
 use telorama_scene::{
     AgentRun, AgentStateEntry, AgentStep, Finding, FlameNode, Panel, RedStats, SankeyLink, Scene,
     ServiceGraph, Span, StackSample, StatKind, Thresholds, Unit, critical_path,
@@ -108,18 +108,56 @@ pub fn fmt_time_ms(ms: i64) -> String {
     )
 }
 
+fn push_num(out: &mut String, value: f64) {
+    let start = out.len();
+    let _ = write!(out, "{value:.2}");
+    let slice = &out.as_bytes()[start..];
+    if slice.contains(&b'.') {
+        let mut end = out.len();
+        while end > start && out.as_bytes()[end - 1] == b'0' {
+            end -= 1;
+        }
+        if end > start && out.as_bytes()[end - 1] == b'.' {
+            end -= 1;
+        }
+        out.truncate(end);
+    }
+}
+
+fn push_xml(out: &mut String, text: &str) {
+    let bytes = text.as_bytes();
+    let mut last = 0usize;
+    for (i, &b) in bytes.iter().enumerate() {
+        let esc = match b {
+            b'&' => "&amp;",
+            b'<' => "&lt;",
+            b'>' => "&gt;",
+            b'"' => "&quot;",
+            b'\'' => "&apos;",
+            _ => continue,
+        };
+        if last < i {
+            out.push_str(&text[last..i]);
+        }
+        out.push_str(esc);
+        last = i + 1;
+    }
+    if last < text.len() {
+        out.push_str(&text[last..]);
+    }
+}
+
+fn push_stroke(out: &mut String, color: &str, width: f64) {
+    out.push_str(" stroke=\"");
+    push_xml(out, color);
+    out.push_str("\" stroke-width=\"");
+    push_num(out, width);
+    out.push('"');
+}
+
 fn escape_xml(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    for ch in text.chars() {
-        match ch {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&apos;"),
-            _ => out.push(ch),
-        }
-    }
+    push_xml(&mut out, text);
     out
 }
 
@@ -272,22 +310,28 @@ pub struct DisplayList {
 impl DisplayList {
     /// Emit the canonical SVG document for this display list.
     pub fn to_svg(&self) -> String {
-        let mut out = String::new();
+        let mut out =
+            String::with_capacity(self.prims.len().saturating_mul(144).saturating_add(512));
         out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
-        out.push_str(&format!(
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{}\" height=\"{}\" viewBox=\"0 0 {} {}\" role=\"img\">\n",
-            fmt_num(self.width),
-            fmt_num(self.height),
-            fmt_num(self.width),
-            fmt_num(self.height)
-        ));
-        out.push_str(&format!("<title>{}</title>\n", escape_xml(&self.title)));
-        out.push_str(&format!("<desc>{}</desc>\n", escape_xml(&self.description)));
-        out.push_str("<rect x=\"0\" y=\"0\" width=\"");
-        out.push_str(&fmt_num(self.width));
+        out.push_str("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"");
+        push_num(&mut out, self.width);
         out.push_str("\" height=\"");
-        out.push_str(&fmt_num(self.height));
-        out.push_str(&format!("\" fill=\"{}\"/>\n", self.background));
+        push_num(&mut out, self.height);
+        out.push_str("\" viewBox=\"0 0 ");
+        push_num(&mut out, self.width);
+        out.push(' ');
+        push_num(&mut out, self.height);
+        out.push_str("\" role=\"img\">\n<title>");
+        push_xml(&mut out, &self.title);
+        out.push_str("</title>\n<desc>");
+        push_xml(&mut out, &self.description);
+        out.push_str("</desc>\n<rect x=\"0\" y=\"0\" width=\"");
+        push_num(&mut out, self.width);
+        out.push_str("\" height=\"");
+        push_num(&mut out, self.height);
+        out.push_str("\" fill=\"");
+        out.push_str(&self.background);
+        out.push_str("\"/>\n");
         for prim in &self.prims {
             match prim {
                 Prim::Rect {
@@ -299,23 +343,24 @@ impl DisplayList {
                     opacity,
                     stroke,
                 } => {
-                    out.push_str(&format!(
-                        "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\"",
-                        fmt_num(*x),
-                        fmt_num(*y),
-                        fmt_num(*w),
-                        fmt_num(*h),
-                        escape_xml(fill)
-                    ));
+                    out.push_str("<rect x=\"");
+                    push_num(&mut out, *x);
+                    out.push_str("\" y=\"");
+                    push_num(&mut out, *y);
+                    out.push_str("\" width=\"");
+                    push_num(&mut out, *w);
+                    out.push_str("\" height=\"");
+                    push_num(&mut out, *h);
+                    out.push_str("\" fill=\"");
+                    push_xml(&mut out, fill);
+                    out.push('"');
                     if let Some(o) = opacity {
-                        out.push_str(&format!(" fill-opacity=\"{}\"", fmt_num(*o)));
+                        out.push_str(" fill-opacity=\"");
+                        push_num(&mut out, *o);
+                        out.push('"');
                     }
                     if let Some((color, width)) = stroke {
-                        out.push_str(&format!(
-                            " stroke=\"{}\" stroke-width=\"{}\"",
-                            escape_xml(color),
-                            fmt_num(*width)
-                        ));
+                        push_stroke(&mut out, color, *width);
                     }
                     out.push_str("/>\n");
                 }
@@ -327,33 +372,41 @@ impl DisplayList {
                     stroke,
                     width,
                 } => {
-                    out.push_str(&format!(
-                        "<line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"{}\"/>\n",
-                        fmt_num(*x1),
-                        fmt_num(*y1),
-                        fmt_num(*x2),
-                        fmt_num(*y2),
-                        escape_xml(stroke),
-                        fmt_num(*width)
-                    ));
+                    out.push_str("<line x1=\"");
+                    push_num(&mut out, *x1);
+                    out.push_str("\" y1=\"");
+                    push_num(&mut out, *y1);
+                    out.push_str("\" x2=\"");
+                    push_num(&mut out, *x2);
+                    out.push_str("\" y2=\"");
+                    push_num(&mut out, *y2);
+                    out.push_str("\" stroke=\"");
+                    push_xml(&mut out, stroke);
+                    out.push_str("\" stroke-width=\"");
+                    push_num(&mut out, *width);
+                    out.push_str("\"/>\n");
                 }
                 Prim::Polygon {
                     points,
                     fill,
                     opacity,
                 } => {
-                    let joined = points
-                        .iter()
-                        .map(|(x, y)| format!("{},{}", fmt_num(*x), fmt_num(*y)))
-                        .collect::<Vec<_>>()
-                        .join(" ");
-                    out.push_str(&format!(
-                        "<polygon points=\"{}\" fill=\"{}\"",
-                        joined,
-                        escape_xml(fill)
-                    ));
+                    out.push_str("<polygon points=\"");
+                    for (idx, (x, y)) in points.iter().enumerate() {
+                        if idx > 0 {
+                            out.push(' ');
+                        }
+                        push_num(&mut out, *x);
+                        out.push(',');
+                        push_num(&mut out, *y);
+                    }
+                    out.push_str("\" fill=\"");
+                    push_xml(&mut out, fill);
+                    out.push('"');
                     if let Some(o) = opacity {
-                        out.push_str(&format!(" fill-opacity=\"{}\"", fmt_num(*o)));
+                        out.push_str(" fill-opacity=\"");
+                        push_num(&mut out, *o);
+                        out.push('"');
                     }
                     out.push_str("/>\n");
                 }
@@ -367,24 +420,26 @@ impl DisplayList {
                     opacity,
                     stroke,
                 } => {
-                    out.push_str(&format!(
-                        "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\"",
-                        fmt_num(*x),
-                        fmt_num(*y),
-                        fmt_num(*w),
-                        fmt_num(*h),
-                        fmt_num(*rx),
-                        escape_xml(fill)
-                    ));
+                    out.push_str("<rect x=\"");
+                    push_num(&mut out, *x);
+                    out.push_str("\" y=\"");
+                    push_num(&mut out, *y);
+                    out.push_str("\" width=\"");
+                    push_num(&mut out, *w);
+                    out.push_str("\" height=\"");
+                    push_num(&mut out, *h);
+                    out.push_str("\" rx=\"");
+                    push_num(&mut out, *rx);
+                    out.push_str("\" fill=\"");
+                    push_xml(&mut out, fill);
+                    out.push('"');
                     if let Some(o) = opacity {
-                        out.push_str(&format!(" fill-opacity=\"{}\"", fmt_num(*o)));
+                        out.push_str(" fill-opacity=\"");
+                        push_num(&mut out, *o);
+                        out.push('"');
                     }
                     if let Some((color, width)) = stroke {
-                        out.push_str(&format!(
-                            " stroke=\"{}\" stroke-width=\"{}\"",
-                            escape_xml(color),
-                            fmt_num(*width)
-                        ));
+                        push_stroke(&mut out, color, *width);
                     }
                     out.push_str("/>\n");
                 }
@@ -396,23 +451,23 @@ impl DisplayList {
                     dasharray,
                 } => {
                     let fill_attr = fill.as_deref().unwrap_or("none");
-                    out.push_str(&format!(
-                        "<path d=\"{}\" fill=\"{}\"",
-                        escape_xml(d),
-                        escape_xml(fill_attr)
-                    ));
+                    out.push_str("<path d=\"");
+                    push_xml(&mut out, d);
+                    out.push_str("\" fill=\"");
+                    push_xml(&mut out, fill_attr);
+                    out.push('"');
                     if let Some(o) = opacity {
-                        out.push_str(&format!(" fill-opacity=\"{}\"", fmt_num(*o)));
+                        out.push_str(" fill-opacity=\"");
+                        push_num(&mut out, *o);
+                        out.push('"');
                     }
                     if let Some((color, width)) = stroke {
-                        out.push_str(&format!(
-                            " stroke=\"{}\" stroke-width=\"{}\"",
-                            escape_xml(color),
-                            fmt_num(*width)
-                        ));
+                        push_stroke(&mut out, color, *width);
                     }
                     if let Some(dash) = dasharray {
-                        out.push_str(&format!(" stroke-dasharray=\"{}\"", escape_xml(dash)));
+                        out.push_str(" stroke-dasharray=\"");
+                        push_xml(&mut out, dash);
+                        out.push('"');
                     }
                     out.push_str("/>\n");
                 }
@@ -423,19 +478,17 @@ impl DisplayList {
                     fill,
                     stroke,
                 } => {
-                    out.push_str(&format!(
-                        "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{}\"",
-                        fmt_num(*cx),
-                        fmt_num(*cy),
-                        fmt_num(*r),
-                        escape_xml(fill)
-                    ));
+                    out.push_str("<circle cx=\"");
+                    push_num(&mut out, *cx);
+                    out.push_str("\" cy=\"");
+                    push_num(&mut out, *cy);
+                    out.push_str("\" r=\"");
+                    push_num(&mut out, *r);
+                    out.push_str("\" fill=\"");
+                    push_xml(&mut out, fill);
+                    out.push('"');
                     if let Some((color, width)) = stroke {
-                        out.push_str(&format!(
-                            " stroke=\"{}\" stroke-width=\"{}\"",
-                            escape_xml(color),
-                            fmt_num(*width)
-                        ));
+                        push_stroke(&mut out, color, *width);
                     }
                     out.push_str("/>\n");
                 }
@@ -454,19 +507,25 @@ impl DisplayList {
                     } else {
                         "system-ui, sans-serif"
                     };
-                    out.push_str(&format!(
-                        "<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-size=\"{}\" fill=\"{}\" text-anchor=\"{}\"",
-                        fmt_num(*x),
-                        fmt_num(*y),
-                        family,
-                        fmt_num(*size),
-                        escape_xml(fill),
-                        anchor
-                    ));
+                    out.push_str("<text x=\"");
+                    push_num(&mut out, *x);
+                    out.push_str("\" y=\"");
+                    push_num(&mut out, *y);
+                    out.push_str("\" font-family=\"");
+                    out.push_str(family);
+                    out.push_str("\" font-size=\"");
+                    push_num(&mut out, *size);
+                    out.push_str("\" fill=\"");
+                    push_xml(&mut out, fill);
+                    out.push_str("\" text-anchor=\"");
+                    let _ = write!(out, "{anchor}");
+                    out.push('"');
                     if *bold {
                         out.push_str(" font-weight=\"700\"");
                     }
-                    out.push_str(&format!(">{}</text>\n", escape_xml(content)));
+                    out.push('>');
+                    push_xml(&mut out, content);
+                    out.push_str("</text>\n");
                 }
             }
         }
