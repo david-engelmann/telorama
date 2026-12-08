@@ -11,13 +11,67 @@ telorama incident --traces <traces.json> [--session-logs <logs.json>] [--session
 telorama schema
 ```
 
-## Subcommands
+## Subcommands & examples
 
-- `inspect` — summarizes span counts, trace counts, time window, and per-service errors.
-- `validate` — checks a scene spec against the JSON schema and honesty rules.
-- `render` — renders a scene to deterministic SVG, automatically ranking `Look here first` findings over the combined input spans and agent run.
-- `render-html` — wraps the deterministic SVG in a zero-script standalone HTML document matching the scene theme (`light` or `dark`).
-- `session` — normalizes an agent session (`claude_code`, `codex`, `genai`, or `openinference`) to canonical JSON.
-- `frames` — writes one JSONL payload per turn boundary and optionally a static `--html` framebook.
-- `incident` — composes an incident scene JSON from traces (and optional overlapping session) and renders it when `--render` is passed.
-- `schema` — prints the scene spec JSON Schema.
+- **`inspect`** — summarizes span counts, trace counts, time window, and per-service errors:
+
+```sh
+telorama inspect tests/fixtures/otel-demo-checkout.json
+```
+
+- **`validate`** — checks a scene spec against the JSON schema and honesty rules:
+
+```sh
+telorama validate tests/fixtures/scenes/checkout_scene.json
+```
+
+- **`render`** — renders a scene to deterministic SVG, ranking `Look here first` findings over the combined input spans and agent run:
+
+```sh
+telorama render \
+  --scene tests/fixtures/scenes/checkout_scene.json \
+  --traces tests/fixtures/otel-demo-checkout.json \
+  --out checkout.svg
+```
+
+- **`render-html`** — wraps the deterministic SVG in a zero-script standalone HTML document matching the scene theme (`light` or `dark`):
+
+```sh
+telorama render-html \
+  --scene tests/fixtures/scenes/checkout_scene.json \
+  --traces tests/fixtures/otel-demo-checkout.json \
+  --out checkout.html
+```
+
+- **`session`** — normalizes an agent session (`claude_code`, `codex`, `genai`, or `openinference`) to canonical JSON:
+
+```sh
+telorama session \
+  --logs tests/fixtures/agents/codex-session-logs.json \
+  --dialect codex
+```
+
+- **`frames`** — writes one JSONL payload per turn boundary and optionally a zero-script static `--html` framebook:
+
+```sh
+telorama frames \
+  --logs tests/fixtures/agents/claude-code-session-logs.json \
+  --spans tests/fixtures/agents/claude-code-session-spans.json \
+  --out frames.jsonl \
+  --html framebook.html
+```
+
+- **`incident`** — composes an incident scene JSON from traces (and optional overlapping session) and renders it when `--render` is passed:
+
+```sh
+telorama incident \
+  --traces tests/fixtures/otel-demo-checkout.json \
+  --out incident.json \
+  --render incident.svg
+```
+
+- **`schema`** — prints the canonical scene spec JSON Schema:
+
+```sh
+telorama schema > scene.schema.json
+```

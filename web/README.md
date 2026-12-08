@@ -1,34 +1,24 @@
-# telorama verdict viewer
+# telorama Verdict Studio
 
-A static page that renders one recorded run of the telorama
-investigation layer over committed fixture data. It follows the
-verdict-viewer treatment David ruled for the fleet's showcase
-surfaces, crosscheck first and telorama next, under the design
-record in docs/VIEWER-DESIGN.md.
+The [telorama Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) is a static web showcase that presents a recorded checkout incident investigation and recorded session frame streams across the **Claude Code**, **Codex**, **GenAI**, and **OpenInference** dialects.
 
-The page renders a record, not a live tool. The record at
-data/record.json is assembled from the committed fixtures through
-the same library paths the tools use, the incident composition,
-the investigation, the frame builder, and the renderer. Nothing
-on the page is computed in the browser. The page displays the
-delivered SVG and the recorded findings, stepping replaces whole
-frames, and payload data never animates. This is demo material
-under the Stageshow law. The product is the deterministic engine.
+Every SVG and investigation finding shown in the studio is pre-assembled directly from the committed test fixtures (`web/data/record.json`) through the exact same Rust pipeline used by the CLI and MCP server — scene composition, validation, finding ranking, frame building, and deterministic SVG rendering. Stepping between frames replaces the entire scene and recalculates turn-bounded evidence cleanly in both `Light`, `Dark`, and `Auto` themes, with one-click SVG export and a sticky Findings Inspector.
 
-## Build
+## Local development & static build
 
-    npm install
-    npm run build
+```sh
+npm install
+npm run build
+```
 
-The build is a static export in out/. There is no server.
+`npm run build` outputs a purely static export into `out/` (configurable with `NEXT_PUBLIC_BASE_PATH` for subpath hosting such as `/telorama/viewer`). There is no backend server.
 
-## The record
+## Record freshness guarantee (`INV-91`)
 
-Regenerate the record with the freshness gate's update mode, on a
-machine that can run the test suite.
+Regenerate `web/data/record.json` directly from the Rust engine when fixtures or renderer outputs change:
 
-    UPDATE_RECORD=1 cargo test -p telorama-mcp --test viewer_record_tests
+```sh
+UPDATE_RECORD=1 cargo test -p telorama-mcp --test viewer_record_tests
+```
 
-Run without the variable, the same test asserts the committed
-record equals the current tool output byte for byte (INV-91), so
-the page cannot drift from the product it shows.
+Running `cargo test -p telorama-mcp --test viewer_record_tests` without `UPDATE_RECORD=1` verifies that `web/data/record.json` matches current engine output and FNV-1a hashes byte for byte (`INV-91`), ensuring the studio never drifts from the deterministic Rust renderer.

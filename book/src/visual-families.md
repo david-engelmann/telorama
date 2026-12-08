@@ -2,6 +2,20 @@
 
 `telorama` renders nine panel families across light and dark themes. Every panel uses the Okabe-Ito colorblind-safe palette assigned deterministically by sorted service name, with color never acting as the sole channel.
 
+| Panel | Purpose | Input source | Machine-enforced honesty rule |
+| --- | --- | --- | --- |
+| `waterfall` | Span timeline & critical path (`CRISP`) | OTLP traces | Self-time accounted strictly; bold `· error` text markers paired with color |
+| `service_map` | Layered cross-service dependency graph | OTLP traces | Edges drawn only from real parent/child span links; de-conflicted edge labels |
+| `red_row` | Rate, Error ratio, and Duration table | OTLP traces | Counted on server spans when present; 5% error verdict threshold; percentiles only |
+| `heatmap` | Latency histogram across real buckets | OTLP traces | Strictly increasing `le` bucket edges declared on data source; longest exemplar named |
+| `sankey` | Call-depth flow diagram | OTLP traces | Conserves flow across stages; missing parents/cycles enter a named `residual` bucket |
+| `flame` | CPU or trace hierarchy flame graph | Folded stacks or OTLP traces | Declared sample type, floor, and exact sample count checked against input |
+| `agent_run` | Multi-turn agent execution timeline | Agent logs / spans | TTFT ticks, permission-wait segments, and disclosed pricing with excluded unpriced models |
+| `agent_state` | Live worker status cards (`ACTIVE` / `WAITING`) | Agent state JSON | Refuses empty `agent`, `doing`, or `why` fields; renders explicit `waiting_on` blockers |
+| `stat` | Single-metric KPI card | OTLP traces | Only `p50`, `p95`, `p99`, `count`, `rate`, `error_ratio`, or `last` — never average duration |
+
+Browse all 16 committed fixture scenes in both themes in the [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), or inspect recorded outputs frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
+
 ## Incident composition (`service_map`, `red_row`, `waterfall`, `heatmap`)
 
 The incident template composes four complementary panels under a data-derived headline and the ranked `Look here first` findings card:

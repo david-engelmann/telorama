@@ -20,5 +20,5 @@ Neither reader is asked to guess, and neither surface can disagree with the othe
 ## Explore the showcase
 
 - [Visual Families](visual-families.md) shows every panel family rendered from the test fixtures.
-- [Static Gallery](../gallery/index.html) shows all 16 committed scenes in both light and dark themes.
-- [Verdict Studio](../viewer/index.html) lets you step through recorded incident and session investigations interactively.
+- [Static Gallery](https://david-engelmann.github.io/telorama/gallery/) shows all 16 committed scenes in both light and dark themes.
+- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) lets you step through recorded incident and session investigations interactively.

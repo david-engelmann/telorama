@@ -3,16 +3,18 @@
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/telorama-lockup-dark.svg">
     <img alt="telorama" src="docs/media/telorama-lockup-light.svg" height="58">
   </picture>
-  <p><strong>Diagrams of OpenTelemetry data, drawn by an engine an agent can drive.</strong></p>
+  <p><strong>OpenTelemetry-native visualization engine in Rust — agents author a validated scene spec and get deterministic diagrams with ranked findings across traces, profiles, and four agent dialects.</strong></p>
   <p>
+    <a href="https://david-engelmann.github.io/telorama/"><img src="https://img.shields.io/badge/docs-handbook-0072B2.svg" alt="Handbook"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/v/telorama.svg" alt="crates.io version"></a>
     <a href="https://docs.rs/telorama"><img src="https://docs.rs/telorama/badge.svg" alt="docs.rs"></a>
     <a href="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/l/telorama.svg" alt="licence"></a>
   </p>
   <p>
-    <a href="docs/gallery.html">Gallery</a> ·
-    <a href="book/src/introduction.md">Handbook</a> ·
+    <a href="https://david-engelmann.github.io/telorama/">Handbook</a> ·
+    <a href="https://david-engelmann.github.io/telorama/gallery/">Live Gallery</a> ·
+    <a href="https://david-engelmann.github.io/telorama/viewer/">Verdict Studio</a> ·
     <a href="examples/README.md">Examples</a> ·
     <a href="plugin/README.md">MCP &amp; Plugin</a> ·
     <a href="docs/INVARIANTS.md">Invariants</a> ·
@@ -27,7 +29,7 @@
   </picture>
 </p>
 
-An AI agent describes the diagram it wants in a small structured document called a **scene spec**. `telorama` checks the spec against a set of machine-enforced honesty rules, computes layout deterministically in Rust, ranks where an investigator should look first, and renders finished diagrams for AI chats, pull requests, terminal exports, or static pages.
+An AI agent describes the diagram it wants in a small structured document called a **scene spec**. `telorama` validates the spec against machine-enforced honesty rules, computes layout deterministically in Rust, ranks where an investigator should look first, and renders publication-grade diagrams for AI chats, pull requests, terminal exports, or static pages.
 
 <p align="center">
   <img alt="How telorama works: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams" src="docs/media/how-it-works.svg" width="880">
@@ -40,6 +42,21 @@ Observability MCP servers stop at raw JSON and deeplinks to an external UI. Gene
 - **Humans get publication-grade diagrams** — incident compositions, critical-path waterfalls, service maps with de-conflicted Bezier edges, conserved Sankey flows, real-bucket latency heatmaps, flame graphs, agent run timelines, and live agent state cards, in both light and dark themes.
 - **Agents get ranked, structured evidence** — every render derives a `Look here first` investigation list ordered `errors` → `latency` → `wait` → `cost`, backed by exact figures and real exemplar IDs from the data.
 - **Honesty is enforced by the validator, not by prompt discipline** — durations are percentiles and never averages, Sankey flows name an explicit residual bucket, heatmaps use real histogram edges, unpriced models are excluded and named in the open, and every panel carries its source, query, window, and sampling state.
+- **Zero network, zero drift** — no HTTP client sits in the render path; identical spec + data + engine version always produce byte-identical SVG (`fnv1a64`), verified across 94 tracked invariants.
+
+## Visual families at a glance
+
+| Panel family | Input | Honesty guarantee |
+| --- | --- | --- |
+| `waterfall` | OTLP trace spans | Critical path (`CRISP`), exact self-time calculation, bold `· error` text markers alongside color |
+| `service_map` | OTLP trace spans | Edges derived strictly from cross-service parent/child spans; longest-path layering & de-conflicted pills |
+| `red_row` | OTLP trace spans | Counted on server spans where present; `p50`/`p95`/`p99` percentiles only and standing 5% error verdict threshold |
+| `heatmap` | OTLP trace spans | Explicit strictly increasing `le` histogram edges declared on the data source; busiest cell names exemplar |
+| `sankey` | OTLP trace spans | Conserves inflow/outflow across call depths; missing parents or cycles enter a named `residual` bucket |
+| `flame` | Folded CPU stacks or spans | Declared sample type, floor, and exact sample count checked against folded input before rendering |
+| `agent_run` | Agent logs / spans | Four dialects normalized; permission-wait lead segments & TTFT ticks; unpriced models disclosed explicitly |
+| `agent_state` | Agent state JSON | Refuses empty `doing` or `why` fields; shows `ACTIVE` / `WAITING` status and explicit blockers |
+| `stat` | OTLP trace spans | Percentiles (`p50`/`p95`/`p99`), counts, rates, or error ratios only — averages are rejected (`INV-2`) |
 
 ## Quickstart
 
@@ -81,6 +98,20 @@ wrote checkout.svg (18157 bytes, fnv1a64 2730d280cfbb8117)
 ```
 
 Open `checkout.svg` to see the ranked findings strip, critical-path waterfall, p95 stat card, and RED summary row. See the [trace walkthrough](examples/trace-investigation.md) for a panel-by-panel breakdown.
+
+### Connect via MCP or Claude Code plugin
+
+Register `telorama-mcp` in `.mcp.json` (or install the [`plugin/`](plugin/README.md) bundle directly for Claude Code with the built-in `telorama` skill):
+
+```json
+{
+  "mcpServers": {
+    "telorama": {
+      "command": "telorama-mcp"
+    }
+  }
+}
+```
 
 ## Showcase
 
@@ -125,7 +156,7 @@ Sankey diagrams stage spans by call depth and route unstageable or cyclic ancest
   <img alt="A sampled CPU flame graph of the checkout service" src="docs/media/flame.png">
 </picture>
 
-Explore all 16 committed scenes in both light and dark themes in the static [Gallery](docs/gallery.html) or step through recorded sessions frame-by-frame in the [Verdict Studio](web/README.md).
+Explore all 16 committed scenes in both light and dark themes in the [Live Gallery](https://david-engelmann.github.io/telorama/gallery/) ([static source](docs/gallery.html)), or step through recorded incident and session investigations frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([web source](web/README.md)).
 
 ## CLI & MCP server
 
@@ -159,8 +190,9 @@ The workspace publishes five crates on crates.io at version `0.7.0`:
 
 ## Documentation
 
-- [Handbook](book/src/introduction.md) — full guide to visual families, dialects, honesty rules, MCP Apps, CLI, and privacy
-- [Gallery](docs/gallery.html) — static HTML showcase of every scene family in light and dark themes
+- [Handbook](https://david-engelmann.github.io/telorama/) ([source](book/src/introduction.md)) — full guide to visual families, dialects, honesty rules, MCP Apps, CLI, and privacy
+- [Live Gallery](https://david-engelmann.github.io/telorama/gallery/) ([static page](docs/gallery.html)) — zero-script showcase of every scene family in light and dark themes
+- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([source](web/README.md)) — interactive trace and per-turn session inspector over verified fixtures
 - [Worked examples](examples/README.md) — step-by-step walkthroughs for traces, all four session dialects, incidents, and live frames
 - [Invariants](docs/INVARIANTS.md) — one-to-one traceability from every guarantee to the test that enforces it
 - [Roadmap](docs/ROADMAP.md) & [Decision record](DECISIONS.md) — launch perfection roadmap and full historical log

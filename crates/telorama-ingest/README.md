@@ -10,6 +10,6 @@ Four session dialects are supported. Claude Code and Codex sessions adapt from t
   <img alt="An agent run diagram drawn from a recorded session" src="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-run.png">
 </picture>
 
-The project lives at https://github.com/david-engelmann/telorama, where the gallery shows every scene family rendered from the test fixtures.
+The project lives at [github.com/david-engelmann/telorama](https://github.com/david-engelmann/telorama), with the [Handbook](https://david-engelmann.github.io/telorama/), [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), and interactive [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
 
 telorama-ingest is available under the MIT licence or the Apache License, Version 2.0, at your choice.

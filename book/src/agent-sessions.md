@@ -1,6 +1,6 @@
 # Agent Sessions & Dialects
 
-`telorama-ingest` normalizes four agent telemetry dialects into one canonical `AgentRun` model:
+`telorama-ingest` normalizes four agent telemetry dialects into one canonical `AgentRun` model so traces from different runtimes can be inspected, costed, and compared side by side:
 
 | Dialect | Input source | Fusion & pricing |
 | --- | --- | --- |
@@ -8,6 +8,34 @@
 | `codex` | OTLP logs | Gross input tokens normalized (`reported - cached`); priced from renderer table with disclosed date |
 | `genai` | OTLP spans | Reads GenAI semantic conventions across generations (`1.30`, `1.37`, `1.41`); priced from renderer table |
 | `openinference` | OTLP spans | Maps OpenInference span kinds (`AGENT`, `LLM`, `TOOL`, `CHAIN`, `RETRIEVER`, `RERANKER`); priced from table |
+
+![An agent run diagram showing turns, TTFT ticks, permission waits, and subagent nesting](media/agent-run.png)
+
+## Running each dialect from the CLI
+
+Inspect canonical `AgentRun` JSON directly with `telorama session`:
+
+```sh
+# Claude Code (logs + span fusion for permission waits and subagents)
+telorama session \
+  --logs tests/fixtures/agents/claude-code-session-logs.json \
+  --spans tests/fixtures/agents/claude-code-session-spans.json
+
+# Codex (OTLP logs with gross-input normalization and table pricing)
+telorama session \
+  --logs tests/fixtures/agents/codex-session-logs.json \
+  --dialect codex
+
+# OpenTelemetry GenAI semantic conventions (all supported versions)
+telorama session \
+  --spans tests/fixtures/agents/genai-session-spans.json \
+  --dialect genai
+
+# OpenInference span hierarchy
+telorama session \
+  --spans tests/fixtures/agents/openinference-session-spans.json \
+  --dialect openinference
+```
 
 ## Disclosed pricing & unpriced models
 
@@ -17,4 +45,16 @@ Any model absent from the price table is named explicitly on the diagram as unpr
 
 ## Live frame streams
 
-`telorama frames` turns a session into one complete scene per turn boundary. Each frame is a pure function of the session prefix up to that turn. In both the MCP Apps view and the Verdict Studio, stepping replaces the whole frame without animations or tweening.
+`telorama frames` turns a session into one complete scene per turn boundary. Each frame is a **pure function of the session prefix up to that turn**: truncating an export at turn `k` produces byte-for-byte identical scene JSON, findings, coverage, and SVG bytes as frame `k` of the full stream.
+
+```sh
+telorama frames \
+  --logs tests/fixtures/agents/claude-code-session-logs.json \
+  --spans tests/fixtures/agents/claude-code-session-spans.json \
+  --out frames.jsonl \
+  --html framebook.html
+```
+
+In both the MCP Apps view (`ui://telorama/scene`) and the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/), stepping replaces the whole frame without animations or tweening.
+
+![A live agent session stepping cleanly from turn 1 to turn 2](media/frames.gif)

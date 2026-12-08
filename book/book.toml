@@ -1,6 +1,6 @@
 [book]
 title = "telorama"
-description = "Diagrams of OpenTelemetry data, drawn by an engine an agent can drive."
+description = "OpenTelemetry-native visualization engine in Rust: deterministic SVG and MCP Apps diagrams with ranked findings across traces, profiles, and four agent dialects."
 authors = ["David Engelmann"]
 language = "en"
 src = "src"
