@@ -343,13 +343,28 @@ fn sections() -> Vec<Section> {
     out
 }
 
+fn family_slug(family: &str, dark: bool) -> String {
+    let base: String = family
+        .to_ascii_lowercase()
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
+        .collect();
+    let trimmed = base.trim_matches('-');
+    if dark {
+        format!("dark-{trimmed}")
+    } else {
+        trimmed.to_string()
+    }
+}
+
 fn sections_body(built: &[Section], dark: bool) -> String {
     let mut body = String::new();
     let mut last_family = "";
     for section in built {
         if section.family != last_family {
             body.push_str(&format!(
-                "<h2 class=\"family\">{}</h2>\n",
+                "<h2 class=\"family\" id=\"{}\">{}</h2>\n",
+                family_slug(section.family, dark),
                 escape_html(section.family)
             ));
             last_family = section.family;

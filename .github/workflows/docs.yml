@@ -1,0 +1,57 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: peaceiris/actions-mdbook@v2
+        with:
+          mdbook-version: "0.4.40"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build handbook
+        run: mdbook build book
+      - name: Build verdict studio
+        env:
+          NEXT_PUBLIC_BASE_PATH: /telorama/viewer
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+      - name: Assemble Pages site
+        run: |
+          mkdir -p site/gallery site/viewer
+          cp -r book/book/. site/
+          cp docs/gallery.html site/gallery/index.html
+          cp -r docs/media site/gallery/media
+          cp -r web/out/. site/viewer/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

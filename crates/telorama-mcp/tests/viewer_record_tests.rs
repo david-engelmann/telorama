@@ -54,6 +54,8 @@ struct IncidentRecord {
     scene: telorama_scene::Scene,
     svg: String,
     svg_fnv1a64: String,
+    svg_dark: String,
+    svg_dark_fnv1a64: String,
     investigation: Vec<telorama_scene::Finding>,
     anchors: Vec<Anchor>,
     summary: Summary,
@@ -68,6 +70,8 @@ struct FrameRecord {
     anchors: Vec<Anchor>,
     svg: String,
     svg_fnv1a64: String,
+    svg_dark: String,
+    svg_dark_fnv1a64: String,
 }
 
 #[derive(Serialize)]
@@ -160,9 +164,12 @@ fn panel_type_names(scene: &telorama_scene::Scene) -> Vec<String> {
 /// scene renderer with the run as their data, and each frame's
 /// findings anchor against its own scene.
 fn session_record(run: &telorama_scene::AgentRun) -> SessionRecord {
+    let dark_frames =
+        telorama_scene::session_frames_with_theme(run, GENERATED_BY, telorama_scene::Theme::Dark);
     let frames = telorama_scene::session_frames(run, GENERATED_BY)
         .into_iter()
-        .map(|frame| {
+        .zip(dark_frames)
+        .map(|(frame, dark_frame)| {
             let svg = telorama_svg::render_scene_with_data(
                 &frame.scene,
                 &telorama_svg::SceneData {
@@ -174,12 +181,25 @@ fn session_record(run: &telorama_scene::AgentRun) -> SessionRecord {
                 },
             )
             .expect("each frame must render");
+            let svg_dark = telorama_svg::render_scene_with_data(
+                &dark_frame.scene,
+                &telorama_svg::SceneData {
+                    spans: &[],
+                    stacks: &[],
+                    agent_run: Some(&dark_frame.run),
+                    agent_state: &[],
+                    findings: &dark_frame.findings,
+                },
+            )
+            .expect("each dark frame must render");
             FrameRecord {
                 frame: frame.index + 1,
                 turns: frame.turns,
                 anchors: anchors_for(&frame.scene, &frame.findings),
                 svg_fnv1a64: telorama_scene::content_hash(svg.as_bytes()),
                 svg,
+                svg_dark_fnv1a64: telorama_scene::content_hash(svg_dark.as_bytes()),
+                svg_dark,
                 findings: frame.findings,
                 scene: frame.scene,
             }
@@ -212,6 +232,24 @@ fn assemble_record() -> Record {
         },
     )
     .expect("the incident scene must render");
+    let dark_scene = telorama_scene::incident_scene_with_theme(
+        &spans,
+        None,
+        GENERATED_BY,
+        telorama_scene::Theme::Dark,
+    )
+    .expect("the dark incident scene must compose");
+    let svg_dark = telorama_svg::render_scene_with_data(
+        &dark_scene,
+        &telorama_svg::SceneData {
+            spans: &spans,
+            stacks: &[],
+            agent_run: None,
+            agent_state: &[],
+            findings: &findings,
+        },
+    )
+    .expect("the dark incident scene must render");
     let incident = IncidentRecord {
         anchors: anchors_for(&scene, &findings),
         summary: Summary {
@@ -225,6 +263,8 @@ fn assemble_record() -> Record {
         },
         svg_fnv1a64: telorama_scene::content_hash(svg.as_bytes()),
         svg,
+        svg_dark_fnv1a64: telorama_scene::content_hash(svg_dark.as_bytes()),
+        svg_dark,
         investigation: findings,
         scene,
     };
@@ -343,6 +383,11 @@ fn viewer_record_covers_every_finding_kind_and_the_quiet_panel() {
         record.incident.svg_fnv1a64,
         "the incident hash must be the hash of the incident svg"
     );
+    assert_eq!(
+        telorama_scene::content_hash(record.incident.svg_dark.as_bytes()),
+        record.incident.svg_dark_fnv1a64,
+        "the dark incident hash must be the hash of the dark incident svg"
+    );
 
     assert_eq!(record.sessions.len(), 4);
     let claude = &record.sessions[0];
@@ -408,6 +453,11 @@ fn viewer_record_covers_every_finding_kind_and_the_quiet_panel() {
                 telorama_scene::content_hash(frame.svg.as_bytes()),
                 frame.svg_fnv1a64,
                 "each frame hash must be the hash of its svg"
+            );
+            assert_eq!(
+                telorama_scene::content_hash(frame.svg_dark.as_bytes()),
+                frame.svg_dark_fnv1a64,
+                "each dark frame hash must be the hash of its dark svg"
             );
         }
     }

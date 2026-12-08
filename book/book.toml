@@ -1,0 +1,13 @@
+[book]
+title = "telorama"
+description = "Diagrams of OpenTelemetry data, drawn by an engine an agent can drive."
+authors = ["David Engelmann"]
+language = "en"
+src = "src"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "coal"
+git-repository-url = "https://github.com/david-engelmann/telorama"
+edit-url-template = "https://github.com/david-engelmann/telorama/edit/main/book/{path}"
+site-url = "/telorama/"

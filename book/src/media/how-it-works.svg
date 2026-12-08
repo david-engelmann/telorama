@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" width="960" height="510" role="img">
+  <title>How telorama works</title>
+  <desc>An agent writes a small semantic scene spec. telorama checks every claim against honesty rules, computes layout deterministically, and renders for every host tier.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .bg { fill: #FFFFFF; }
+    .card { fill: #F7F8FA; }
+    .inner { fill: #FFFFFF; }
+    .pill { fill: #EFF3F8; }
+    .edge { stroke: #DCE1E8; }
+    .ink { fill: #15181C; }
+    .muted { fill: #525B66; }
+    .accent { fill: #0072B2; }
+    .accent-s { stroke: #0072B2; }
+    .teal { fill: #009E73; }
+    .amber { fill: #B45309; }
+    .err { fill: #D55E00; }
+    .arrow { stroke: #7B8694; fill: none; }
+    .arrow-head { fill: #7B8694; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #121212; }
+      .card { fill: #1A1D21; }
+      .inner { fill: #121417; }
+      .pill { fill: #232830; }
+      .edge { stroke: #30353D; }
+      .ink { fill: #EDEDED; }
+      .muted { fill: #A3ACB8; }
+      .accent { fill: #4DA3D8; }
+      .accent-s { stroke: #4DA3D8; }
+      .teal { fill: #2FBF8F; }
+      .amber { fill: #E69F00; }
+      .err { fill: #EE8434; }
+      .arrow { stroke: #8B95A3; }
+      .arrow-head { fill: #8B95A3; }
+    }
+  </style>
+  <rect x="0" y="0" width="960" height="510" class="bg"/>
+  <rect x="0" y="0" width="960" height="4" class="accent"/>
+
+  <text x="32" y="42" font-size="22" font-weight="800" class="ink">How telorama works</text>
+  <text x="32" y="64" font-size="13" class="muted">An agent writes a small semantic scene spec. telorama checks every claim against honesty rules,</text>
+  <text x="32" y="82" font-size="13" class="muted">computes layout deterministically, and renders bespoke telemetry diagrams for every host tier.</text>
+
+  <g>
+    <rect x="572" y="24" width="44" height="24" rx="12" class="pill edge" stroke-width="1"/>
+    <text x="594" y="40" font-size="11.5" font-weight="600" text-anchor="middle" class="ink">CLI</text>
+    <rect x="624" y="24" width="94" height="24" rx="12" class="pill edge" stroke-width="1"/>
+    <text x="671" y="40" font-size="11.5" font-weight="600" text-anchor="middle" class="ink">MCP server</text>
+    <rect x="726" y="24" width="84" height="24" rx="12" class="pill edge" stroke-width="1"/>
+    <text x="768" y="40" font-size="11.5" font-weight="600" text-anchor="middle" class="ink">MCP Apps</text>
+    <rect x="818" y="24" width="110" height="24" rx="12" class="pill edge" stroke-width="1"/>
+    <text x="873" y="40" font-size="11.5" font-weight="600" text-anchor="middle" class="ink">Agent plugin</text>
+  </g>
+
+  <text x="32" y="114" font-size="11" font-weight="700" letter-spacing="1.2" class="muted">1. INGEST</text>
+  <text x="340" y="114" font-size="11" font-weight="700" letter-spacing="1.2" class="muted">2. VALIDATE &amp; DERIVE</text>
+  <text x="668" y="114" font-size="11" font-weight="700" letter-spacing="1.2" class="muted">3. RENDER EVERYWHERE</text>
+
+  <!-- Column 1: Ingest -->
+  <g>
+    <rect x="32" y="126" width="256" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="33" y="127" width="4" height="60" rx="2" class="accent"/>
+    <text x="48" y="150" font-size="13" font-weight="700" class="ink">OTLP traces &amp; profiles</text>
+    <text x="48" y="169" font-size="11" class="muted mono">JSON / JSONL · folded stacks</text>
+
+    <rect x="32" y="200" width="256" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="33" y="201" width="4" height="60" rx="2" class="teal"/>
+    <text x="48" y="224" font-size="13" font-weight="700" class="ink">Claude Code &amp; Codex logs</text>
+    <text x="48" y="243" font-size="11" class="muted mono">span fusion · token pricing</text>
+
+    <rect x="32" y="274" width="256" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="33" y="275" width="4" height="60" rx="2" class="amber"/>
+    <text x="48" y="298" font-size="13" font-weight="700" class="ink">GenAI &amp; OpenInference</text>
+    <text x="48" y="317" font-size="11" class="muted mono">semconv generations · span trees</text>
+
+    <rect x="32" y="348" width="256" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="33" y="349" width="4" height="60" rx="2" class="err"/>
+    <text x="48" y="372" font-size="13" font-weight="700" class="ink">Agent state &amp; scene specs</text>
+    <text x="48" y="391" font-size="11" class="muted mono">doing / why · semantic JSON</text>
+  </g>
+
+  <!-- Connectors 1 -> 2 -->
+  <path d="M288,157 C312,157 312,268 334,268" class="arrow" stroke-width="1.5"/>
+  <path d="M288,231 C312,231 312,268 334,268" class="arrow" stroke-width="1.5"/>
+  <path d="M288,305 C312,305 312,268 334,268" class="arrow" stroke-width="1.5"/>
+  <path d="M288,379 C312,379 312,268 334,268" class="arrow" stroke-width="1.5"/>
+  <polygon points="340,268 332,264 332,272" class="arrow-head"/>
+
+  <!-- Column 2: Validate & Derive -->
+  <g>
+    <rect x="340" y="126" width="276" height="284" rx="10" class="card accent-s" stroke-width="1.5"/>
+    <text x="356" y="154" font-size="14" font-weight="800" class="ink mono">telorama-scene + svg</text>
+    <text x="356" y="173" font-size="11.5" class="muted">Deterministic core, zero network</text>
+
+    <rect x="356" y="190" width="244" height="64" rx="6" class="inner edge" stroke-width="1"/>
+    <rect x="357" y="191" width="4" height="62" rx="2" class="err"/>
+    <text x="370" y="212" font-size="12.5" font-weight="700" class="ink">Honesty validator</text>
+    <text x="370" y="229" font-size="11" class="muted">Percentiles only · conserved flow</text>
+    <text x="370" y="244" font-size="11" class="muted">Real buckets · explicit provenance</text>
+
+    <rect x="356" y="264" width="244" height="64" rx="6" class="inner edge" stroke-width="1"/>
+    <rect x="357" y="265" width="4" height="62" rx="2" class="amber"/>
+    <text x="370" y="286" font-size="12.5" font-weight="700" class="ink">Look here first</text>
+    <text x="370" y="303" font-size="11" class="muted">Ranked findings: errors → latency</text>
+    <text x="370" y="318" font-size="11" class="muted">→ wait → cost, with exemplars</text>
+
+    <rect x="356" y="338" width="244" height="58" rx="6" class="inner edge" stroke-width="1"/>
+    <rect x="357" y="339" width="4" height="56" rx="2" class="accent"/>
+    <text x="370" y="360" font-size="12.5" font-weight="700" class="ink">DisplayList &amp; layout</text>
+    <text x="370" y="377" font-size="11" class="muted">Byte-identical SVG · Okabe-Ito</text>
+  </g>
+
+  <!-- Connectors 2 -> 3 -->
+  <path d="M616,268 C640,268 640,157 662,157" class="arrow" stroke-width="1.5"/>
+  <polygon points="668,157 660,153 660,161" class="arrow-head"/>
+  <path d="M616,268 C640,268 640,231 662,231" class="arrow" stroke-width="1.5"/>
+  <polygon points="668,231 660,227 660,235" class="arrow-head"/>
+  <path d="M616,268 C640,268 640,305 662,305" class="arrow" stroke-width="1.5"/>
+  <polygon points="668,305 660,301 660,309" class="arrow-head"/>
+  <path d="M616,268 C640,268 640,379 662,379" class="arrow" stroke-width="1.5"/>
+  <polygon points="668,379 660,375 660,383" class="arrow-head"/>
+
+  <!-- Column 3: Render Everywhere -->
+  <g>
+    <rect x="668" y="126" width="260" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="669" y="127" width="4" height="60" rx="2" class="accent"/>
+    <text x="684" y="150" font-size="13" font-weight="700" class="ink">MCP Apps view</text>
+    <text x="684" y="169" font-size="11" class="muted mono">ui://telorama/scene · drill-down</text>
+
+    <rect x="668" y="200" width="260" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="669" y="201" width="4" height="60" rx="2" class="teal"/>
+    <text x="684" y="224" font-size="13" font-weight="700" class="ink">Deterministic SVG &amp; HTML</text>
+    <text x="684" y="243" font-size="11" class="muted mono">light &amp; dark · zero external calls</text>
+
+    <rect x="668" y="274" width="260" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="669" y="275" width="4" height="60" rx="2" class="amber"/>
+    <text x="684" y="298" font-size="13" font-weight="700" class="ink">Live frame streams</text>
+    <text x="684" y="317" font-size="11" class="muted mono">1 frame per turn · no tweening</text>
+
+    <rect x="668" y="348" width="260" height="62" rx="8" class="card edge" stroke-width="1"/>
+    <rect x="669" y="349" width="4" height="60" rx="2" class="err"/>
+    <text x="684" y="372" font-size="13" font-weight="700" class="ink">Model-legible contract</text>
+    <text x="684" y="391" font-size="11" class="muted mono">text + structuredContent JSON</text>
+  </g>
+
+  <!-- Footer band -->
+  <rect x="32" y="434" width="896" height="48" rx="8" class="card edge" stroke-width="1"/>
+  <text x="50" y="463" font-size="12" class="ink" font-weight="600">Two readers, one truth:</text>
+  <text x="192" y="463" font-size="12" class="muted">humans inspect the picture, agents consume the exact same ranked evidence · zero network · offline</text>
+</svg>

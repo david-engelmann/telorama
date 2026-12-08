@@ -1,31 +1,58 @@
-<h1 align="center">telorama</h1>
-
-<p align="center"><strong>Diagrams of OpenTelemetry data, drawn by an engine an agent can drive.</strong></p>
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/telorama-lockup-dark.svg">
+    <img alt="telorama" src="docs/media/telorama-lockup-light.svg" height="58">
+  </picture>
+  <p><strong>Diagrams of OpenTelemetry data, drawn by an engine an agent can drive.</strong></p>
+  <p>
+    <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/v/telorama.svg" alt="crates.io version"></a>
+    <a href="https://docs.rs/telorama"><img src="https://docs.rs/telorama/badge.svg" alt="docs.rs"></a>
+    <a href="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+    <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/l/telorama.svg" alt="licence"></a>
+  </p>
+  <p>
+    <a href="docs/gallery.html">Gallery</a> ·
+    <a href="book/src/introduction.md">Handbook</a> ·
+    <a href="examples/README.md">Examples</a> ·
+    <a href="plugin/README.md">MCP &amp; Plugin</a> ·
+    <a href="docs/INVARIANTS.md">Invariants</a> ·
+    <a href="docs/ROADMAP.md">Roadmap</a>
+  </p>
+</div>
 
 <p align="center">
-  <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/v/telorama.svg" alt="crates.io version"></a>
-  <a href="https://docs.rs/telorama"><img src="https://docs.rs/telorama/badge.svg" alt="docs.rs"></a>
-  <a href="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/l/telorama.svg" alt="licence"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/frames-dark.gif">
+    <img alt="A live agent session stepping through its frames, the whole picture replaced at each turn boundary" src="docs/media/frames.gif" width="880">
+  </picture>
 </p>
 
-An AI agent describes the diagram it wants in a small structured document called a scene spec. telorama checks the spec against a set of honesty rules, works out the geometry itself, and renders a finished diagram that can appear inside an AI chat, a pull request, or a plain file.
+An AI agent describes the diagram it wants in a small structured document called a **scene spec**. `telorama` checks the spec against a set of machine-enforced honesty rules, computes layout deterministically in Rust, ranks where an investigator should look first, and renders finished diagrams for AI chats, pull requests, terminal exports, or static pages.
 
-<img alt="A live session stepping through its frames, the whole picture replaced at each turn boundary" src="docs/media/frames.gif#gh-light-mode-only">
-<img alt="A live session stepping through its frames, the whole picture replaced at each turn boundary" src="docs/media/frames-dark.gif#gh-dark-mode-only">
+<p align="center">
+  <img alt="How telorama works: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams" src="docs/media/how-it-works.svg" width="880">
+</p>
+
+## Why telorama
+
+Observability MCP servers stop at raw JSON and deeplinks to an external UI. Generic chart servers wrap a JavaScript library and return static pictures without OpenTelemetry semantics. `telorama` puts **one shared truth layer** behind both readers:
+
+- **Humans get publication-grade diagrams** — incident compositions, critical-path waterfalls, service maps with de-conflicted Bezier edges, conserved Sankey flows, real-bucket latency heatmaps, flame graphs, agent run timelines, and live agent state cards, in both light and dark themes.
+- **Agents get ranked, structured evidence** — every render derives a `Look here first` investigation list ordered `errors` → `latency` → `wait` → `cost`, backed by exact figures and real exemplar IDs from the data.
+- **Honesty is enforced by the validator, not by prompt discipline** — durations are percentiles and never averages, Sankey flows name an explicit residual bucket, heatmaps use real histogram edges, unpriced models are excluded and named in the open, and every panel carries its source, query, window, and sampling state.
 
 ## Quickstart
 
-Install the command line tool and the MCP server from crates.io.
+Install the command line tool and the MCP server from crates.io:
 
-```text
+```sh
 cargo install telorama
 cargo install telorama-mcp
 ```
 
-### A first run from a clone
+### Run against the checkout trace fixture
 
-These commands run from the repository root against the nine-span checkout trace the test suite uses. They inspect the export, validate a scene spec written against it, and render that scene.
+These commands run from a clone against the nine-span OpenTelemetry demo checkout trace:
 
 ```sh
 git clone https://github.com/david-engelmann/telorama
@@ -35,7 +62,7 @@ cargo run -q -p telorama -- validate tests/fixtures/scenes/checkout_scene.json
 cargo run -q -p telorama -- render --scene tests/fixtures/scenes/checkout_scene.json --traces tests/fixtures/otel-demo-checkout.json --out checkout.svg
 ```
 
-The standard output, captured from a clean clone at the pinned toolchain.
+Standard output captured on the pinned toolchain:
 
 ```text
 spans: 9
@@ -50,115 +77,104 @@ service payment: 1 spans, 0 errors
 service product-catalog: 1 spans, 0 errors
 service shipping: 1 spans, 0 errors
 valid: Checkout trace 4bf92f35 (3 panels, 1 data sources)
-wrote checkout.svg (15480 bytes, fnv1a64 12bfcca72b2e2888)
+wrote checkout.svg (18157 bytes, fnv1a64 2730d280cfbb8117)
 ```
 
-Open `checkout.svg` in a browser to see the ranked findings strip, the waterfall over the trace, the p95 duration stat, and the rate error duration row, with the email span marked as the one error. The [trace walkthrough](examples/trace-investigation.md) reads that render panel by panel.
+Open `checkout.svg` to see the ranked findings strip, critical-path waterfall, p95 stat card, and RED summary row. See the [trace walkthrough](examples/trace-investigation.md) for a panel-by-panel breakdown.
 
-The [gallery](docs/gallery.html) shows every scene family rendered from the test fixtures, each carrying the findings the investigation layer reports for its data. The verdict viewer in the web directory renders one recorded investigation end to end, and its [scene reel](docs/media/viewer-reel.mp4) is a recording of the page itself, walked through its sessions frame by frame with the page's own controls.
+## Showcase
 
-## What it renders
+### Incident composition (`incident_scene`)
 
-- **Trace waterfalls** that show where one request spent its time and which part of the work sits on the critical path
-- **Service summaries** with rate, error, and duration figures drawn from the same trace data, duration reported as percentiles and never as an average
-- **Service maps** whose edges come only from calls the traces actually contain, with a ranked rate, error, and duration summary beneath the map
-- **Sankey diagrams** of span flow staged by call depth and counted span by span, with any span whose parent is missing or whose ancestry cycles entering through a named residual bucket instead of being silently staged as a root
-- **Latency heatmaps** from declared histogram buckets, naming one real span from the data as the exemplar of the busiest cell and never an invented link
-- **Flame graphs** from sampled profiles, checked so a profile carries exactly the sample count the spec declares before it renders
-- **Agent run diagrams** that show each turn, each model call and tool call, the time spent waiting on permissions, and what the session cost in tokens and money
-- **Agent state panels** drawn from a working agent's own report of what it is doing and why
-- **Incident scenes** composed by telorama itself from a window of traces, picking the failing service and one exemplar trace and assembling a service map, a rate error duration summary, the exemplar waterfall, and a latency heatmap under a headline derived from the same numbers the panels print
-- **Frame streams** that turn a session into one complete scene per turn boundary, each frame showing the session only up to that turn, so an investigator can step through the run as it unfolded
+Given a window of traces, `telorama` identifies the failing service, picks the longest erroring exemplar trace, and composes a service map, RED summary table, exemplar waterfall, and latency heatmap beneath a data-derived headline.
 
-<img alt="An agent run diagram with its turns, model calls, and cost" src="docs/media/agent-run.png#gh-light-mode-only">
-<img alt="An agent run diagram with its turns, model calls, and cost" src="docs/media/agent-run-dark.png#gh-dark-mode-only">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/incident-dark.png">
+  <img alt="The incident scene telorama composes for the checkout window, headed by the ranked findings strip" src="docs/media/incident.png">
+</picture>
 
-<img alt="An agent state panel drawn from the agent's own report" src="docs/media/agent-state.png#gh-light-mode-only">
-<img alt="An agent state panel drawn from the agent's own report" src="docs/media/agent-state-dark.png#gh-dark-mode-only">
+### Agent run timelines across four dialects
 
-## What it reads
+`telorama` normalizes **Claude Code** (logs + span fusion for permission waits and subagents), **Codex** (logs + renderer-side token pricing with disclosed table date), **GenAI** semantic conventions, and **OpenInference** spans into one canonical run diagram.
 
-- OpenTelemetry trace exports in OTLP JSON form and folded stack profiles
-- Claude Code session exports, and Codex session exports, which report no cost of their own, so telorama prices the tokens itself and prints on the diagram that the figure is its own estimate
-- Agent sessions recorded as spans alone, in the GenAI semantic conventions and in OpenInference, mapped into the same run diagram
-- Agent state reports, where an entry with an empty action or an empty reason is refused and a panel with no report behind it fails rather than drawing empty
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/agent-run-dark.png">
+  <img alt="An agent run diagram with turns, model TTFT markers, permission waits, and subagent nesting" src="docs/media/agent-run.png">
+</picture>
 
-## The honesty rules
+### Agent state panels
 
-- Every diagram renders deterministically, so the same spec and the same data always produce the same file, byte for byte, and a rendered diagram can be checked in tests and compared across changes
-- Every scene prints its source, its query, its time window, and its sampling state, so a reader can tell where each number came from
-- A model the price table does not know is named on the diagram as unpriced, with its tokens counted and its cost left out rather than folded in as zero
-- Findings rank what an investigator should look at first in a fixed order, errors before latency before waiting before cost, each with its evidence numbers and a real exemplar from the data, and each stating evidence only and never a remedy
-- Every scene renders in a light theme or a dark one, the choice carried in the spec itself, with the dark palette checked pair by pair against contrast floors computed from its own constants and the two themes proven to differ only in color
+Working agents report what they are doing, why, what they are waiting on, and what comes next. Entries with an empty action or empty reason are refused rather than drawing blank telemetry.
 
-<img alt="The incident scene telorama composes for the checkout window, headed by the ranked findings strip" src="docs/media/incident.png#gh-light-mode-only">
-<img alt="The incident scene telorama composes for the checkout window, headed by the ranked findings strip" src="docs/media/incident-dark.png#gh-dark-mode-only">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/agent-state-dark.png">
+  <img alt="An agent state panel with ACTIVE and WAITING status badges" src="docs/media/agent-state.png">
+</picture>
 
-## How it is used
+### Conserved Sankey flow & sampled flame graphs
 
-The command line tool reads a scene spec plus the data its panels name and writes an SVG image. The tool and the MCP server install from crates.io with `cargo install telorama` and `cargo install telorama-mcp`.
+Sankey diagrams stage spans by call depth and route unstageable or cyclic ancestry into a named residual bucket. Flame graphs verify declared sample counts against folded stacks before rendering.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/sankey-dark.png">
+  <img alt="A conserved Sankey call-depth flow diagram across checkout services" src="docs/media/sankey.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/flame-dark.png">
+  <img alt="A sampled CPU flame graph of the checkout service" src="docs/media/flame.png">
+</picture>
+
+Explore all 16 committed scenes in both light and dark themes in the static [Gallery](docs/gallery.html) or step through recorded sessions frame-by-frame in the [Verdict Studio](web/README.md).
+
+## CLI & MCP server
+
+Every diagram surface speaks the same scene spec and ranks the same findings over the same inputs:
 
 ```text
-telorama render --scene scene.json --traces traces.json --out scene.svg
-telorama render --scene flame.json --profile stacks.txt --out flame.svg
-telorama render --scene run.json --session-logs logs.json --session-spans spans.json --out run.svg
-telorama render --scene run.json --session-logs codex-logs.json --dialect codex --out run.svg
-telorama render --scene state.json --state state.json --out state.svg
-telorama render-html --scene scene.json --traces traces.json --out scene.html
-telorama validate scene.json
+telorama inspect <traces.json>
+telorama validate <scene.json>
+telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] --out <scene.svg>
+telorama render-html --scene <scene.json> [...] --out <scene.html>
+telorama session (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]
+telorama frames (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] --out <frames.jsonl> [--html <framebook.html>]
+telorama incident --traces <traces.json> [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--out <scene.json>] [--render <scene.svg>]
 telorama schema
-telorama inspect traces.json
-telorama session --logs logs.json --spans spans.json
-telorama session --logs codex-logs.json --dialect codex
-telorama session --spans genai-spans.json --dialect genai
-telorama incident --traces traces.json --out incident.json --render incident.svg
-telorama frames --logs logs.json --spans spans.json --out frames.jsonl --html framebook.html
 ```
 
-The validate command checks a scene spec against the schema and the honesty rules without rendering it. The schema command prints that schema as JSON, so an agent can read the exact contract before it writes a spec against it. The inspect command summarizes a trace file by service, span count, and time range, so an agent can learn what data exists before it writes a spec. The session command prints an agent run as JSON for tools that read text rather than pictures. Four session dialects are supported, Claude Code, Codex, GenAI, and OpenInference. The incident command composes an incident scene from a trace export and prints the spec, rendering it as well when asked. The frames command writes one JSON payload per turn boundary for a session, and can also write a static framebook page that stacks the frames with no scripts. Renders from the command line and the MCP server carry the ranked findings automatically. Worked examples for all these flows live in the examples directory.
-
-The same engine also runs as an MCP server, the telorama-mcp program, speaking JSON-RPC over standard input and output. A host connects it once and its tools validate a spec, summarize a trace export, adapt a session, build a session frame stream, compose an incident scene, and render a scene. A render returns short text the model can read, structured figures drawn from the same workings as the picture, and the picture itself for hosts that can show the interactive view. The frame stream tool hands the view every frame, and the view steps through them by replacement, and nothing in the data ever animates. One further tool exists only for that view and fetches the detail behind a single panel, so drilling down costs the model no context. The scene spec stays the same across every surface. The plugin directory packages the server for Claude Code together with a skill that teaches an agent when to render what.
+`telorama-mcp` exposes the same engine over JSON-RPC stdio (supporting both `2025-06-18` and `2026-07-28` MCP revisions) with tools `validate_scene`, `inspect_traces`, `render_scene`, `session_run`, `session_frames`, `incident_scene`, and app-only `scene_panel_detail` linked to the self-contained `ui://telorama/scene` MCP Apps view. See [plugin](plugin/README.md) for Claude Code installation and agent skill instructions.
 
 ## Crates
 
-The workspace publishes five crates to crates.io, and the plugin directory ships the Claude Code packaging.
+The workspace publishes five crates on crates.io at version `0.7.0`:
 
 | Package | Role |
 | --- | --- |
 | [telorama](https://crates.io/crates/telorama) | Command line front end |
-| [telorama-mcp](https://crates.io/crates/telorama-mcp) | MCP server |
-| [telorama-scene](https://crates.io/crates/telorama-scene) | Scene spec, honesty validator, and telemetry derivations |
-| [telorama-ingest](https://crates.io/crates/telorama-ingest) | OpenTelemetry file ingest |
-| [telorama-svg](https://crates.io/crates/telorama-svg) | Deterministic display list and SVG rendering |
-| [plugin](plugin) | The MCP server packaged for Claude Code, with an agent skill |
-
-## Current state
-
-Milestones 1 through 5 are complete, and four hundred and fifteen rounds of the perfection roadmap have followed them.
-
-- The scene spec, the honesty validator, the field system of units and thresholds, the OTLP trace and profile readers, the session adapters for Claude Code, Codex, GenAI, and OpenInference, the deterministic SVG renderer, the standalone HTML export, the MCP server with its interactive view, incident composition, the Claude Code plugin and agent skill packaging, and worked examples are in place
-- The live observability milestone is landed on top of that static core, with renders carrying a ranked investigation layer whose findings derive from the same numbers the panels print
-- The renderer covers waterfall, stat, and RED panels, service maps, sankey diagrams, latency heatmaps, flame graphs, agent run diagrams, and agent state panels, with a golden test corpus of seventeen scenes built from realistic fixtures in the shape of the OpenTelemetry Demo and recorded agent sessions in all four dialects, seventeen of the scenes pinned in both themes
-- The dialect adapters and the price table are kept current against the conventions as they move, and the engine is proven at ten thousand spans and a hundred thousand samples against wall-clock ceilings set from its own measured runs
-- Every public item in the library crates carries a doc comment under a deny gate, every derivation terminates on cyclic input, and agent runs nest under a stated budget of 512 subagent levels that the session builders enforce by refusing a deeper session whole
-- The command line and the MCP server rank the same findings over the same inputs for the same session, every crate carries full package metadata, and all five crates are published on crates.io at version 0.7.0
+| [telorama-mcp](https://crates.io/crates/telorama-mcp) | Dual-era MCP server & MCP Apps view |
+| [telorama-scene](https://crates.io/crates/telorama-scene) | Scene spec, honesty validator, investigation & telemetry derivations |
+| [telorama-ingest](https://crates.io/crates/telorama-ingest) | OTLP trace/log/profile readers & four agent dialect adapters |
+| [telorama-svg](https://crates.io/crates/telorama-svg) | Deterministic DisplayList, light/dark palettes & SVG/HTML emitter |
+| [plugin](plugin) | Claude Code plugin packaging and agent skill |
 
 ## Documentation
 
-- [Worked examples](examples/README.md) for a trace investigation, agent sessions in all four dialects, an incident scene, and a live session frame stream
-- [Gallery](docs/gallery.html) of every scene family rendered from the test fixtures
-- [Invariants](docs/INVARIANTS.md) telorama holds, each traced to the test or record that enforces it
-- [Roadmap](docs/ROADMAP.md) and the [decision record](DECISIONS.md) for how the project got here
+- [Handbook](book/src/introduction.md) — full guide to visual families, dialects, honesty rules, MCP Apps, CLI, and privacy
+- [Gallery](docs/gallery.html) — static HTML showcase of every scene family in light and dark themes
+- [Worked examples](examples/README.md) — step-by-step walkthroughs for traces, all four session dialects, incidents, and live frames
+- [Invariants](docs/INVARIANTS.md) — one-to-one traceability from every guarantee to the test that enforces it
+- [Roadmap](docs/ROADMAP.md) & [Decision record](DECISIONS.md) — launch perfection roadmap and full historical log
 - [API reference](https://docs.rs/telorama) on docs.rs
 
 ## Related projects
 
-Other open source repositories by the same author.
+Other open source repositories by the same author:
 
+- [westering](https://github.com/david-engelmann/westering) finds where an AI agent stalled in a recorded trace or tool call log and replays rescue scenarios offline.
 - [chronicle-lob](https://github.com/david-engelmann/chronicle-lob) is a single-threaded deterministic limit order book with a CRC32C write-ahead log and atomic snapshots.
 - [simraft-kv](https://github.com/david-engelmann/simraft-kv) is a sans-I/O Raft replicated key-value store with deterministic simulation testing.
 - [wyrd-ai](https://github.com/david-engelmann/wyrd-ai) is a Rust-first benchmark for data poisoning across pre-training, post-training, knowledge bases, and graphs.
 
 ## Licence
 
-telorama is available under the MIT licence or the Apache License, Version 2.0, at your choice.
+`telorama` is available under the MIT licence or the Apache License, Version 2.0, at your choice.
