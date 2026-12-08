@@ -1,0 +1,5 @@
+# Check out every text file with LF line endings on every platform, so golden
+# SVGs, fixtures, and Markdown frontmatter match byte for byte on Windows.
+* text=auto eol=lf
+*.png binary
+*.gif binary

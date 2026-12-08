@@ -1,0 +1,6 @@
+# Paths a Codex scanner or packager skips, the build output a clone collects.
+target/
+web/node_modules/
+web/.next/
+web/out/
+book/book/
