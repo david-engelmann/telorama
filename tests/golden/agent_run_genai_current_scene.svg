@@ -1,43 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="348" viewBox="0 0 960 348" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="395" viewBox="0 0 960 395" role="img">
 <title>GenAI current lines session run</title>
 <desc>One agent on the current model lines, mapped from spans alone</desc>
-<rect x="0" y="0" width="960" height="348" fill="#FFFFFF"/>
-<text x="24" y="30" font-family="system-ui, sans-serif" font-size="20" fill="#1A1A1A" text-anchor="start" font-weight="700">One agent on the current model lines, mapped from spans alone</text>
-<text x="24" y="50" font-family="system-ui, sans-serif" font-size="12" fill="#5A5A5A" text-anchor="start">GenAI current lines session run</text>
-<text x="24" y="80" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Agent run</text>
-<line x1="200" y1="92" x2="936" y2="92" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="200" y1="92" x2="200" y2="96" stroke="#CCCCCC" stroke-width="1"/>
-<text x="200" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0 ns</text>
-<line x1="384" y1="92" x2="384" y2="96" stroke="#CCCCCC" stroke-width="1"/>
-<text x="384" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">3.75 s</text>
-<line x1="568" y1="92" x2="568" y2="96" stroke="#CCCCCC" stroke-width="1"/>
-<text x="568" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">7.5 s</text>
-<line x1="752" y1="92" x2="752" y2="96" stroke="#CCCCCC" stroke-width="1"/>
-<text x="752" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">11.25 s</text>
-<line x1="936" y1="92" x2="936" y2="96" stroke="#CCCCCC" stroke-width="1"/>
-<text x="936" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">15 s</text>
-<text x="24" y="122" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start" font-weight="700">Turn 1 · 9000 in · 1850 out · 4500 cache read · $0.0534</text>
-<text x="24" y="141" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-5.4</text>
-<rect x="224.53" y="130" width="171.73" height="12" fill="#0072B2"/>
-<text x="402.27" y="141" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">3.5 s</text>
-<text x="24" y="159" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-5.4-mini</text>
-<rect x="420.8" y="148" width="73.6" height="12" fill="#0072B2"/>
-<text x="500.4" y="159" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
-<text x="24" y="177" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-5.4-nano</text>
-<rect x="518.93" y="166" width="73.6" height="12" fill="#0072B2"/>
-<text x="598.53" y="177" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
-<text x="24" y="195" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-6-astra</text>
-<rect x="617.07" y="184" width="73.6" height="12" fill="#0072B2"/>
-<text x="696.67" y="195" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
-<text x="24" y="213" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-6.1-sol</text>
-<rect x="715.2" y="202" width="49.07" height="12" fill="#0072B2"/>
-<text x="770.27" y="213" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1 s</text>
-<text x="24" y="238" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Session conv-genai-current · 1 turn · 9000 in · 1850 out · 4500 cache read · $0.0534</text>
-<text x="24" y="253" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Coverage · 0 log events · 6 spans read · 6 spans merged · tokens and structure come from span attributes in this dialect</text>
-<text x="24" y="268" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Cost is an estimate priced by telorama from tokens at the price table dated 2026-11-25</text>
-<line x1="24" y1="288" x2="936" y2="288" stroke="#CCCCCC" stroke-width="1"/>
-<text x="24" y="304" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Window 2026-11-16T20:00:00Z to 2026-11-16T20:00:15Z</text>
-<text x="24" y="319" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data session · genai_session · query genai session conv-genai-current otlp traces export · unsampled</text>
-<text x="24" y="334" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Generated by agent · Question: What did the agent do in this session, and what did it cost?</text>
+<rect x="0" y="0" width="960" height="395" fill="#FFFFFF"/>
+<rect x="0" y="0" width="960" height="4" fill="#0072B2"/>
+<text x="24" y="34" font-family="system-ui, sans-serif" font-size="20" fill="#1A1A1A" text-anchor="start" font-weight="700">One agent on the current model lines, mapped from spans alone</text>
+<text x="24" y="54" font-family="system-ui, sans-serif" font-size="12" fill="#5A5A5A" text-anchor="start">GenAI current lines session run</text>
+<text x="24" y="86" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Agent run</text>
+<rect x="24" y="94" width="10" height="10" rx="2" fill="#0072B2"/>
+<text x="38" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Model</text>
+<rect x="83" y="94" width="10" height="10" rx="2" fill="#009E73"/>
+<text x="97" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Tool</text>
+<rect x="135.8" y="94" width="10" height="10" rx="2" fill="#BBBBBB"/>
+<text x="149.8" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Permission wait</text>
+<rect x="256.8" y="94" width="10" height="10" rx="2" fill="#E69F00"/>
+<text x="270.8" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Subagent</text>
+<rect x="334.4" y="94" width="10" height="10" rx="2" fill="#D55E00"/>
+<text x="348.4" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Error</text>
+<line x1="200" y1="124" x2="746" y2="124" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="200" y1="124" x2="200" y2="128" stroke="#CCCCCC" stroke-width="1"/>
+<text x="200" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
+<line x1="336.5" y1="124" x2="336.5" y2="128" stroke="#CCCCCC" stroke-width="1"/>
+<text x="336.5" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">3.75 s</text>
+<line x1="473" y1="124" x2="473" y2="128" stroke="#CCCCCC" stroke-width="1"/>
+<text x="473" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">7.5 s</text>
+<line x1="609.5" y1="124" x2="609.5" y2="128" stroke="#CCCCCC" stroke-width="1"/>
+<text x="609.5" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">11.25 s</text>
+<line x1="746" y1="124" x2="746" y2="128" stroke="#CCCCCC" stroke-width="1"/>
+<text x="746" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">15 s</text>
+<rect x="24" y="142" width="912" height="20" rx="4" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="0.75"/>
+<text x="32" y="156" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">Turn 1 · 9000 in · 1850 out · 4500 cache read · $0.0534</text>
+<text x="24" y="178.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-5.4</text>
+<rect x="218.2" y="167" width="127.4" height="13" rx="3" fill="#0072B2"/>
+<text x="351.6" y="178.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">3.5 s</text>
+<text x="24" y="198.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-5.4-mini</text>
+<rect x="363.8" y="187" width="54.6" height="13" rx="3" fill="#0072B2"/>
+<text x="424.4" y="198.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
+<text x="24" y="218.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-5.4-nano</text>
+<rect x="436.6" y="207" width="54.6" height="13" rx="3" fill="#0072B2"/>
+<text x="497.2" y="218.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
+<text x="24" y="238.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-6-astra</text>
+<rect x="509.4" y="227" width="54.6" height="13" rx="3" fill="#0072B2"/>
+<text x="570" y="238.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
+<text x="24" y="258.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model gpt-6.1-sol</text>
+<rect x="582.2" y="247" width="36.4" height="13" rx="3" fill="#0072B2"/>
+<text x="624.6" y="258.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1 s</text>
+<text x="24" y="285" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Session conv-genai-current · 1 turn · 9000 in · 1850 out · 4500 cache read · $0.0534</text>
+<text x="24" y="300" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Coverage · 0 log events · 6 spans read · 6 spans merged · tokens and structure come from span attributes in this dialect</text>
+<text x="24" y="315" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Cost is an estimate priced by telorama from tokens at the price table dated 2026-11-25</text>
+<line x1="24" y1="335" x2="936" y2="335" stroke="#CCCCCC" stroke-width="1"/>
+<text x="24" y="351" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Window 2026-11-16T20:00:00Z to 2026-11-16T20:00:15Z</text>
+<text x="24" y="366" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data session · genai_session · query genai session conv-genai-current otlp traces export · unsampled</text>
+<text x="24" y="381" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Generated by agent · Question: What did the agent do in this session, and what did it cost?</text>
 </svg>
