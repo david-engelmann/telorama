@@ -4,62 +4,208 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>telorama gallery</title>
+<title>telorama · scene gallery</title>
 <style>
-  :root {
-    color-scheme: light dark;
-    --ink: #1a1a1a;
-    --muted: #5a5a5a;
-    --ground: #f4f4f2;
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .theme-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .gallery-root {
+    --ink: #15181c;
+    --muted: #525b66;
+    --ground: #f5f6f8;
     --card: #ffffff;
-    --line: #e2e2de;
+    --line: #dce1e8;
     --accent: #0072B2;
     --header: #101418;
     --header-text: #eef3f5;
-    --header-muted: #b9c6cc;
-  }
-  .theme-dark { display: none; }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ink: #ededed;
-      --muted: #a3a3a3;
-      --ground: #121212;
-      --card: #1e1e1e;
-      --line: #3a3a3a;
-      --accent: #56b4e9;
-      --header: #0b0e11;
-      --header-text: #eef3f5;
-      --header-muted: #b9c6cc;
-    }
-    .card { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
-    .theme-light { display: none; }
-    .theme-dark { display: block; }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, sans-serif;
+    --header-muted: #9fb0bd;
+    --header-border: #262d36;
+    --pill-bg: #eef2f6;
+    --shadow: 0 2px 10px rgba(16, 20, 24, 0.05);
+    min-height: 100vh;
     background: var(--ground);
     color: var(--ink);
   }
+  .theme-dark { display: none; }
+  .jump-dark { display: none; }
+  @media (prefers-color-scheme: dark) {
+    #theme-auto:checked ~ .gallery-root {
+      --ink: #ededed;
+      --muted: #a3acb8;
+      --ground: #121212;
+      --card: #1a1d21;
+      --line: #30353d;
+      --accent: #4da3d8;
+      --header: #0b0e11;
+      --header-text: #eef3f5;
+      --header-muted: #9fb0bd;
+      --header-border: #252b34;
+      --pill-bg: #222730;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    }
+    #theme-auto:checked ~ .gallery-root .theme-light,
+    #theme-auto:checked ~ .gallery-root .jump-light { display: none; }
+    #theme-auto:checked ~ .gallery-root .theme-dark { display: block; }
+    #theme-auto:checked ~ .gallery-root .jump-dark { display: inline-block; }
+  }
+  #theme-dark:checked ~ .gallery-root {
+    --ink: #ededed;
+    --muted: #a3acb8;
+    --ground: #121212;
+    --card: #1a1d21;
+    --line: #30353d;
+    --accent: #4da3d8;
+    --header: #0b0e11;
+    --header-text: #eef3f5;
+    --header-muted: #9fb0bd;
+    --header-border: #252b34;
+    --pill-bg: #222730;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+  #theme-dark:checked ~ .gallery-root .theme-light,
+  #theme-dark:checked ~ .gallery-root .jump-light { display: none; }
+  #theme-dark:checked ~ .gallery-root .theme-dark { display: block; }
+  #theme-dark:checked ~ .gallery-root .jump-dark { display: inline-block; }
+  #theme-light:checked ~ .gallery-root .theme-light { display: block; }
+  #theme-light:checked ~ .gallery-root .jump-light { display: inline-block; }
+  #theme-light:checked ~ .gallery-root .theme-dark,
+  #theme-light:checked ~ .gallery-root .jump-dark { display: none; }
+
   header {
     background: var(--header);
     color: var(--header-text);
-    padding: 52px 24px 44px;
+    padding: 40px 24px 36px;
+    border-bottom: 3px solid var(--accent);
   }
-  header .inner { max-width: 1080px; margin: 0 auto; }
-  header h1 { margin: 0 0 10px; font-size: 36px; font-weight: 700; }
-  header p { margin: 0; max-width: 720px; font-size: 16px; line-height: 1.55; color: var(--header-muted); }
-  main { max-width: 1080px; margin: 0 auto; padding: 28px 24px 8px; }
-  .showcase { margin-bottom: 24px; }
+  header .inner { max-width: 1120px; margin: 0 auto; }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    color: var(--header-muted);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .theme-switch {
+    display: inline-flex;
+    background: #171c22;
+    border: 1px solid var(--header-border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .theme-switch label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--header-muted);
+    padding: 5px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  #theme-auto:checked ~ .gallery-root label[for="theme-auto"],
+  #theme-light:checked ~ .gallery-root label[for="theme-light"],
+  #theme-dark:checked ~ .gallery-root label[for="theme-dark"] {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  header p.lede {
+    margin: 0;
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--header-muted);
+  }
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--header-border);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--header-text);
+  }
+  .jump-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 24px;
+  }
+  .jump-nav .inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .jump-nav a {
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--pill-bg);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .jump-nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 12px; }
+  .showcase { margin-bottom: 28px; }
   .showcase h2, .family {
     font-size: 21px;
-    font-weight: 700;
-    margin: 40px 0 8px;
-    padding-left: 10px;
+    font-weight: 800;
+    margin: 38px 0 8px;
+    padding-left: 12px;
     border-left: 4px solid var(--accent);
+    scroll-margin-top: 56px;
   }
-  .showcase p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 0 0 14px; max-width: 760px; overflow-wrap: break-word; }
+  .showcase p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0 0 14px;
+    max-width: 780px;
+    overflow-wrap: break-word;
+  }
   .showcase img {
     width: 100%;
     height: auto;
@@ -67,57 +213,112 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    padding: 16px;
   }
   .card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 10px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow);
     padding: 20px 22px;
-    margin: 16px 0;
+    margin: 18px 0;
   }
   .card h3 { margin: 0 0 4px; font-size: 17px; overflow-wrap: break-word; }
   .card .question { margin: 0 0 14px; color: var(--muted); font-size: 14px; overflow-wrap: break-word; }
   .card .scene svg { width: 100%; height: auto; display: block; }
   footer {
-    max-width: 1080px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 24px 24px 42px;
+    padding: 24px 24px 48px;
+    border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 13px;
     line-height: 1.55;
     overflow-wrap: break-word;
   }
   @media (max-width: 640px) {
-    header { padding: 36px 20px 30px; }
-    header h1 { font-size: 30px; }
+    header { padding: 28px 18px 26px; }
+    .brand h1 { font-size: 24px; }
   }
 </style>
 </head>
 <body>
+<input class="theme-radio" type="radio" name="theme" id="theme-auto" checked>
+<input class="theme-radio" type="radio" name="theme" id="theme-light">
+<input class="theme-radio" type="radio" name="theme" id="theme-dark">
+<div class="gallery-root">
 <header>
   <div class="inner">
-    <h1>telorama</h1>
-    <p>A visualization engine for OpenTelemetry data. An agent describes the diagram it wants in a small structured document, telorama checks the description against a set of honesty rules, works out the geometry itself, and renders a finished picture that can appear inside an AI chat, a pull request, or a plain file. This page shows every scene family the engine renders, drawn from the test fixtures by the renderer itself.</p>
+    <div class="hero-top">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="38" height="38" aria-hidden="true">
+          <rect x="1" y="1" width="42" height="42" rx="9" fill="#1A1D21" stroke="#30353D" stroke-width="1.5"/>
+          <rect x="7" y="9" width="30" height="5" rx="2.5" fill="#4DA3D8"/>
+          <rect x="11" y="16.5" width="20" height="5" rx="2.5" fill="#2FBF8F"/>
+          <rect x="17" y="24" width="15" height="5" rx="2.5" fill="#E69F00"/>
+          <rect x="26" y="31.5" width="11" height="5" rx="2.5" fill="#EE8434"/>
+          <circle cx="9.5" cy="34" r="2.2" fill="#EE8434"/>
+        </svg>
+        <div>
+          <h1>telorama</h1>
+          <div class="brand-sub">Deterministic Scene Gallery</div>
+        </div>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Color theme">
+        <label for="theme-auto">Auto</label>
+        <label for="theme-light">Light</label>
+        <label for="theme-dark">Dark</label>
+      </div>
+    </div>
+    <p class="lede">Every scene family the engine renders, generated straight from the committed test fixtures through the same validation, investigation, and layout pipeline the CLI and MCP server run. Static HTML only: zero scripts, zero network requests, and byte-identical output.</p>
+    <div class="hero-badges">
+      <span class="hero-badge">9 panel families</span>
+      <span class="hero-badge">4 agent dialects</span>
+      <span class="hero-badge">16 scenes × 2 themes</span>
+      <span class="hero-badge">Ranked findings strip</span>
+      <span class="hero-badge">Zero scripts · Zero fetches</span>
+    </div>
   </div>
 </header>
+<nav class="jump-nav" aria-label="Gallery sections">
+  <div class="inner">
+    <a href="#showcase">Showcase</a>
+    <a href="#architecture">How it works</a>
+    <a class="jump-light" href="#agent-runs">Agent runs</a>
+    <a class="jump-light" href="#incident-scenes">Incident scenes</a>
+    <a class="jump-light" href="#trace-diagrams">Trace diagrams</a>
+    <a class="jump-dark" href="#dark-agent-runs">Agent runs</a>
+    <a class="jump-dark" href="#dark-incident-scenes">Incident scenes</a>
+    <a class="jump-dark" href="#dark-trace-diagrams">Trace diagrams</a>
+    <a href="https://david-engelmann.github.io/telorama/">Handbook ↗</a>
+    <a href="https://david-engelmann.github.io/telorama/viewer/">Verdict Studio ↗</a>
+    <a href="https://github.com/david-engelmann/telorama">GitHub ↗</a>
+  </div>
+</nav>
 <main>
-  <div class="showcase">
+  <div class="showcase" id="showcase">
+    <h2 id="architecture">How telorama works</h2>
+    <p>An agent authors a small semantic scene spec. telorama validates it against honesty rules, derives ranked findings and geometry deterministically, and emits the exact same truth for human viewers and AI models.</p>
+    <img src="media/how-it-works.svg" alt="How telorama works: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams">
+
     <h2>A session, frame by frame</h2>
-    <p>A live agent session stepping through its frames. The whole picture is replaced at each turn boundary, the way the live view works, and each frame is a complete deterministic render of the turns that exist at that moment.</p>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="media/frames-dark.gif">
-      <source media="(prefers-color-scheme: light)" srcset="media/frames.gif">
+    <p>A live agent session stepping through its frames. The whole picture is replaced at each turn boundary, the way the MCP Apps view works, and each frame is a complete deterministic render of the turns that exist at that moment.</p>
+    <div class="theme-light">
       <img src="media/frames.gif" alt="A live session stepping through its frames, the whole picture replaced at each turn boundary">
-    </picture>
+    </div>
+    <div class="theme-dark">
+      <img src="media/frames-dark.gif" alt="A live session stepping through its frames in dark theme, the whole picture replaced at each turn boundary">
+    </div>
+
     <h2>An incident, composed</h2>
     <p>The incident composition over the checkout traces. The engine picks the failing service, builds the scene that explains it, and the investigation layer puts its findings strip at the head of the picture.</p>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="media/incident-dark.png">
-      <source media="(prefers-color-scheme: light)" srcset="media/incident.png">
+    <div class="theme-light">
       <img src="media/incident.png" alt="The incident composition over the checkout traces with the findings strip at its head">
-    </picture>
+    </div>
+    <div class="theme-dark">
+      <img src="media/incident-dark.png" alt="The incident composition over the checkout traces in dark theme with the findings strip at its head">
+    </div>
   </div>
 <div class="theme-light">
 <!--GALLERY_SECTIONS-->
@@ -129,5 +330,6 @@
 <footer>
   Every picture on this page is the renderer's own output, produced through the same render path the tools use. A test in the repository re-derives each picture and fails if this page ever drifts from the current renders.
 </footer>
+</div>
 </body>
 </html>

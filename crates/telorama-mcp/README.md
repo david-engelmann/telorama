@@ -12,6 +12,6 @@ Install it with cargo install telorama-mcp. The project packages the server for 
   <img alt="An agent state panel drawn from a working agent's own report" src="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-state.png">
 </picture>
 
-The project lives at https://github.com/david-engelmann/telorama, where the gallery shows every scene family rendered from the test fixtures.
+The project lives at [github.com/david-engelmann/telorama](https://github.com/david-engelmann/telorama), with the [Handbook](https://david-engelmann.github.io/telorama/), [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), and interactive [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
 
 telorama-mcp is available under the MIT licence or the Apache License, Version 2.0, at your choice.

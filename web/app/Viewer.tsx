@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export interface EvidencePoint {
   label: string;
@@ -24,6 +24,8 @@ export interface Anchor {
 export interface IncidentData {
   svg: string;
   svg_fnv1a64: string;
+  svg_dark: string;
+  svg_dark_fnv1a64: string;
   investigation: Finding[];
   anchors: Anchor[];
   summary: {
@@ -45,6 +47,8 @@ export interface FrameData {
   panels: string[];
   svg: string;
   svg_fnv1a64: string;
+  svg_dark: string;
+  svg_dark_fnv1a64: string;
 }
 
 export interface SessionData {
@@ -64,11 +68,20 @@ export interface RecordData {
   sessions: SessionData[];
 }
 
+type ThemeMode = "auto" | "light" | "dark";
+
 const KIND_LABELS: Record<string, string> = {
   errors: "Errors",
   latency: "Latency",
   wait: "Wait",
   cost: "Cost",
+};
+
+const DIALECT_LABELS: Record<string, string> = {
+  claude_code: "Claude Code",
+  codex: "Codex",
+  genai: "GenAI",
+  openinference: "OpenInference",
 };
 
 const PANEL_LABELS: Record<string, string> = {
@@ -83,6 +96,10 @@ function panelLabel(type: string): string {
   return PANEL_LABELS[type] ?? type;
 }
 
+function dialectLabel(dialect: string): string {
+  return DIALECT_LABELS[dialect] ?? dialect;
+}
+
 function anchorPanel(
   anchors: Anchor[],
   panels: string[],
@@ -92,6 +109,18 @@ function anchorPanel(
   if (!anchor) return null;
   const type = panels[anchor.panel];
   return type ? panelLabel(type) : null;
+}
+
+function downloadSvgFile(filename: string, svg: string) {
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 function Inspector({
@@ -127,7 +156,9 @@ function Inspector({
         {shownIn && (
           <div className="fact">
             <dt>shown in</dt>
-            <dd>the {shownIn} panel</dd>
+            <dd>
+              <span className="panel-pill">the {shownIn} panel</span>
+            </dd>
           </div>
         )}
       </dl>
@@ -177,55 +208,134 @@ function FindingsPane({
   );
 }
 
-function SceneSvg({ svg, label }: { svg: string; label: string }) {
+function SceneCanvas({
+  svg,
+  hash,
+  label,
+  downloadName,
+}: {
+  svg: string;
+  hash: string;
+  label: string;
+  downloadName: string;
+}) {
+  const [fullSize, setFullSize] = useState(false);
   return (
-    <div
-      className="scene"
-      role="img"
-      aria-label={label}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <div className="scene-wrap">
+      <div className="scene-toolbar">
+        <span className="scene-hash mono">svg fnv1a64 {hash}</span>
+        <div className="scene-actions">
+          <button
+            type="button"
+            className="tool-btn"
+            onClick={() => setFullSize((v) => !v)}
+          >
+            {fullSize ? "Fit width" : "100% scale"}
+          </button>
+          <button
+            type="button"
+            className="tool-btn"
+            onClick={() => downloadSvgFile(downloadName, svg)}
+          >
+            Download SVG
+          </button>
+        </div>
+      </div>
+      <div
+        className={fullSize ? "scene scene-actual" : "scene"}
+        role="img"
+        aria-label={label}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    </div>
   );
 }
 
-function SessionSection({ session }: { session: SessionData }) {
+function SessionSection({
+  session,
+  isDark,
+  keyboardActive,
+}: {
+  session: SessionData;
+  isDark: boolean;
+  keyboardActive: boolean;
+}) {
   const [frameIdx, setFrameIdx] = useState<number>(session.frames.length - 1);
+  useEffect(() => {
+    if (!keyboardActive) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setFrameIdx((idx) => Math.max(0, idx - 1));
+      } else if (e.key === "ArrowRight") {
+        setFrameIdx((idx) => Math.min(session.frames.length - 1, idx + 1));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [keyboardActive, session.frames.length]);
+
   const frame = session.frames[frameIdx];
+  const activeSvg = isDark ? frame.svg_dark : frame.svg;
+  const activeHash = isDark ? frame.svg_dark_fnv1a64 : frame.svg_fnv1a64;
+
   return (
     <section className="record-section">
-      <h2>Session {session.session_id}</h2>
-      <p className="section-question">
-        A recorded {session.dialect} session export, one frame per
-        turn prefix. Stepping replaces the whole frame. The data
-        never animates.
-      </p>
+      <div className="section-header">
+        <div>
+          <span className="dialect-badge">{dialectLabel(session.dialect)}</span>
+          <h2>Session {session.session_id}</h2>
+        </div>
+        <p className="section-question">
+          A recorded {session.dialect} session export, one frame per
+          turn prefix. Stepping replaces the whole frame. The data
+          never animates.
+        </p>
+      </div>
       <nav
         className="stepper"
         aria-label={`Frame stepper for session ${session.session_id}`}
       >
-        <button
-          type="button"
-          disabled={frameIdx === 0}
-          onClick={() => setFrameIdx(frameIdx - 1)}
-        >
-          Previous
-        </button>
-        <span className="stepper-label">
-          Frame {frame.frame} of {session.frames.length} · after turn{" "}
-          {frame.turns}
-        </span>
-        <button
-          type="button"
-          disabled={frameIdx === session.frames.length - 1}
-          onClick={() => setFrameIdx(frameIdx + 1)}
-        >
-          Next
-        </button>
+        <div className="stepper-buttons">
+          <button
+            type="button"
+            disabled={frameIdx === 0}
+            onClick={() => setFrameIdx(frameIdx - 1)}
+          >
+            Previous
+          </button>
+          <span className="stepper-label">
+            Frame {frame.frame} of {session.frames.length} · after turn{" "}
+            {frame.turns}
+          </span>
+          <button
+            type="button"
+            disabled={frameIdx === session.frames.length - 1}
+            onClick={() => setFrameIdx(frameIdx + 1)}
+          >
+            Next
+          </button>
+        </div>
+        {session.frames.length > 1 && (
+          <div className="turn-pills" role="group" aria-label="Jump to turn">
+            {session.frames.map((item, idx) => (
+              <button
+                key={item.frame}
+                type="button"
+                className={idx === frameIdx ? "turn-pill active" : "turn-pill"}
+                onClick={() => setFrameIdx(idx)}
+              >
+                Turn {item.turns}
+              </button>
+            ))}
+          </div>
+        )}
       </nav>
       <div className="section-grid">
-        <SceneSvg
-          svg={frame.svg}
+        <SceneCanvas
+          svg={activeSvg}
+          hash={activeHash}
           label={`Session frame ${frame.frame}`}
+          downloadName={`${session.session_id}-frame-${frame.frame}-${activeHash}.svg`}
         />
         <FindingsPane
           key={frame.frame}
@@ -234,13 +344,28 @@ function SessionSection({ session }: { session: SessionData }) {
           panels={frame.panels}
         />
       </div>
-      <p className="scene-hash mono">svg fnv1a64 {frame.svg_fnv1a64}</p>
     </section>
   );
 }
 
 export default function Viewer({ data }: { data: RecordData }) {
   const { incident, sessions } = data;
+  const [themeMode, setThemeMode] = useState<ThemeMode>("auto");
+  const [systemDark, setSystemDark] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>("all");
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemDark(mq.matches);
+    const listener = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", listener);
+    return () => mq.removeEventListener("change", listener);
+  }, []);
+
+  const isDark = themeMode === "dark" || (themeMode === "auto" && systemDark);
+  const incidentSvg = isDark ? incident.svg_dark : incident.svg;
+  const incidentHash = isDark ? incident.svg_dark_fnv1a64 : incident.svg_fnv1a64;
+
   const kindCounts = new Map<string, number>();
   for (const finding of incident.investigation) {
     kindCounts.set(finding.kind, (kindCounts.get(finding.kind) ?? 0) + 1);
@@ -259,81 +384,175 @@ export default function Viewer({ data }: { data: RecordData }) {
     ...[...kindCounts.keys()].filter((kind) => !canonical.includes(kind)),
   ];
 
+  const visibleSessions =
+    activeTab === "all"
+      ? sessions
+      : sessions.filter((s) => s.session_id === activeTab);
+
   return (
-    <main>
+    <div className="studio-root" data-theme={isDark ? "dark" : "light"}>
       <header className="masthead">
-        <div className="wordmark">TELORAMA · verdict viewer</div>
-        <p className="tagline">
-          One recorded run of the investigation layer over real fixture
-          data, rendered exactly as the tools produced it. The page
-          recomputes no finding, figure, or hash.
-        </p>
-        <p className="provenance">
-          Record generated by {data.record.generator} · engine{" "}
-          {data.record.engine_version} · scene spec{" "}
-          {data.record.scene_version} · fixtures{" "}
-          {data.record.fixtures.join(", ")}
-        </p>
+        <div className="masthead-inner">
+          <div className="masthead-top">
+            <div className="brand-lockup">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 44 44"
+                width="34"
+                height="34"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1"
+                  y="1"
+                  width="42"
+                  height="42"
+                  rx="9"
+                  fill="#1A1D21"
+                  stroke="#30353D"
+                  strokeWidth="1.5"
+                />
+                <rect x="7" y="9" width="30" height="5" rx="2.5" fill="#4DA3D8" />
+                <rect x="11" y="16.5" width="20" height="5" rx="2.5" fill="#2FBF8F" />
+                <rect x="17" y="24" width="15" height="5" rx="2.5" fill="#E69F00" />
+                <rect x="26" y="31.5" width="11" height="5" rx="2.5" fill="#EE8434" />
+                <circle cx="9.5" cy="34" r="2.2" fill="#EE8434" />
+              </svg>
+              <div>
+                <div className="wordmark">TELORAMA · verdict studio</div>
+                <p className="tagline">
+                  One recorded run of the investigation layer over real fixture
+                  data, rendered exactly as the tools produced it. The page
+                  recomputes no finding, figure, or hash.
+                </p>
+              </div>
+            </div>
+            <div className="theme-toggle" role="group" aria-label="Color theme">
+              {(["auto", "light", "dark"] as ThemeMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={themeMode === mode ? "theme-btn active" : "theme-btn"}
+                  onClick={() => setThemeMode(mode)}
+                >
+                  {mode[0].toUpperCase() + mode.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="provenance-row">
+            <span className="prov-chip">generator {data.record.generator}</span>
+            <span className="prov-chip">engine {data.record.engine_version}</span>
+            <span className="prov-chip">scene spec {data.record.scene_version}</span>
+            <span className="prov-chip">{data.record.fixtures.length} committed fixtures</span>
+            <span className="prov-chip">FNV-1a verified</span>
+          </div>
+        </div>
       </header>
 
-      <section className="summary-bar" aria-label="Record summary">
-        <div className="summary-lead">
-          <span className="summary-label">Look here first</span>
-          <span className="summary-headline">{incident.summary.headline}</span>
-        </div>
-        <div className="summary-counts">
-          {kindOrder.map((kind) => (
-            <div className="count" key={kind}>
-              <span className={`kind-dot kind-${kind}`} />
-              <span className="count-value">{kindCounts.get(kind)}</span>
-              <span className="count-label">
-                {KIND_LABELS[kind] ?? kind}
-              </span>
-            </div>
+      <nav className="studio-tabs" aria-label="View selector">
+        <div className="tabs-inner">
+          <button
+            type="button"
+            className={activeTab === "all" ? "tab active" : "tab"}
+            onClick={() => setActiveTab("all")}
+          >
+            All Views ({1 + sessions.length})
+          </button>
+          <button
+            type="button"
+            className={activeTab === "incident" ? "tab active" : "tab"}
+            onClick={() => setActiveTab("incident")}
+          >
+            Checkout Incident
+          </button>
+          {sessions.map((session) => (
+            <button
+              key={session.session_id}
+              type="button"
+              className={activeTab === session.session_id ? "tab active" : "tab"}
+              onClick={() => setActiveTab(session.session_id)}
+            >
+              {dialectLabel(session.dialect)}
+            </button>
           ))}
-          <span className="summary-scope">
-            Incident and each session's final frame
-          </span>
         </div>
-      </section>
+      </nav>
 
-      <section className="record-section">
-        <h2>{incident.summary.title}</h2>
-        <p className="section-question">{incident.summary.question}</p>
-        <div className="section-grid">
-          <SceneSvg svg={incident.svg} label={incident.summary.title} />
-          <FindingsPane
-            findings={incident.investigation}
-            anchors={incident.anchors}
-            panels={incident.summary.panels}
+      <main>
+        <section className="summary-bar" aria-label="Record summary">
+          <div className="summary-lead">
+            <span className="summary-label">Look here first</span>
+            <span className="summary-headline">{incident.summary.headline}</span>
+          </div>
+          <div className="summary-counts">
+            {kindOrder.map((kind) => (
+              <div className="count" key={kind}>
+                <span className={`kind-dot kind-${kind}`} />
+                <span className="count-value">{kindCounts.get(kind)}</span>
+                <span className="count-label">
+                  {KIND_LABELS[kind] ?? kind}
+                </span>
+              </div>
+            ))}
+            <span className="summary-scope">
+              Incident and each session&apos;s final frame
+            </span>
+          </div>
+        </section>
+
+        {(activeTab === "all" || activeTab === "incident") && (
+          <section className="record-section">
+            <div className="section-header">
+              <div>
+                <span className="dialect-badge">OTLP Incident</span>
+                <h2>{incident.summary.title}</h2>
+              </div>
+              <p className="section-question">{incident.summary.question}</p>
+            </div>
+            <div className="section-grid">
+              <SceneCanvas
+                svg={incidentSvg}
+                hash={incidentHash}
+                label={incident.summary.title}
+                downloadName={`checkout-incident-${incidentHash}.svg`}
+              />
+              <FindingsPane
+                findings={incident.investigation}
+                anchors={incident.anchors}
+                panels={incident.summary.panels}
+              />
+            </div>
+          </section>
+        )}
+
+        {visibleSessions.map((session) => (
+          <SessionSection
+            key={session.session_id}
+            session={session}
+            isDark={isDark}
+            keyboardActive={activeTab === session.session_id}
           />
-        </div>
-        <p className="scene-hash mono">
-          svg fnv1a64 {incident.svg_fnv1a64}
-        </p>
-      </section>
+        ))}
 
-      {sessions.map((session) => (
-        <SessionSection key={session.session_id} session={session} />
-      ))}
-
-      <footer className="footer">
-        <p>
-          This page proves one narrow thing. The record it renders
-          matches what the tools produced from the committed fixtures,
-          byte for byte, under a freshness gate in the test suite. It
-          does not prove these are the right findings for your data,
-          and the page recomputes no finding, figure, or hash.
-        </p>
-        <p>
-          The corpus is the OpenTelemetry demo checkout trace and
-          the recorded session exports, all committed as test
-          fixtures. Between them they exercise every finding kind the
-          investigation layer emits. The incident scene's heatmap
-          panel carries no finding, so the quiet case is on the page
-          too.
-        </p>
-      </footer>
-    </main>
+        <footer className="footer">
+          <p>
+            This page proves one narrow thing. The record it renders
+            matches what the tools produced from the committed fixtures,
+            byte for byte, under a freshness gate in the test suite. It
+            does not prove these are the right findings for your data,
+            and the page recomputes no finding, figure, or hash.
+          </p>
+          <p>
+            The corpus is the OpenTelemetry demo checkout trace and
+            the recorded session exports, all committed as test
+            fixtures. Between them they exercise every finding kind the
+            investigation layer emits. The incident scene&apos;s heatmap
+            panel carries no finding, so the quiet case is on the page
+            too.
+          </p>
+        </footer>
+      </main>
+    </div>
   );
 }

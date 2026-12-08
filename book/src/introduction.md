@@ -1,0 +1,24 @@
+# Introduction
+
+**telorama** is an OpenTelemetry-native, embed-first visualization engine written in Rust.
+
+An AI agent describes the diagram it wants in a small, versioned JSON document called a **scene spec**. `telorama` validates that spec against machine-enforced honesty rules, computes all derivations and layout deterministically, ranks what an investigator should look at first, and renders finished diagrams for AI chats, pull requests, terminal exports, or standalone HTML pages.
+
+![A live agent session stepping through its frames](media/frames.gif)
+
+![How telorama works](media/how-it-works.svg)
+
+## Two readers, one truth
+
+Observability MCP servers stop at raw data and deeplinks to a vendor UI. Generic chart MCP servers wrap a JavaScript library and return static images without OpenTelemetry semantics. `telorama` puts one shared truth layer behind both readers:
+
+- **Humans** inspect high-contrast, colorblind-safe Okabe-Ito diagrams rendered in light or dark themes.
+- **Agents** read the exact same derived truths (`Look here first` findings ranked `errors → latency → wait → cost`, evidence points, and real exemplar IDs) in `structuredContent` or JSON.
+
+Neither reader is asked to guess, and neither surface can disagree with the other.
+
+## Explore the showcase
+
+- [Visual Families](visual-families.md) shows every panel family rendered from the test fixtures.
+- [Static Gallery](https://david-engelmann.github.io/telorama/gallery/) shows all 16 committed scenes in both light and dark themes.
+- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) lets you step through recorded incident and session investigations interactively.

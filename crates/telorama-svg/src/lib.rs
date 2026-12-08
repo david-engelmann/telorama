@@ -172,6 +172,55 @@ pub enum Prim {
         /// attribute, so the fill is fully opaque.
         opacity: Option<f64>,
     },
+    /// A filled rectangle with rounded corners, emitted as an SVG
+    /// `rect` element carrying `rx`.
+    RoundedRect {
+        /// Left edge in SVG user units.
+        x: f64,
+        /// Top edge in SVG user units.
+        y: f64,
+        /// Width in SVG user units.
+        w: f64,
+        /// Height in SVG user units.
+        h: f64,
+        /// Corner radius in SVG user units.
+        rx: f64,
+        /// Fill color as a CSS color string.
+        fill: String,
+        /// Fill opacity from 0 to 1. `None` emits no opacity
+        /// attribute, so the fill is fully opaque.
+        opacity: Option<f64>,
+        /// Border as a color and a width in SVG user units.
+        /// `None` emits no stroke.
+        stroke: Option<(String, f64)>,
+    },
+    /// A cubic Bezier or general path, emitted as an SVG `path` element.
+    Path {
+        /// SVG path data (`d` attribute).
+        d: String,
+        /// Optional fill color; `None` emits `fill="none"`.
+        fill: Option<String>,
+        /// Fill opacity from 0 to 1. `None` emits no opacity
+        /// attribute.
+        opacity: Option<f64>,
+        /// Stroke color and width in SVG user units.
+        stroke: Option<(String, f64)>,
+        /// Optional stroke dash pattern (`stroke-dasharray`).
+        dasharray: Option<String>,
+    },
+    /// A circle, emitted as an SVG `circle` element.
+    Circle {
+        /// Horizontal center in SVG user units.
+        cx: f64,
+        /// Vertical center in SVG user units.
+        cy: f64,
+        /// Radius in SVG user units.
+        r: f64,
+        /// Fill color as a CSS color string.
+        fill: String,
+        /// Optional border as a color and a width in SVG user units.
+        stroke: Option<(String, f64)>,
+    },
     /// A run of text, emitted as an SVG `text` element.
     Text {
         /// Horizontal position of the anchor point in SVG user
@@ -308,6 +357,88 @@ impl DisplayList {
                     }
                     out.push_str("/>\n");
                 }
+                Prim::RoundedRect {
+                    x,
+                    y,
+                    w,
+                    h,
+                    rx,
+                    fill,
+                    opacity,
+                    stroke,
+                } => {
+                    out.push_str(&format!(
+                        "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"{}\"",
+                        fmt_num(*x),
+                        fmt_num(*y),
+                        fmt_num(*w),
+                        fmt_num(*h),
+                        fmt_num(*rx),
+                        escape_xml(fill)
+                    ));
+                    if let Some(o) = opacity {
+                        out.push_str(&format!(" fill-opacity=\"{}\"", fmt_num(*o)));
+                    }
+                    if let Some((color, width)) = stroke {
+                        out.push_str(&format!(
+                            " stroke=\"{}\" stroke-width=\"{}\"",
+                            escape_xml(color),
+                            fmt_num(*width)
+                        ));
+                    }
+                    out.push_str("/>\n");
+                }
+                Prim::Path {
+                    d,
+                    fill,
+                    opacity,
+                    stroke,
+                    dasharray,
+                } => {
+                    let fill_attr = fill.as_deref().unwrap_or("none");
+                    out.push_str(&format!(
+                        "<path d=\"{}\" fill=\"{}\"",
+                        escape_xml(d),
+                        escape_xml(fill_attr)
+                    ));
+                    if let Some(o) = opacity {
+                        out.push_str(&format!(" fill-opacity=\"{}\"", fmt_num(*o)));
+                    }
+                    if let Some((color, width)) = stroke {
+                        out.push_str(&format!(
+                            " stroke=\"{}\" stroke-width=\"{}\"",
+                            escape_xml(color),
+                            fmt_num(*width)
+                        ));
+                    }
+                    if let Some(dash) = dasharray {
+                        out.push_str(&format!(" stroke-dasharray=\"{}\"", escape_xml(dash)));
+                    }
+                    out.push_str("/>\n");
+                }
+                Prim::Circle {
+                    cx,
+                    cy,
+                    r,
+                    fill,
+                    stroke,
+                } => {
+                    out.push_str(&format!(
+                        "<circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{}\"",
+                        fmt_num(*cx),
+                        fmt_num(*cy),
+                        fmt_num(*r),
+                        escape_xml(fill)
+                    ));
+                    if let Some((color, width)) = stroke {
+                        out.push_str(&format!(
+                            " stroke=\"{}\" stroke-width=\"{}\"",
+                            escape_xml(color),
+                            fmt_num(*width)
+                        ));
+                    }
+                    out.push_str("/>\n");
+                }
                 Prim::Text {
                     x,
                     y,
@@ -432,14 +563,22 @@ pub struct Palette {
     /// Color nonzero heatmap cells are filled with. Each cell's
     /// opacity carries its share of the maximum count.
     pub heatmap_base: &'static str,
+    /// Card and alternating-row surface fill.
+    pub card: &'static str,
+    /// Card border and section divider stroke color.
+    pub border: &'static str,
+    /// Subtle vertical guide and table hairline stroke color.
+    pub grid_subtle: &'static str,
+    /// Background fill of the "Look here first" findings strip.
+    pub finding_bg: &'static str,
+    /// Primary brand accent color for top chrome and active markers.
+    pub accent: &'static str,
     /// True in the dark palette. Filled-bar labels use it to
     /// pick between the background and ink colors by contrast.
     pub dark: bool,
 }
 
-/// The light palette. These are the colors the renderer has
-/// always emitted, gathered in one place. The light theme's
-/// bytes do not change (INV-74).
+/// The light palette.
 pub const LIGHT_PALETTE: Palette = Palette {
     background: "#FFFFFF",
     surface: "#E8E8E8",
@@ -455,6 +594,11 @@ pub const LIGHT_PALETTE: Palette = Palette {
     outline: "#111111",
     flame_stroke: "#FFFFFF",
     heatmap_base: "#56B4E9",
+    card: "#F7F8FA",
+    border: "#DCE1E8",
+    grid_subtle: "#ECEFF4",
+    finding_bg: "#FDF6F2",
+    accent: "#0072B2",
     dark: false,
 };
 
@@ -480,6 +624,11 @@ pub const DARK_PALETTE: Palette = Palette {
     outline: "#EDEDED",
     flame_stroke: "#121212",
     heatmap_base: "#56B4E9",
+    card: "#1A1D21",
+    border: "#30353D",
+    grid_subtle: "#252930",
+    finding_bg: "#241B17",
+    accent: "#4DA3D8",
     dark: true,
 };
 
@@ -1095,6 +1244,14 @@ fn dataset<'a>(scene: &Scene, spans: &'a [Span], data_id: &str) -> Vec<&'a Span>
     }
 }
 
+fn fmt_tick(nanos: i64, step: u8) -> String {
+    if step == 0 {
+        "0".to_string()
+    } else {
+        fmt_duration(nanos)
+    }
+}
+
 // The waterfall renderer takes the scene, its data, its two highlight
 // switches, the color map, and the shared layout cursor: one call, one
 // panel, so the count lint is allowed here.
@@ -1145,12 +1302,16 @@ fn render_waterfall(
     let critical: std::collections::BTreeSet<String> =
         critical_path(spans, trace_id).into_iter().collect();
 
-    let plot_x0 = 320.0;
-    let plot_x1 = WIDTH - MARGIN;
+    let plot_x0 = 285.0;
+    let plot_x1 = WIDTH - MARGIN - 115.0;
     let plot_w = plot_x1 - plot_x0;
+    let row_h = 22.0;
+    let bar_h = 12.0;
 
-    // Time axis.
-    let axis_y = *y + 4.0;
+    // Time axis and subtle vertical gridlines.
+    let axis_y = *y + 6.0;
+    let grid_top = *y + 24.0;
+    let grid_bottom = grid_top + rows.len() as f64 * row_h;
     prims.push(Prim::Line {
         x1: plot_x0,
         y1: axis_y,
@@ -1159,7 +1320,7 @@ fn render_waterfall(
         stroke: palette.grid.to_string(),
         width: 1.0,
     });
-    for step in 0..=4 {
+    for step in 0..=4u8 {
         let frac = f64::from(step) / 4.0;
         let tx = plot_x0 + frac * plot_w;
         prims.push(Prim::Line {
@@ -1170,6 +1331,14 @@ fn render_waterfall(
             stroke: palette.grid.to_string(),
             width: 1.0,
         });
+        prims.push(Prim::Line {
+            x1: tx,
+            y1: grid_top,
+            x2: tx,
+            y2: grid_bottom,
+            stroke: palette.grid_subtle.to_string(),
+            width: 1.0,
+        });
         prims.push(Prim::Text {
             x: tx,
             y: axis_y - 4.0,
@@ -1178,20 +1347,33 @@ fn render_waterfall(
             bold: false,
             mono: false,
             anchor: "middle",
-            content: fmt_duration((frac * total) as i64),
+            content: fmt_tick((frac * total) as i64, step),
         });
     }
-    *y += 22.0;
+    *y += 24.0;
 
-    let row_h = 20.0;
-    let bar_h = 11.0;
-    for row in &rows {
+    let stripe_rows = rows.len() <= 200;
+    for (idx, row) in rows.iter().enumerate() {
         let span = &spans[row.span_index];
-        let label = truncate_label(&format!("{} · {}", span.service, span.name), 36);
+        if stripe_rows && idx % 2 == 0 {
+            prims.push(Prim::RoundedRect {
+                x: MARGIN,
+                y: *y + 1.0,
+                w: WIDTH - 2.0 * MARGIN,
+                h: row_h - 2.0,
+                rx: 3.0,
+                fill: palette.card.to_string(),
+                opacity: None,
+                stroke: None,
+            });
+        }
+        let label_x = MARGIN + (row.depth as f64 * 14.0).min(126.0);
+        let max_chars = (((plot_x0 - label_x - 10.0).max(24.0)) / 6.2) as usize;
+        let label = truncate_label(&format!("{} · {}", span.service, span.name), max_chars);
         text(
             prims,
-            MARGIN + row.depth as f64 * 14.0,
-            *y + 12.0,
+            label_x,
+            *y + 14.5,
             11.0,
             palette.ink,
             false,
@@ -1199,7 +1381,7 @@ fn render_waterfall(
             label,
         );
         let bar_x = plot_x0 + span.start_unix_nano.saturating_sub(t0) as f64 / total * plot_w;
-        let bar_w = ((span.duration_nanos() as f64) / total * plot_w).max(1.5);
+        let bar_w = ((span.duration_nanos() as f64) / total * plot_w).max(2.0);
         let fill = if highlight_errors && span.is_error {
             palette.error.to_string()
         } else {
@@ -1209,11 +1391,12 @@ fn render_waterfall(
                 .unwrap_or_else(|| palette.fallback.to_string())
         };
         let on_path = highlight_path && critical.contains(&span.span_id);
-        prims.push(Prim::Rect {
+        prims.push(Prim::RoundedRect {
             x: bar_x,
-            y: *y + 2.0,
+            y: *y + 4.5,
             w: bar_w,
             h: bar_h,
+            rx: 3.0,
             fill,
             opacity: None,
             stroke: if on_path {
@@ -1225,7 +1408,7 @@ fn render_waterfall(
         if on_path {
             prims.push(Prim::Rect {
                 x: bar_x,
-                y: *y + 2.0 + bar_h - 3.0,
+                y: *y + 4.5 + bar_h - 3.0,
                 w: bar_w,
                 h: 3.0,
                 fill: palette.outline.to_string(),
@@ -1233,20 +1416,29 @@ fn render_waterfall(
                 stroke: None,
             });
         }
-        let mut note = fmt_duration(span.duration_nanos());
-        if span.is_error {
-            note.push_str(" · error");
-        }
+        let dur_text = fmt_duration(span.duration_nanos());
         text(
             prims,
             bar_x + bar_w + 6.0,
-            *y + 12.0,
+            *y + 14.5,
             11.0,
             palette.muted,
             false,
             false,
-            note,
+            dur_text.clone(),
         );
+        if span.is_error {
+            text(
+                prims,
+                bar_x + bar_w + 10.0 + text_width(&dur_text) as f64 * 6.4,
+                *y + 14.5,
+                11.0,
+                palette.error,
+                true,
+                false,
+                "· error",
+            );
+        }
         *y += row_h;
     }
     text(
@@ -1315,14 +1507,14 @@ fn layout_agent_step_row(
     y: &mut f64,
 ) {
     let plot_x0 = 200.0;
-    let plot_x1 = WIDTH - MARGIN;
+    let plot_x1 = WIDTH - MARGIN - 190.0;
     let x_of = |t: i64| {
         plot_x0 + (t.saturating_sub(from_nano) as f64 / window_nano as f64) * (plot_x1 - plot_x0)
     };
     let start = step.start_unix_nano();
     let end = step.end_unix_nano();
     let x1 = x_of(start);
-    let x2 = x_of(end).max(x1 + 1.5);
+    let x2 = x_of(end).max(x1 + 2.0);
     let label_x = MARGIN + depth as f64 * 14.0;
     let (label, fill) = match step {
         AgentStep::ModelCall(call) => (format!("model {}", call.model), palette.service[0]),
@@ -1332,7 +1524,7 @@ fn layout_agent_step_row(
     text(
         prims,
         label_x,
-        *y + 11.0,
+        *y + 11.5,
         11.0,
         palette.ink,
         false,
@@ -1345,34 +1537,52 @@ fn layout_agent_step_row(
         // The permission wait in grey at the head of the bar, the
         // execution in the tool color behind it.
         let wait_end = x_of(start.saturating_add(tool.wait_nanos)).min(x2);
-        prims.push(Prim::Rect {
+        prims.push(Prim::RoundedRect {
             x: x1,
             y: *y,
             w: (wait_end - x1).max(0.0),
-            h: 12.0,
+            h: 13.0,
+            rx: 3.0,
             fill: palette.waiting.to_string(),
             opacity: None,
             stroke: None,
         });
-        prims.push(Prim::Rect {
+        prims.push(Prim::RoundedRect {
             x: wait_end,
             y: *y,
             w: (x2 - wait_end).max(0.0),
-            h: 12.0,
+            h: 13.0,
+            rx: 3.0,
             fill: fill.to_string(),
             opacity: None,
             stroke: None,
         });
     } else {
-        prims.push(Prim::Rect {
+        prims.push(Prim::RoundedRect {
             x: x1,
             y: *y,
             w: x2 - x1,
-            h: 12.0,
+            h: 13.0,
+            rx: 3.0,
             fill: fill.to_string(),
             opacity: None,
             stroke: None,
         });
+    }
+    if let AgentStep::ModelCall(call) = step
+        && let Some(ttft) = call.ttft_nanos
+    {
+        let ttft_x = x_of(start.saturating_add(ttft));
+        if ttft_x > x1 + 2.0 && ttft_x < x2 - 2.0 {
+            prims.push(Prim::Line {
+                x1: ttft_x,
+                y1: *y + 1.5,
+                x2: ttft_x,
+                y2: *y + 11.5,
+                stroke: palette.background.to_string(),
+                width: 1.5,
+            });
+        }
     }
     let mut detail = fmt_duration(end.saturating_sub(start));
     let mut is_error = false;
@@ -1400,21 +1610,28 @@ fn layout_agent_step_row(
         }
         AgentStep::Subagent(_) => {}
     }
+    let avail_chars = (((WIDTH - MARGIN - (x2 + 6.0)).max(12.0)) / 6.05) as usize;
+    let detail_budget = if is_error {
+        avail_chars.saturating_sub(9).max(8)
+    } else {
+        avail_chars
+    };
+    let clipped_detail = truncate_label(&detail, detail_budget);
     text(
         prims,
         x2 + 6.0,
-        *y + 11.0,
+        *y + 11.5,
         11.0,
         palette.muted,
         false,
         false,
-        detail.clone(),
+        clipped_detail.clone(),
     );
     if is_error {
         text(
             prims,
-            x2 + 12.0 + text_width(&detail) as f64 * 6.05,
-            *y + 11.0,
+            x2 + 10.0 + text_width(&clipped_detail) as f64 * 6.05,
+            *y + 11.5,
             11.0,
             palette.error,
             true,
@@ -1422,7 +1639,7 @@ fn layout_agent_step_row(
             "· error".to_string(),
         );
     }
-    *y += 18.0;
+    *y += 20.0;
 }
 
 fn render_agent_state(
@@ -1454,58 +1671,125 @@ fn render_agent_state(
             "agent_state panel needs agent state: supply a state report for its data entry",
         ));
     }
+    let card_w = WIDTH - 2.0 * MARGIN;
     for entry in data.agent_state {
+        let is_waiting = entry.waiting_on.is_some();
+        let status_color = if is_waiting {
+            palette.error
+        } else {
+            palette.service[2]
+        };
+        let mut lines = 2usize;
+        if entry.waiting_on.is_some() {
+            lines += 1;
+        }
+        if entry.next.is_some() {
+            lines += 1;
+        }
+        let card_h = 16.0 + lines as f64 * 17.0;
+        let card_top = *y;
+        prims.push(Prim::RoundedRect {
+            x: MARGIN,
+            y: card_top,
+            w: card_w,
+            h: card_h,
+            rx: 6.0,
+            fill: palette.card.to_string(),
+            opacity: None,
+            stroke: Some((
+                if is_waiting {
+                    palette.error.to_string()
+                } else {
+                    palette.border.to_string()
+                },
+                if is_waiting { 1.25 } else { 1.0 },
+            )),
+        });
+        prims.push(Prim::RoundedRect {
+            x: MARGIN + 1.0,
+            y: card_top + 1.0,
+            w: 5.0,
+            h: card_h - 2.0,
+            rx: 2.5,
+            fill: status_color.to_string(),
+            opacity: None,
+            stroke: None,
+        });
+        let badge_text = if is_waiting { "WAITING" } else { "ACTIVE" };
+        let badge_w = 62.0;
+        let badge_x = MARGIN + card_w - badge_w - 12.0;
+        prims.push(Prim::RoundedRect {
+            x: badge_x,
+            y: card_top + 10.0,
+            w: badge_w,
+            h: 17.0,
+            rx: 4.0,
+            fill: status_color.to_string(),
+            opacity: None,
+            stroke: None,
+        });
+        prims.push(Prim::Text {
+            x: badge_x + badge_w / 2.0,
+            y: card_top + 22.0,
+            size: 9.5,
+            fill: palette.background.to_string(),
+            bold: true,
+            mono: false,
+            anchor: "middle",
+            content: badge_text.to_string(),
+        });
+        let header_budget = (((badge_x - (MARGIN + 16.0) - 10.0).max(40.0)) / 6.5) as usize;
         text(
             prims,
-            MARGIN,
-            *y + 12.0,
+            MARGIN + 16.0,
+            card_top + 23.0,
             12.0,
             palette.ink,
             true,
             false,
-            format!("{} · {}", entry.agent, entry.doing),
+            truncate_label(&format!("{} · {}", entry.agent, entry.doing), header_budget),
         );
-        *y += 15.0;
+        let mut cy = card_top + 41.0;
+        let body_budget = (((card_w - 28.0).max(40.0)) / 6.2) as usize;
         text(
             prims,
-            MARGIN,
-            *y + 12.0,
-            12.0,
+            MARGIN + 16.0,
+            cy,
+            11.5,
             palette.ink,
             false,
             false,
-            format!("Why · {}", entry.why),
+            truncate_label(&format!("Why · {}", entry.why), body_budget),
         );
-        *y += 15.0;
+        cy += 17.0;
         if let Some(waiting) = &entry.waiting_on {
             text(
                 prims,
-                MARGIN,
-                *y + 12.0,
-                12.0,
+                MARGIN + 16.0,
+                cy,
+                11.5,
                 palette.error,
+                true,
                 false,
-                false,
-                format!("Waiting on · {waiting}"),
+                truncate_label(&format!("Waiting on · {waiting}"), body_budget),
             );
-            *y += 15.0;
+            cy += 17.0;
         }
         if let Some(next) = &entry.next {
             text(
                 prims,
-                MARGIN,
-                *y + 12.0,
-                12.0,
+                MARGIN + 16.0,
+                cy,
+                11.5,
                 palette.muted,
                 false,
                 false,
-                format!("Next · {next}"),
+                truncate_label(&format!("Next · {next}"), body_budget),
             );
-            *y += 15.0;
         }
-        *y += 6.0;
+        *y = card_top + card_h + 10.0;
     }
-    *y -= 6.0;
+    *y -= 4.0;
     Ok(())
 }
 
@@ -1540,9 +1824,43 @@ fn render_agent_run(
         .saturating_mul(1_000_000))
     .max(1);
 
+    // Compact legend strip.
+    let legend_items = [
+        ("Model", palette.service[0]),
+        ("Tool", palette.service[2]),
+        ("Permission wait", palette.waiting),
+        ("Subagent", palette.service[1]),
+        ("Error", palette.error),
+    ];
+    let mut lx = MARGIN;
+    for (label, color) in legend_items {
+        prims.push(Prim::RoundedRect {
+            x: lx,
+            y: *y - 2.0,
+            w: 10.0,
+            h: 10.0,
+            rx: 2.0,
+            fill: color.to_string(),
+            opacity: None,
+            stroke: None,
+        });
+        text(
+            prims,
+            lx + 14.0,
+            *y + 7.0,
+            10.0,
+            palette.muted,
+            false,
+            false,
+            label,
+        );
+        lx += 28.0 + text_width(label) as f64 * 6.2;
+    }
+    *y += 24.0;
+
     // Time axis, the same five ticks the waterfall uses.
     let plot_x0 = 200.0;
-    let plot_x1 = WIDTH - MARGIN;
+    let plot_x1 = WIDTH - MARGIN - 190.0;
     let axis_y = *y + 4.0;
     prims.push(Prim::Line {
         x1: plot_x0,
@@ -1552,7 +1870,7 @@ fn render_agent_run(
         stroke: palette.grid.to_string(),
         width: 1.0,
     });
-    for step_i in 0..=4 {
+    for step_i in 0..=4u8 {
         let frac = f64::from(step_i) / 4.0;
         let tx = plot_x0 + frac * (plot_x1 - plot_x0);
         prims.push(Prim::Line {
@@ -1571,7 +1889,7 @@ fn render_agent_run(
             bold: false,
             mono: false,
             anchor: "middle",
-            content: fmt_duration((frac * window_nano as f64) as i64),
+            content: fmt_tick((frac * window_nano as f64) as i64, step_i),
         });
     }
     *y += 22.0;
@@ -1586,11 +1904,21 @@ fn render_agent_run(
         total_out = total_out.saturating_add(turn.output_tokens);
         total_cache = total_cache.saturating_add(turn.cache_read_tokens);
         total_cost = telorama_scene::add_costs(total_cost, turn.cost_usd);
+        prims.push(Prim::RoundedRect {
+            x: MARGIN,
+            y: *y,
+            w: WIDTH - 2.0 * MARGIN,
+            h: 20.0,
+            rx: 4.0,
+            fill: palette.card.to_string(),
+            opacity: None,
+            stroke: Some((palette.border.to_string(), 0.75)),
+        });
         text(
             prims,
-            MARGIN,
-            *y + 12.0,
-            12.0,
+            MARGIN + 8.0,
+            *y + 14.0,
+            11.5,
             palette.ink,
             true,
             false,
@@ -1603,7 +1931,7 @@ fn render_agent_run(
                 fmt_cost(turn.cost_usd)
             ),
         );
-        *y += 20.0;
+        *y += 25.0;
         for step in &turn.steps {
             layout_agent_step(prims, palette, step, 0, from_nano, window_nano, y);
         }
@@ -1863,15 +2191,32 @@ fn render_sankey(
                 .cloned()
                 .unwrap_or_else(|| palette.residual.to_string())
         };
-        prims.push(Prim::Polygon {
-            points: vec![
-                (fx + node_w, s1),
-                (tx, t1),
-                (tx, t1 + h),
-                (fx + node_w, s1 + h),
-            ],
-            fill,
-            opacity: Some(0.45),
+        let mx = (fx + node_w + tx) / 2.0;
+        let d = format!(
+            "M {} {} C {} {}, {} {}, {} {} L {} {} C {} {}, {} {}, {} {} Z",
+            fmt_num(fx + node_w),
+            fmt_num(s1),
+            fmt_num(mx),
+            fmt_num(s1),
+            fmt_num(mx),
+            fmt_num(t1),
+            fmt_num(tx),
+            fmt_num(t1),
+            fmt_num(tx),
+            fmt_num(t1 + h),
+            fmt_num(mx),
+            fmt_num(t1 + h),
+            fmt_num(mx),
+            fmt_num(s1 + h),
+            fmt_num(fx + node_w),
+            fmt_num(s1 + h),
+        );
+        prims.push(Prim::Path {
+            d,
+            fill: Some(fill),
+            opacity: Some(0.42),
+            stroke: None,
+            dasharray: None,
         });
     }
     // Blocks, each labeled in the gap above it with its service and
@@ -1901,11 +2246,12 @@ fn render_sankey(
                 plural(node.value, "span", "spans")
             ),
         );
-        prims.push(Prim::Rect {
+        prims.push(Prim::RoundedRect {
             x,
             y: ntop,
             w: node_w,
             h,
+            rx: 3.0,
             fill,
             opacity: None,
             stroke: None,
@@ -1966,95 +2312,233 @@ fn render_service_map(
     // sankey applies past seven stages, so a deep or cyclic
     // graph narrows its boxes instead of driving the width and
     // the label budget negative.
-    let box_w = (step - 10.0).clamp(8.0, 160.0);
-    let box_h = 32.0;
-    let row_step = 46.0;
-    let map_top = *y;
-    let mut centers: BTreeMap<String, (f64, f64)> = BTreeMap::new();
+    let box_w = (step - 52.0).clamp(8.0, 176.0);
+    let col_step = if layers > 1 {
+        (WIDTH - 2.0 * MARGIN - box_w) / (layers - 1) as f64
+    } else {
+        0.0
+    };
+    let box_h = 38.0;
+    let row_step = 54.0;
+    let map_top = *y + 4.0;
+    let mut centers: BTreeMap<String, (f64, f64, usize)> = BTreeMap::new();
     for (name, l, i) in &positions {
-        let bx = MARGIN + *l as f64 * step + 5.0;
+        let bx = MARGIN + *l as f64 * col_step;
         let by = map_top + *i as f64 * row_step;
-        centers.insert(name.clone(), (bx, by));
+        centers.insert(name.clone(), (bx, by, *l));
     }
     // Edges first, so the boxes draw over their ends.
     let max_calls = graph.edges.iter().map(|e| e.calls).max().unwrap_or(1);
     let thresholds = Thresholds::error_ratio();
+    struct EdgeLabel {
+        col_pair: (usize, usize),
+        from: String,
+        to: String,
+        x: f64,
+        y: f64,
+        text: String,
+        has_error: bool,
+    }
+    let mut edge_labels: Vec<EdgeLabel> = Vec::new();
+    let show_edge_details = box_w >= 40.0 && graph.edges.len() <= 24;
     for edge in &graph.edges {
-        let (fx, fy) = centers[edge.from.as_str()];
-        let (tx, ty) = centers[edge.to.as_str()];
+        let (fx, fy, fl) = centers[edge.from.as_str()];
+        let (tx, ty, tl) = centers[edge.to.as_str()];
         let ratio = if edge.calls == 0 {
             0.0
         } else {
             edge.errors as f64 / edge.calls as f64
         };
-        prims.push(Prim::Line {
-            x1: fx + box_w,
-            y1: fy + box_h / 2.0,
-            x2: tx,
-            y2: ty + box_h / 2.0,
-            stroke: thresholds.color_for(ratio, palette.fallback),
-            width: 1.0 + 3.0 * (edge.calls as f64 / max_calls as f64),
-        });
-        prims.push(Prim::Text {
-            x: (fx + box_w + tx) / 2.0,
-            y: (fy + ty) / 2.0 + box_h / 2.0 - 4.0,
-            size: 10.0,
-            fill: palette.muted.to_string(),
-            bold: false,
-            mono: false,
-            anchor: "middle",
-            content: format!(
-                "{} · p99 {}",
-                plural(edge.calls, "call", "calls"),
-                fmt_duration(edge.p99_nanos)
-            ),
-        });
+        let edge_color = thresholds.color_for(ratio, palette.fallback);
+        let x1 = fx + box_w;
+        let y1 = fy + box_h / 2.0;
+        let x2 = tx;
+        let y2 = ty + box_h / 2.0;
+        if tx > x1 + 8.0 {
+            let ex = x2 - 5.0;
+            let mx = (x1 + ex) / 2.0;
+            let d = format!(
+                "M {} {} C {} {}, {} {}, {} {}",
+                fmt_num(x1),
+                fmt_num(y1),
+                fmt_num(mx),
+                fmt_num(y1),
+                fmt_num(mx),
+                fmt_num(y2),
+                fmt_num(ex),
+                fmt_num(y2),
+            );
+            prims.push(Prim::Path {
+                d,
+                fill: None,
+                opacity: None,
+                stroke: Some((
+                    edge_color.clone(),
+                    1.25 + 2.75 * (edge.calls as f64 / max_calls as f64),
+                )),
+                dasharray: None,
+            });
+            prims.push(Prim::Polygon {
+                points: vec![(x2, y2), (x2 - 6.0, y2 - 3.5), (x2 - 6.0, y2 + 3.5)],
+                fill: edge_color.clone(),
+                opacity: None,
+            });
+            if show_edge_details {
+                // Sample cubic Bezier at t = 0.72 where fan-out lanes are separated.
+                let t = 0.72;
+                let u = 1.0 - t;
+                let lx =
+                    u * u * u * x1 + 3.0 * u * u * t * mx + 3.0 * u * t * t * mx + t * t * t * ex;
+                let ly =
+                    u * u * u * y1 + 3.0 * u * u * t * y1 + 3.0 * u * t * t * y2 + t * t * t * y2;
+                edge_labels.push(EdgeLabel {
+                    col_pair: (fl, tl),
+                    from: edge.from.clone(),
+                    to: edge.to.clone(),
+                    x: lx,
+                    y: ly,
+                    text: format!(
+                        "{} · p99 {}",
+                        plural(edge.calls, "call", "calls"),
+                        fmt_duration(edge.p99_nanos)
+                    ),
+                    has_error: edge.errors > 0,
+                });
+            }
+        } else {
+            prims.push(Prim::Line {
+                x1,
+                y1,
+                x2,
+                y2,
+                stroke: edge_color,
+                width: 1.0 + 3.0 * (edge.calls as f64 / max_calls as f64),
+            });
+        }
     }
-    // Boxes, with the service color and its call and error counts.
+    // Deterministic de-confliction for edge labels per column pair.
+    edge_labels.sort_by(|a, b| {
+        a.col_pair
+            .cmp(&b.col_pair)
+            .then_with(|| a.y.total_cmp(&b.y))
+            .then_with(|| a.from.cmp(&b.from))
+            .then_with(|| a.to.cmp(&b.to))
+    });
+    let mut prev_pair: Option<(usize, usize)> = None;
+    let mut prev_y = f64::NEG_INFINITY;
+    for label in &mut edge_labels {
+        if prev_pair == Some(label.col_pair) && label.y < prev_y + 19.0 {
+            label.y = prev_y + 19.0;
+        }
+        prev_pair = Some(label.col_pair);
+        prev_y = label.y;
+    }
+    // Boxes, as rounded cards with a left Okabe-Ito service bar.
     for node in &graph.nodes {
-        let (bx, by) = centers[node.service.as_str()];
+        let (bx, by, _) = centers[node.service.as_str()];
         let fill = colors
             .get(&node.service)
             .cloned()
             .unwrap_or_else(|| palette.residual.to_string());
-        prims.push(Prim::Rect {
+        let has_err = node.errors > 0;
+        prims.push(Prim::RoundedRect {
             x: bx,
             y: by,
             w: box_w,
             h: box_h,
-            fill: fill.clone(),
+            rx: 6.0,
+            fill: palette.card.to_string(),
+            opacity: None,
+            stroke: Some((
+                if has_err {
+                    palette.error.to_string()
+                } else {
+                    palette.border.to_string()
+                },
+                if has_err { 1.5 } else { 1.0 },
+            )),
+        });
+        prims.push(Prim::RoundedRect {
+            x: bx + 1.0,
+            y: by + 1.0,
+            w: 5.0,
+            h: box_h - 2.0,
+            rx: 2.5,
+            fill,
             opacity: None,
             stroke: None,
         });
-        let text_fill = bar_text_fill(&fill, palette).to_string();
+        let label_budget = (((box_w - 18.0).max(0.0) / 6.2) as usize).max(4);
         prims.push(Prim::Text {
-            x: bx + 8.0,
-            y: by + 14.0,
-            size: 11.0,
-            fill: text_fill.clone(),
+            x: bx + 12.0,
+            y: by + 16.0,
+            size: 11.5,
+            fill: palette.ink.to_string(),
             bold: true,
             mono: false,
             anchor: "start",
-            content: truncate_label(&node.service, (((box_w - 12.0) / 6.5) as usize).max(4)),
+            content: truncate_label(&node.service, label_budget),
         });
+        let sub_text = format!(
+            "{} · {}",
+            plural(node.calls, "call", "calls"),
+            plural(node.errors, "error", "errors")
+        );
         prims.push(Prim::Text {
-            x: bx + 8.0,
-            y: by + 27.0,
+            x: bx + 12.0,
+            y: by + 30.0,
             size: 10.0,
-            fill: text_fill,
-            bold: false,
+            fill: if has_err {
+                palette.error.to_string()
+            } else {
+                palette.muted.to_string()
+            },
+            bold: has_err,
             mono: false,
             anchor: "start",
-            content: format!(
-                "{} · {}",
-                plural(node.calls, "call", "calls"),
-                plural(node.errors, "error", "errors")
-            ),
+            content: truncate_label(&sub_text, (((box_w - 18.0).max(0.0) / 5.5) as usize).max(4)),
+        });
+    }
+    // Edge label pills drawn last so no edge line crosses over text.
+    for label in &edge_labels {
+        let pill_w = (text_width(&label.text) as f64 * 5.4 + 12.0).max(44.0);
+        let pill_h = 16.0;
+        prims.push(Prim::RoundedRect {
+            x: label.x - pill_w / 2.0,
+            y: label.y - pill_h / 2.0,
+            w: pill_w,
+            h: pill_h,
+            rx: 4.0,
+            fill: palette.background.to_string(),
+            opacity: None,
+            stroke: Some((
+                if label.has_error {
+                    palette.error.to_string()
+                } else {
+                    palette.border.to_string()
+                },
+                0.85,
+            )),
+        });
+        prims.push(Prim::Text {
+            x: label.x,
+            y: label.y + 3.5,
+            size: 9.5,
+            fill: if label.has_error {
+                palette.error.to_string()
+            } else {
+                palette.muted.to_string()
+            },
+            bold: label.has_error,
+            mono: false,
+            anchor: "middle",
+            content: label.text.clone(),
         });
     }
     // The legend table doubles as the ranked summary: services by
     // calls descending, with the full RED line for each.
-    *y = map_top + rows as f64 * row_step + 2.0;
+    let max_pill_y = edge_labels.iter().map(|l| l.y + 12.0).fold(0.0, f64::max);
+    *y = (map_top + rows as f64 * row_step + 4.0).max(max_pill_y);
     let mut ranked: Vec<&RedStats> = graph.nodes.iter().collect();
     ranked.sort_by(|a, b| {
         b.calls
@@ -2062,9 +2546,20 @@ fn render_service_map(
             .then_with(|| a.service.cmp(&b.service))
     });
     for node in ranked {
+        let dot_color = colors
+            .get(&node.service)
+            .cloned()
+            .unwrap_or_else(|| palette.residual.to_string());
+        prims.push(Prim::Circle {
+            cx: MARGIN + 4.0,
+            cy: *y + 8.5,
+            r: 3.5,
+            fill: dot_color,
+            stroke: None,
+        });
         text(
             prims,
-            MARGIN,
+            MARGIN + 13.0,
             *y + 12.0,
             11.0,
             palette.muted,
@@ -2080,7 +2575,7 @@ fn render_service_map(
                 fmt_duration(node.p99_nanos),
             ),
         );
-        *y += 15.0;
+        *y += 16.0;
     }
     *y += 7.0;
     Ok(())
@@ -2184,14 +2679,15 @@ fn layout_flame(
     } else {
         palette.service[name_hash(&node.name, palette.service.len())].to_string()
     };
-    prims.push(Prim::Rect {
+    prims.push(Prim::RoundedRect {
         x,
         y,
         w,
-        h: 14.0,
+        h: 16.0,
+        rx: 2.0,
         fill: fill.clone(),
         opacity: None,
-        stroke: Some((palette.flame_stroke.to_string(), 0.5)),
+        stroke: Some((palette.flame_stroke.to_string(), 0.75)),
     });
     if w >= 26.0 && total > 0 {
         let frac = node.value as f64 / total as f64;
@@ -2201,8 +2697,8 @@ fn layout_flame(
         );
         prims.push(Prim::Text {
             x: x + 4.0,
-            y: y + 11.0,
-            size: 10.0,
+            y: y + 12.0,
+            size: 10.5,
             fill: bar_text_fill(&fill, palette).to_string(),
             bold: false,
             mono: false,
@@ -2220,7 +2716,7 @@ fn layout_flame(
                 child,
                 child_x,
                 child_w,
-                y + 16.0,
+                y + 18.0,
                 total,
                 depth + 1,
             );
@@ -2306,7 +2802,7 @@ fn render_flame(
     }
     let plot_w = WIDTH - 2.0 * MARGIN;
     layout_flame(prims, palette, &tree, MARGIN, plot_w, *y, tree.value, 0);
-    *y += depth as f64 * 16.0 + 6.0;
+    *y += depth as f64 * 18.0 + 6.0;
     text(
         prims,
         MARGIN,
@@ -2384,7 +2880,7 @@ fn render_heatmap(
     let set_owned: Vec<Span> = dataset(scene, spans, data).into_iter().cloned().collect();
     let grid = heatmap_grid(&set_owned, scene.context.range, &edges, 24);
 
-    let plot_x0 = 200.0;
+    let plot_x0 = 96.0;
     let plot_x1 = WIDTH - MARGIN;
     let col_w = (plot_x1 - plot_x0) / grid.columns as f64;
     let window_nano = scene
@@ -2395,7 +2891,7 @@ fn render_heatmap(
         * 1_000_000.0;
 
     // Time axis, the same five ticks the waterfall uses.
-    let axis_y = *y + 4.0;
+    let axis_y = *y + 6.0;
     prims.push(Prim::Line {
         x1: plot_x0,
         y1: axis_y,
@@ -2404,7 +2900,7 @@ fn render_heatmap(
         stroke: palette.grid.to_string(),
         width: 1.0,
     });
-    for step in 0..=4 {
+    for step in 0..=4u8 {
         let frac = f64::from(step) / 4.0;
         let tx = plot_x0 + frac * (plot_x1 - plot_x0);
         prims.push(Prim::Line {
@@ -2423,13 +2919,13 @@ fn render_heatmap(
             bold: false,
             mono: false,
             anchor: "middle",
-            content: fmt_duration((frac * window_nano) as i64),
+            content: fmt_tick((frac * window_nano) as i64, step),
         });
     }
-    *y += 22.0;
+    *y += 24.0;
 
     // Grid rows, highest band at the top.
-    let row_h = 15.0;
+    let row_h = 16.0;
     let row_count = grid.rows.len();
     for display in 0..row_count {
         let r = row_count - 1 - display;
@@ -2439,8 +2935,8 @@ fn render_heatmap(
             None => "+Inf".to_string(),
         };
         prims.push(Prim::Text {
-            x: plot_x0 - 8.0,
-            y: *y + 11.0,
+            x: plot_x0 - 10.0,
+            y: *y + 11.5,
             size: 11.0,
             fill: palette.muted.to_string(),
             bold: false,
@@ -2461,15 +2957,16 @@ fn render_heatmap(
                     cell_shade(*count, grid.max_count),
                 )
             };
-            prims.push(Prim::Rect {
-                x: plot_x0 + c as f64 * col_w + 0.5,
+            prims.push(Prim::RoundedRect {
+                x: plot_x0 + c as f64 * col_w + 0.75,
                 y: *y,
-                w: col_w - 1.0,
+                w: col_w - 1.5,
                 h: row_h - 2.0,
+                rx: 2.0,
                 fill,
                 opacity,
                 stroke: if is_exemplar {
-                    Some((palette.error.to_string(), 1.5))
+                    Some((palette.error.to_string(), 2.0))
                 } else {
                     None
                 },
@@ -2653,13 +3150,24 @@ fn render_stat(
     if let Some(s) = service {
         label.push_str(&format!(" · {s}"));
     }
+    let card_h = 78.0;
+    prims.push(Prim::RoundedRect {
+        x: MARGIN,
+        y: *y,
+        w: 360.0,
+        h: card_h,
+        rx: 6.0,
+        fill: palette.card.to_string(),
+        opacity: None,
+        stroke: Some((palette.border.to_string(), 1.0)),
+    });
     text(
         prims,
-        MARGIN,
-        *y + 12.0,
-        12.0,
+        MARGIN + 14.0,
+        *y + 18.0,
+        11.5,
         palette.muted,
-        false,
+        true,
         false,
         label,
     );
@@ -2669,8 +3177,8 @@ fn render_stat(
     };
     text(
         prims,
-        MARGIN,
-        *y + 44.0,
+        MARGIN + 14.0,
+        *y + 50.0,
         30.0,
         &value_fill,
         true,
@@ -2679,15 +3187,15 @@ fn render_stat(
     );
     text(
         prims,
-        MARGIN,
-        *y + 62.0,
+        MARGIN + 14.0,
+        *y + 68.0,
         11.0,
         palette.muted,
         false,
         false,
         derivation,
     );
-    *y += 70.0;
+    *y += card_h + 6.0;
     Ok(())
 }
 
@@ -2705,6 +3213,7 @@ fn render_red_row(
     scene: &Scene,
     spans: &[Span],
     panel: &Panel,
+    colors: &BTreeMap<String, String>,
     prims: &mut Vec<Prim>,
     palette: &Palette,
     y: &mut f64,
@@ -2730,93 +3239,127 @@ fn render_red_row(
     if stats.is_empty() {
         return Err(fail("red_row panel has no services to report"));
     }
-    let columns: [(&str, f64); 7] = [
-        ("service", MARGIN),
-        ("calls", 300.0),
-        ("rate/s", 380.0),
-        ("errors", 470.0),
-        ("p50", 570.0),
-        ("p95", 680.0),
-        ("p99", 790.0),
+    let row_h = 22.0;
+    let table_h = 26.0 + stats.len() as f64 * row_h + 4.0;
+    prims.push(Prim::RoundedRect {
+        x: MARGIN,
+        y: *y,
+        w: WIDTH - 2.0 * MARGIN,
+        h: table_h,
+        rx: 6.0,
+        fill: palette.card.to_string(),
+        opacity: None,
+        stroke: Some((palette.border.to_string(), 1.0)),
+    });
+    let columns: [(&str, f64, &str); 7] = [
+        ("service", MARGIN + 14.0, "start"),
+        ("calls", 360.0, "end"),
+        ("rate/s", 450.0, "end"),
+        ("errors", 550.0, "end"),
+        ("p50", 670.0, "end"),
+        ("p95", 795.0, "end"),
+        ("p99", WIDTH - MARGIN - 16.0, "end"),
     ];
-    for (name, x) in columns {
-        text(prims, x, *y + 12.0, 11.0, palette.muted, true, false, name);
+    for (name, x, anchor) in columns {
+        prims.push(Prim::Text {
+            x,
+            y: *y + 17.0,
+            size: 11.0,
+            fill: palette.muted.to_string(),
+            bold: true,
+            mono: false,
+            anchor,
+            content: name.to_string(),
+        });
     }
-    *y += 18.0;
-    for row in &stats {
+    prims.push(Prim::Line {
+        x1: MARGIN + 1.0,
+        y1: *y + 25.0,
+        x2: WIDTH - MARGIN - 1.0,
+        y2: *y + 25.0,
+        stroke: palette.border.to_string(),
+        width: 1.0,
+    });
+    *y += 26.0;
+    for (idx, row) in stats.iter().enumerate() {
+        if idx > 0 {
+            prims.push(Prim::Line {
+                x1: MARGIN + 10.0,
+                y1: *y,
+                x2: WIDTH - MARGIN - 10.0,
+                y2: *y,
+                stroke: palette.grid_subtle.to_string(),
+                width: 1.0,
+            });
+        }
+        let dot_color = colors
+            .get(&row.service)
+            .cloned()
+            .unwrap_or_else(|| palette.fallback.to_string());
+        prims.push(Prim::Circle {
+            cx: MARGIN + 17.5,
+            cy: *y + 11.5,
+            r: 3.5,
+            fill: dot_color,
+            stroke: None,
+        });
         text(
             prims,
-            MARGIN,
-            *y + 12.0,
+            MARGIN + 27.0,
+            *y + 15.0,
             12.0,
             palette.ink,
             false,
             false,
             row.service.clone(),
         );
-        text(
-            prims,
-            300.0,
-            *y + 12.0,
-            12.0,
-            palette.ink,
-            false,
-            true,
-            row.calls.to_string(),
-        );
-        text(
-            prims,
-            380.0,
-            *y + 12.0,
-            12.0,
-            palette.ink,
-            false,
-            true,
-            fmt_num(row.rate_per_sec),
-        );
+        let right_cell =
+            |prims: &mut Vec<Prim>, x: f64, fill: &str, bold: bool, content: String| {
+                prims.push(Prim::Text {
+                    x,
+                    y: *y + 15.0,
+                    size: 12.0,
+                    fill: fill.to_string(),
+                    bold,
+                    mono: true,
+                    anchor: "end",
+                    content,
+                });
+            };
+        right_cell(prims, 360.0, palette.ink, false, row.calls.to_string());
+        right_cell(prims, 450.0, palette.ink, false, fmt_num(row.rate_per_sec));
         let err_fill = verdicts.color_for(row.error_ratio, palette.ink);
-        text(
+        right_cell(
             prims,
-            470.0,
-            *y + 12.0,
-            12.0,
+            550.0,
             &err_fill,
-            false,
-            true,
+            row.errors > 0,
             telorama_scene::format_ratio(row.error_ratio),
         );
-        text(
+        right_cell(
             prims,
-            570.0,
-            *y + 12.0,
-            12.0,
+            670.0,
             palette.ink,
             false,
-            true,
             fmt_duration(row.p50_nanos),
         );
-        text(
+        right_cell(
             prims,
-            680.0,
-            *y + 12.0,
-            12.0,
+            795.0,
             palette.ink,
             false,
-            true,
             fmt_duration(row.p95_nanos),
         );
-        text(
+        right_cell(
             prims,
-            790.0,
-            *y + 12.0,
-            12.0,
+            WIDTH - MARGIN - 16.0,
             palette.ink,
             false,
-            true,
             fmt_duration(row.p99_nanos),
         );
-        *y += 18.0;
+        *y += row_h;
     }
+    *y += 8.0;
     let bases: std::collections::BTreeSet<&str> = stats.iter().map(|s| s.basis).collect();
     let basis_note = if bases.len() == 1 {
         format!(
@@ -2922,7 +3465,22 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
     let palette = palette_for(scene.theme);
     let colors = service_colors_for(spans, &palette);
     let mut prims: Vec<Prim> = Vec::new();
-    let mut y: f64 = 30.0;
+    let has_error_finding = data.findings.iter().any(|f| f.kind == "errors");
+    let top_accent = if has_error_finding {
+        palette.error
+    } else {
+        palette.accent
+    };
+    prims.push(Prim::Rect {
+        x: 0.0,
+        y: 0.0,
+        w: WIDTH,
+        h: 4.0,
+        fill: top_accent.to_string(),
+        opacity: None,
+        stroke: None,
+    });
+    let mut y: f64 = 34.0;
 
     text(
         &mut prims,
@@ -2945,42 +3503,91 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
         false,
         scene.title.clone(),
     );
-    y += 12.0;
+    y += 14.0;
 
-    // The investigation strip. Ranked findings sit directly under the
-    // headline so the first thing a reader sees after the title is
-    // where to look, with the evidence stated on each line.
+    // The investigation strip. Ranked findings sit inside a tinted
+    // card directly under the headline so the first thing a reader
+    // sees is where to look, with the evidence stated on each line.
     if !data.findings.is_empty() {
-        y += 10.0;
+        y += 8.0;
+        let strip_h = 34.0 + data.findings.len() as f64 * 18.0;
+        let strip_top = y;
+        prims.push(Prim::RoundedRect {
+            x: MARGIN,
+            y: strip_top,
+            w: WIDTH - 2.0 * MARGIN,
+            h: strip_h,
+            rx: 6.0,
+            fill: palette.finding_bg.to_string(),
+            opacity: None,
+            stroke: Some((palette.border.to_string(), 1.0)),
+        });
+        prims.push(Prim::RoundedRect {
+            x: MARGIN + 1.0,
+            y: strip_top + 1.0,
+            w: 4.0,
+            h: strip_h - 2.0,
+            rx: 2.0,
+            fill: top_accent.to_string(),
+            opacity: None,
+            stroke: None,
+        });
         text(
             &mut prims,
-            MARGIN,
-            y,
+            MARGIN + 14.0,
+            strip_top + 20.0,
             12.0,
             palette.ink,
             true,
             false,
             "Look here first".to_string(),
         );
-        y += 16.0;
+        let mut fy = strip_top + 38.0;
         for finding in data.findings {
+            let dot_color = match finding.kind.as_str() {
+                "errors" => palette.error,
+                "latency" => palette.service[1],
+                "wait" => palette.service[0],
+                "cost" => palette.service[2],
+                _ => palette.accent,
+            };
+            prims.push(Prim::Circle {
+                cx: MARGIN + 18.0,
+                cy: fy - 3.5,
+                r: 3.5,
+                fill: dot_color.to_string(),
+                stroke: None,
+            });
             text(
                 &mut prims,
-                MARGIN,
-                y,
-                12.0,
+                MARGIN + 28.0,
+                fy,
+                11.0,
                 palette.ink,
                 false,
                 false,
                 format!("{} · {}", finding.rank, finding.statement),
             );
-            y += 15.0;
+            fy += 18.0;
         }
-        y -= 3.0;
+        y = strip_top + strip_h + 6.0;
     }
 
-    for panel in &scene.panels {
-        y += 18.0;
+    for (panel_idx, panel) in scene.panels.iter().enumerate() {
+        if panel_idx > 0 {
+            y += 10.0;
+            prims.push(Prim::Line {
+                x1: MARGIN,
+                y1: y,
+                x2: WIDTH - MARGIN,
+                y2: y,
+                stroke: palette.border.to_string(),
+                width: 1.0,
+            });
+            y += 20.0;
+        } else {
+            y += 18.0;
+        }
         let heading = match panel {
             Panel::Waterfall { .. } => "Waterfall",
             Panel::Stat { .. } => "Stat",
@@ -3002,7 +3609,7 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
             false,
             heading,
         );
-        y += 8.0;
+        y += 10.0;
         match panel {
             Panel::Waterfall {
                 data,
@@ -3021,7 +3628,7 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
             )?,
             Panel::Stat { .. } => render_stat(scene, spans, panel, &mut prims, &palette, &mut y)?,
             Panel::RedRow { .. } => {
-                render_red_row(scene, spans, panel, &mut prims, &palette, &mut y)?
+                render_red_row(scene, spans, panel, &colors, &mut prims, &palette, &mut y)?
             }
             Panel::Heatmap { .. } => {
                 render_heatmap(scene, spans, panel, &mut prims, &palette, &mut y)?

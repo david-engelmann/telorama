@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img">
+  <title>telorama social preview (light)</title>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  </style>
+  <rect x="0" y="0" width="1280" height="640" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1280" height="8" fill="#0072B2"/>
+
+  <!-- Left brand & pitch -->
+  <rect x="64" y="88" width="64" height="64" rx="14" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="2"/>
+  <rect x="74" y="100" width="44" height="8" rx="4" fill="#0072B2"/>
+  <rect x="81" y="112" width="29" height="8" rx="4" fill="#009E73"/>
+  <rect x="90" y="124" width="22" height="8" rx="4" fill="#E69F00"/>
+  <rect x="103" y="136" width="15" height="8" rx="4" fill="#D55E00"/>
+  <circle cx="78" cy="140" r="3.5" fill="#D55E00"/>
+  <text x="148" y="138" font-size="56" font-weight="800" letter-spacing="-1.8" fill="#15181C">telorama</text>
+
+  <text x="64" y="218" font-size="28" font-weight="700" fill="#15181C">Diagrams of OpenTelemetry data,</text>
+  <text x="64" y="256" font-size="28" font-weight="700" fill="#15181C">drawn by an engine an agent can drive.</text>
+
+  <text x="64" y="314" font-size="19" fill="#525B66">Validated scene specs, ranked investigation findings,</text>
+  <text x="64" y="342" font-size="19" fill="#525B66">and byte-deterministic SVG / MCP Apps views.</text>
+
+  <!-- Pills -->
+  <rect x="64" y="404" width="164" height="38" rx="19" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1.5"/>
+  <text x="146" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#15181C">9 panel families</text>
+
+  <rect x="240" y="404" width="156" height="38" rx="19" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1.5"/>
+  <text x="318" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#15181C">4 agent dialects</text>
+
+  <rect x="64" y="456" width="186" height="38" rx="19" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1.5"/>
+  <text x="157" y="481" font-size="15" font-weight="600" text-anchor="middle" fill="#15181C">Byte-deterministic</text>
+
+  <rect x="262" y="456" width="134" height="38" rx="19" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1.5"/>
+  <text x="329" y="481" font-size="15" font-weight="600" text-anchor="middle" fill="#15181C">MCP Apps</text>
+
+  <text x="64" y="574" font-size="16" class="mono" fill="#525B66">cargo install telorama telorama-mcp</text>
+
+  <!-- Right mini scene preview card -->
+  <rect x="660" y="68" width="556" height="504" rx="14" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="2"/>
+  <rect x="660" y="68" width="556" height="6" rx="3" fill="#D55E00"/>
+  <text x="688" y="114" font-size="20" font-weight="800" fill="#15181C">email failing at 100.0% errors</text>
+  <text x="688" y="138" font-size="13" fill="#525B66">Incident: email errors · 9 spans, 3 on critical path</text>
+
+  <rect x="688" y="158" width="500" height="72" rx="8" fill="#FDF6F2" stroke="#DCE1E8" stroke-width="1.5"/>
+  <rect x="689" y="159" width="5" height="70" rx="2.5" fill="#D55E00"/>
+  <text x="708" y="182" font-size="13" font-weight="700" fill="#15181C">Look here first</text>
+  <circle cx="713" cy="200" r="4" fill="#D55E00"/>
+  <text x="725" y="204" font-size="12.5" fill="#15181C">1 · email carries 100.0% of errors across 1 call</text>
+  <circle cx="713" cy="220" r="4" fill="#E69F00"/>
+  <text x="725" y="224" font-size="12.5" fill="#15181C">2 · Payment.Charge holds 170 ms self time (34.0%)</text>
+
+  <!-- Mini waterfall -->
+  <text x="688" y="264" font-size="14" font-weight="700" fill="#15181C">Waterfall</text>
+  <line x1="836" y1="278" x2="1136" y2="278" stroke="#CCCCCC" stroke-width="1.2"/>
+  <text x="688" y="304" font-size="12" fill="#15181C">frontend · GET</text>
+  <rect x="836" y="292" width="286" height="14" rx="3" fill="#D55E00" stroke="#111111" stroke-width="1.5"/>
+  <text x="1130" y="304" font-size="11.5" fill="#525B66">420 ms</text>
+
+  <text x="698" y="330" font-size="12" fill="#15181C">checkout · PlaceOrder</text>
+  <rect x="846" y="318" width="260" height="14" rx="3" fill="#0072B2" stroke="#111111" stroke-width="1.5"/>
+  <text x="1114" y="330" font-size="11.5" fill="#525B66">390 ms</text>
+
+  <text x="710" y="356" font-size="12" fill="#15181C">catalog · Get</text>
+  <rect x="860" y="344" width="38" height="14" rx="3" fill="#F0E442"/>
+  <text x="906" y="356" font-size="11.5" fill="#525B66">40 ms</text>
+
+  <text x="710" y="382" font-size="12" fill="#15181C">payment · Charge</text>
+  <rect x="900" y="370" width="122" height="14" rx="3" fill="#CC79A7"/>
+  <text x="1030" y="382" font-size="11.5" fill="#525B66">170 ms</text>
+
+  <text x="710" y="408" font-size="12" fill="#15181C">shipping · ShipOrder</text>
+  <rect x="1028" y="396" width="76" height="14" rx="3" fill="#15181C"/>
+  <text x="1112" y="408" font-size="11.5" fill="#525B66">110 ms</text>
+
+  <text x="710" y="434" font-size="12" fill="#15181C">email · SendConf</text>
+  <rect x="1104" y="422" width="18" height="14" rx="3" fill="#D55E00" stroke="#111111" stroke-width="1.5"/>
+  <text x="1128" y="434" font-size="11.5" font-weight="700" fill="#D55E00">13 ms · error</text>
+
+  <!-- Mini heatmap strip -->
+  <text x="688" y="476" font-size="14" font-weight="700" fill="#15181C">Latency heatmap</text>
+  <g transform="translate(688,488)">
+    <rect x="0" y="0" width="38" height="16" rx="2" fill="#56B4E9" fill-opacity="0.8"/>
+    <rect x="42" y="0" width="38" height="16" rx="2" fill="#ECEFF4"/>
+    <rect x="84" y="0" width="38" height="16" rx="2" fill="#ECEFF4"/>
+    <rect x="126" y="0" width="38" height="16" rx="2" fill="#56B4E9" stroke="#D55E00" stroke-width="2"/>
+    <rect x="168" y="0" width="38" height="16" rx="2" fill="#ECEFF4"/>
+    <rect x="210" y="0" width="38" height="16" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+    <rect x="252" y="0" width="38" height="16" rx="2" fill="#ECEFF4"/>
+    <rect x="294" y="0" width="38" height="16" rx="2" fill="#56B4E9" fill-opacity="0.35"/>
+    <rect x="336" y="0" width="38" height="16" rx="2" fill="#ECEFF4"/>
+    <rect x="378" y="0" width="38" height="16" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+    <rect x="420" y="0" width="38" height="16" rx="2" fill="#ECEFF4"/>
+    <rect x="462" y="0" width="38" height="16" rx="2" fill="#56B4E9" fill-opacity="0.35"/>
+  </g>
+  <line x1="688" y1="528" x2="1188" y2="528" stroke="#DCE1E8" stroke-width="1"/>
+  <text x="688" y="550" font-size="11.5" class="mono" fill="#525B66">Exemplar 4bf92f35 · otlp_file · unsampled · deterministic</text>
+</svg>

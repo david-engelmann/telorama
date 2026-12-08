@@ -1,0 +1,13 @@
+[book]
+title = "telorama"
+description = "OpenTelemetry-native visualization engine in Rust: deterministic SVG and MCP Apps diagrams with ranked findings across traces, profiles, and four agent dialects."
+authors = ["David Engelmann"]
+language = "en"
+src = "src"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "coal"
+git-repository-url = "https://github.com/david-engelmann/telorama"
+edit-url-template = "https://github.com/david-engelmann/telorama/edit/main/book/{path}"
+site-url = "/telorama/"

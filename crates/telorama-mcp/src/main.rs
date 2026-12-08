@@ -3,12 +3,20 @@
 
 use std::io::{BufRead, Write};
 
+fn write_line(stdout: &mut impl Write, line: &str) -> bool {
+    writeln!(stdout, "{line}").is_ok() && stdout.flush().is_ok()
+}
+
 fn main() {
     let mut stdin = std::io::stdin().lock();
     let mut stdout = std::io::stdout().lock();
     let mut buf: Vec<u8> = Vec::new();
+    const MAX_BUF_CAPACITY: usize = 64 * 1024;
     loop {
         buf.clear();
+        if buf.capacity() > MAX_BUF_CAPACITY {
+            buf.shrink_to(MAX_BUF_CAPACITY);
+        }
         match stdin.read_until(b'\n', &mut buf) {
             Ok(0) => break,
             Ok(_) => {}
@@ -21,17 +29,19 @@ fn main() {
             Ok(s) => s,
             Err(_) => {
                 let response = "{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"parse error: the line is not valid UTF-8\"}}";
-                writeln!(stdout, "{response}").expect("stdout must accept responses");
-                stdout.flush().expect("stdout must flush");
+                if !write_line(&mut stdout, response) {
+                    break;
+                }
                 continue;
             }
         };
         if line.trim().is_empty() {
             continue;
         }
-        if let Some(response) = telorama_mcp::handle_message(line) {
-            writeln!(stdout, "{response}").expect("stdout must accept responses");
-            stdout.flush().expect("stdout must flush");
+        if let Some(response) = telorama_mcp::handle_message(line)
+            && !write_line(&mut stdout, &response)
+        {
+            break;
         }
     }
 }

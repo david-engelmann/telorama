@@ -806,9 +806,9 @@ fn scale_trace_renders_pin_by_hash() {
     assert_eq!(
         hashes,
         vec![
-            "74414c45532594f0".to_string(),
-            "7c8f942722799c15".to_string(),
-            "92b9037620a3a948".to_string()
+            "9c5b869f99f70821".to_string(),
+            "eab6c0ffee521fee".to_string(),
+            "8524fb363d135c0f".to_string()
         ]
     );
     // The service map hash moved in Round 8, and only that
@@ -941,7 +941,7 @@ fn wide_trace_flame_renders_pin_by_hash() {
     assert!(svg.len() > 1_000, "the render is {} bytes", svg.len());
     assert_eq!(
         telorama_scene::content_hash(svg.as_bytes()),
-        "3337414d89172e42"
+        "fae8a8dc096f6c33"
     );
 }
 
@@ -1041,7 +1041,7 @@ fn profile_flame_renders_at_a_hundred_thousand_samples() {
     assert!(svg.len() > 1_000, "flame render is {} bytes", svg.len());
     assert_eq!(
         telorama_scene::content_hash(svg.as_bytes()),
-        "345ec9af1621aa72"
+        "3e7e7c19dade7f78"
     );
 }
 
@@ -1126,17 +1126,16 @@ fn frame_stream_totals_hold_at_five_hundred_turns() {
         started.elapsed()
     );
     eprintln!("scale rendered stream {:?}", started.elapsed());
-    // The first hosted run measured the stream at 104,428,401
-    // bytes. The total is deterministic, so the ceiling sits
-    // just above the measured figure and any growth fails
-    // until it is re-measured and re-recorded, per INV-71.
+    // Measured at 120,585,180 bytes on the Slice 1 visual overhaul
+    // (turn header cards). The ceiling sits just above the measured
+    // figure and any growth fails until re-measured, per INV-71.
     assert!(
-        total_bytes <= 105_000_000,
+        total_bytes <= 122_000_000,
         "the rendered stream totals {total_bytes} bytes"
     );
     assert_eq!(
         telorama_scene::content_hash(last_svg.as_bytes()),
-        "49f00fd8a1ffe9eb"
+        "744ba5f35ee6d501"
     );
 }
 
@@ -1222,7 +1221,7 @@ fn frame_stream_at_five_thousand_turns() {
     let hash = telorama_scene::content_hash(svg.as_bytes());
     eprintln!("long session final frame hash {hash}");
     eprintln!("long session final frame bytes {}", svg.len());
-    assert_eq!(hash, "c5ed954ad4390b9f");
+    assert_eq!(hash, "6c9db06cd93e5bb5");
     // A mid-stream spot render, so the proof is not only
     // about the stream's two ends.
     let mid = &frames[2_499];
@@ -1239,7 +1238,7 @@ fn frame_stream_at_five_thousand_turns() {
     .expect("the mid-stream frame must render");
     assert_eq!(
         telorama_scene::content_hash(mid_svg.as_bytes()),
-        "de36a42155768390"
+        "7fc62776d50bf1bb"
     );
     // The first hosted measurement built the stream in
     // 13.06 seconds. The ceiling is ten times that,
@@ -1284,7 +1283,7 @@ fn many_trace_sankey_renders_pin_by_hash() {
     assert!(svg.len() > 1_000, "the render is {} bytes", svg.len());
     assert_eq!(
         telorama_scene::content_hash(svg.as_bytes()),
-        "3bbc3b37c3a4caa1"
+        "e7568cb48655849d"
     );
 }
 
@@ -1729,13 +1728,23 @@ fn dark_palette_pairs_clear_their_contrast_floors() {
     // fill, the dark bar_text_fill rule) clear the text floor,
     // and the grid chrome clears its own quiet floor.
     let p = telorama_svg::DARK_PALETTE;
-    let mut text_colors: Vec<&str> = vec![p.ink, p.muted, p.error, p.fallback, p.residual];
+    let mut text_colors: Vec<&str> =
+        vec![p.ink, p.muted, p.error, p.fallback, p.residual, p.accent];
     text_colors.extend(p.service.iter());
     for color in &text_colors {
         for ground in [p.background, p.surface] {
             assert!(
                 contrast(color, ground) >= 4.5,
                 "text {color} on {ground} is {:.2}",
+                contrast(color, ground)
+            );
+        }
+    }
+    for color in [p.ink, p.muted, p.error] {
+        for ground in [p.card, p.finding_bg] {
+            assert!(
+                contrast(color, ground) >= 4.5,
+                "card text {color} on {ground} is {:.2}",
                 contrast(color, ground)
             );
         }

@@ -66,11 +66,43 @@ pub const VIEW_HTML: &str = concat!(
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <title>telorama scene</title>
-<style>body{margin:0;background:#FFFFFF;color:#1A1A1A;font-family:system-ui,sans-serif}main{padding:12px}svg{width:100%;height:auto}nav{display:none;padding:8px 12px;gap:10px;align-items:center}nav button{font:inherit;padding:2px 10px}nav span{color:#555555}@media (prefers-color-scheme:dark){body{background:#121212;color:#EDEDED}nav span{color:#A3A3A3}}</style>
+<style>
+:root{--bg:#FFFFFF;--card:#F7F8FA;--ink:#1A1A1A;--muted:#5A5A5A;--line:#DCE1E8;--accent:#0072B2}
+@media (prefers-color-scheme:dark){body{background:#121212;color:#EDEDED}:root{--bg:#121212;--card:#1A1D21;--ink:#EDEDED;--muted:#A3A3A3;--line:#30353D;--accent:#4DA3D8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.45}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+nav{display:none;gap:6px;align-items:center}
+nav span{color:var(--muted);font-size:12px;font-weight:600}
+#findings{display:none;margin:10px 12px 0;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);font-size:12.5px}
+#findings h2{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+#findings ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+main{padding:12px;overflow-x:auto}
+svg{width:100%;height:auto;display:block}
+main.zoom svg{width:auto;max-width:none}
+.empty{padding:28px 20px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted);background:var(--card);font-size:13px}
+</style>
 </head>
 <body>
-<nav id="stepper"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></nav>
-<main id="scene"><p>Waiting for a scene render.</p></main>
+<div class="bar">
+  <div class="brand">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" width="18" height="18" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="9" fill="#1A1D21" stroke="#30353D" stroke-width="1.5"/><rect x="7" y="9" width="30" height="5" rx="2.5" fill="#4DA3D8"/><rect x="11" y="16.5" width="20" height="5" rx="2.5" fill="#2FBF8F"/><rect x="17" y="24" width="15" height="5" rx="2.5" fill="#E69F00"/><rect x="26" y="31.5" width="11" height="5" rx="2.5" fill="#EE8434"/><circle cx="9.5" cy="34" r="2.2" fill="#EE8434"/></svg>
+    <span>TELORAMA</span>
+  </div>
+  <div class="controls">
+    <nav id="stepper"><button id="prev" type="button">Previous</button><span id="pos"></span><button id="next" type="button">Next</button></nav>
+    <button id="zout" type="button" title="Zoom out">-</button>
+    <button id="zfit" type="button">Fit</button>
+    <button id="zin" type="button" title="Zoom in">+</button>
+    <button id="copy" type="button">Copy SVG</button>
+  </div>
+</div>
+<section id="findings"><h2>Look here first</h2><ul id="flist"></ul></section>
+<main id="scene"><div class="empty">Waiting for a scene render.</div></main>
 <script>
 "use strict";
 var sceneEl = document.getElementById("scene");
@@ -78,18 +110,64 @@ var stepperEl = document.getElementById("stepper");
 var posEl = document.getElementById("pos");
 var prevEl = document.getElementById("prev");
 var nextEl = document.getElementById("next");
+var findingsEl = document.getElementById("findings");
+var flistEl = document.getElementById("flist");
+var copyEl = document.getElementById("copy");
 var frames = null;
 var frameIndex = 0;
+var currentSvg = "";
+var scalePct = 0;
+function applyZoom() {
+  var svgEl = sceneEl.querySelector("svg");
+  if (!svgEl) { return; }
+  if (scalePct <= 0) {
+    sceneEl.classList.remove("zoom");
+    svgEl.style.width = "";
+  } else {
+    sceneEl.classList.add("zoom");
+    svgEl.style.width = scalePct + "%";
+  }
+  notifySize();
+}
+function renderFindings(list) {
+  flistEl.innerHTML = "";
+  if (!Array.isArray(list) || list.length === 0) {
+    findingsEl.style.display = "none";
+    return;
+  }
+  for (var i = 0; i < list.length; i++) {
+    var li = document.createElement("li");
+    li.textContent = list[i].rank + " \u00b7 " + list[i].statement;
+    flistEl.appendChild(li);
+  }
+  findingsEl.style.display = "block";
+}
 function showFrame(i) {
   frameIndex = i;
-  sceneEl.innerHTML = frames[i];
+  currentSvg = frames[i];
+  sceneEl.innerHTML = currentSvg;
   posEl.textContent = "Frame " + (i + 1) + " of " + frames.length;
   prevEl.disabled = i === 0;
   nextEl.disabled = i === frames.length - 1;
-  notifySize();
+  applyZoom();
 }
 prevEl.addEventListener("click", function () { if (frames && frameIndex > 0) { showFrame(frameIndex - 1); } });
 nextEl.addEventListener("click", function () { if (frames && frameIndex < frames.length - 1) { showFrame(frameIndex + 1); } });
+window.addEventListener("keydown", function (e) {
+  if (!frames) { return; }
+  if (e.key === "ArrowLeft" && frameIndex > 0) { showFrame(frameIndex - 1); }
+  if (e.key === "ArrowRight" && frameIndex < frames.length - 1) { showFrame(frameIndex + 1); }
+});
+document.getElementById("zfit").addEventListener("click", function () { scalePct = 0; applyZoom(); });
+document.getElementById("zin").addEventListener("click", function () { scalePct = Math.min(250, (scalePct || 100) + 25); applyZoom(); });
+document.getElementById("zout").addEventListener("click", function () { scalePct = Math.max(50, (scalePct || 100) - 25); applyZoom(); });
+copyEl.addEventListener("click", function () {
+  if (!currentSvg || !navigator.clipboard) { return; }
+  navigator.clipboard.writeText(currentSvg).then(function () {
+    copyEl.textContent = "Copied";
+    setTimeout(function () { copyEl.textContent = "Copy SVG"; }, 1200);
+  });
+});
 var initId = 1;
 function post(msg) { window.parent.postMessage(msg, "*"); }
 function notifySize() {
@@ -104,6 +182,8 @@ window.addEventListener("message", function (event) {
   }
   if (msg.method === "ui/notifications/tool-result") {
     var meta = (msg.params && msg.params._meta) || {};
+    var sc = (msg.params && msg.params.structuredContent) || {};
+    renderFindings(sc.investigation);
     var delivered = meta["telorama/frames"];
     if (Array.isArray(delivered) && delivered.length > 0) {
       frames = delivered;
@@ -115,8 +195,9 @@ window.addEventListener("message", function (event) {
     stepperEl.style.display = "none";
     var svg = meta["telorama/svg"];
     if (typeof svg === "string") {
+      currentSvg = svg;
       sceneEl.innerHTML = svg;
-      notifySize();
+      applyZoom();
     }
   }
 });

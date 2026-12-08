@@ -1,24 +1,13 @@
 # Worked examples
 
-Four walkthroughs, each runnable from the repository root against
-the fixtures the test suite uses. The fixtures are realistic and
-synthetic, a nine-span checkout trace, a small API trace, and
-agent session exports in four dialects, and the golden renders in
-`tests/golden/` are the expected output of the scene examples, so
-anything you produce can be checked against them byte for byte.
+Four walkthroughs, each runnable from the repository root against the fixtures the test suite uses. The fixtures are realistic and synthetic — a nine-span checkout trace, a single-service API trace, a sampled CPU profile, and agent session exports in four dialects.
 
-- `trace-investigation.md` follows one trace from inspection to a
-  rendered scene with a waterfall, a stat, and the RED row.
-- `agent-session.md` reads agent sessions in the Claude Code,
-  Codex, GenAI, and OpenInference dialects and explains the
-  coverage and pricing lines on the run.
-- `incident.md` composes the incident template over the checkout
-  export and shows how the template picked its service, its
-  exemplar trace, and its headline.
-- `live-session.md` builds the frame stream for the demo session
-  and shows why each frame depends only on its own prefix.
+- [Trace investigation](trace-investigation.md) — follows one trace from `inspect` and `validate` to a rendered waterfall, stat, and RED row, plus flame and Sankey renders.
+- [Agent sessions](agent-session.md) — adapts agent sessions in the **Claude Code**, **Codex**, **GenAI**, and **OpenInference** dialects and explains coverage and pricing disclosure.
+- [Incident composition](incident.md) — composes the incident template over the checkout export and shows how the failing service, exemplar trace, and headline are derived.
+- [Live session frames](live-session.md) — builds the per-turn frame stream for the demo session and shows why every frame depends strictly on its own prefix.
 
-Build the CLI first, or run it through cargo.
+Build the CLI first, or invoke it with `cargo run -q -p telorama --`:
 
 ```sh
 cargo build -p telorama

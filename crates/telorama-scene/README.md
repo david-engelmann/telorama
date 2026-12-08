@@ -4,6 +4,6 @@ The scene spec, its JSON schema, the honesty validator, and the pure derivations
 
 Correctness lives in this crate. It performs no I/O and renders nothing, so every public function is a deterministic function of its inputs, and the golden corpus can pin its behavior byte for byte.
 
-The project lives at https://github.com/david-engelmann/telorama, where the gallery shows every scene family rendered from the test fixtures.
+The project lives at [github.com/david-engelmann/telorama](https://github.com/david-engelmann/telorama), with the [Handbook](https://david-engelmann.github.io/telorama/), [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), and interactive [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
 
 telorama-scene is available under the MIT licence or the Apache License, Version 2.0, at your choice.

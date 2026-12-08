@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img">
+  <title>telorama icon</title>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#101418" stroke="#2B313B" stroke-width="3"/>
+  <rect x="42" y="54" width="172" height="26" rx="13" fill="#4DA3D8"/>
+  <rect x="66" y="96" width="114" height="26" rx="13" fill="#2FBF8F"/>
+  <rect x="96" y="138" width="88" height="26" rx="13" fill="#E69F00"/>
+  <rect x="148" y="180" width="66" height="26" rx="13" fill="#EE8434"/>
+  <circle cx="55" cy="193" r="11" fill="#EE8434"/>
+</svg>

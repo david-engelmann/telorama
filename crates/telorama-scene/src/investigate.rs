@@ -68,7 +68,7 @@ fn errors_finding(spans: &[Span], window_seconds: f64) -> Option<Finding> {
     leaders.sort_by(|a, b| {
         b.errors
             .cmp(&a.errors)
-            .then_with(|| b.error_ratio.partial_cmp(&a.error_ratio).unwrap())
+            .then_with(|| b.error_ratio.total_cmp(&a.error_ratio))
             .then_with(|| a.service.cmp(&b.service))
     });
     let leader = leaders[0];
@@ -96,13 +96,17 @@ fn errors_finding(spans: &[Span], window_seconds: f64) -> Option<Finding> {
     });
     let exemplar = error_spans[0];
     let threshold = Thresholds::error_ratio().steps[0].above;
+    let calls_word = if leader.calls == 1 { "call" } else { "calls" };
+    let total_errors_word = if total_errors == 1 { "error" } else { "errors" };
     let mut statement = format!(
-        "{} carries {} of the errors in the window, {} of {} errors across {} calls at {} errors",
+        "{} carries {} of the errors in the window, {} of {} {} across {} {} at {} errors",
         leader.service,
         pct(leader.errors as f64 / total_errors as f64),
         leader.errors,
         total_errors,
+        total_errors_word,
         leader.calls,
+        calls_word,
         pct(leader.error_ratio),
     );
     let mut evidence = vec![
