@@ -1,10 +1,26 @@
 # Quickstart
 
-Install the CLI and MCP server crates from crates.io:
+Install prebuilt binaries (`telorama` + `telorama-mcp` on Linux and macOS), install via `cargo-binstall`, or build from crates.io:
 
 ```sh
-cargo install telorama
-cargo install telorama-mcp
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/telorama/main/install.sh | sh
+# or:
+cargo binstall telorama telorama-mcp
+# or:
+cargo install telorama telorama-mcp --locked
+```
+
+## Zero-config one-liners
+
+You do not need to write a scene JSON spec to start investigating telemetry:
+
+```sh
+telorama trace tests/fixtures/otel-demo-checkout.json --out trace.svg
+telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
+telorama sankey tests/fixtures/otel-demo-checkout.json --out sankey.svg
+telorama heatmap tests/fixtures/otel-demo-checkout.json --out heatmap.svg
+telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
+telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
 ```
 
 ## First run from a clone
@@ -42,7 +58,7 @@ wrote checkout.svg (18157 bytes, fnv1a64 2730d280cfbb8117)
 
 ## Compose an incident scene automatically
 
-You do not have to write a scene spec by hand to investigate a trace export. `telorama incident` inspects the spans, selects the worst service by error ratio and the longest erroring exemplar trace, and builds a four-panel scene:
+`telorama incident` inspects spans, selects the worst service by error ratio and longest erroring exemplar trace, and builds a four-panel scene:
 
 ```sh
 cargo run -q -p telorama -- incident \

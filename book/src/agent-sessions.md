@@ -1,11 +1,13 @@
 # Agent Sessions & Dialects
 
-`telorama-ingest` normalizes four agent telemetry dialects into one canonical `AgentRun` model so traces from different runtimes can be inspected, costed, and compared side by side:
+`telorama-ingest` normalizes six agent telemetry formats across four harness dialects into one canonical `AgentRun` model (with `--dialect auto` detection):
 
 | Dialect | Input source | Fusion & pricing |
 | --- | --- | --- |
 | `claude_code` | OTLP logs + optional OTLP spans | Events win for tokens, cost, and timing; spans fuse permission waits and subagents |
+| `claude_code_jsonl` | Native `~/.claude/projects/*/*.jsonl` | Pairs `tool_use` / `tool_result` by `tool_use_id`; respects `costUSD` or prices from table |
 | `codex` | OTLP logs | Gross input tokens normalized (`reported - cached`); priced from renderer table with disclosed date |
+| `codex_jsonl` | Native `~/.codex/sessions/**/rollout-*.jsonl` | Normalizes gross input; pairs `function_call` / `*_output`; prices from renderer table |
 | `genai` | OTLP spans | Reads GenAI semantic conventions across generations (`1.30`, `1.37`, `1.41`); priced from renderer table |
 | `openinference` | OTLP spans | Maps OpenInference span kinds (`AGENT`, `LLM`, `TOOL`, `CHAIN`, `RETRIEVER`, `RERANKER`); priced from table |
 
@@ -13,10 +15,14 @@
 
 ## Running each dialect from the CLI
 
-Inspect canonical `AgentRun` JSON directly with `telorama session`:
+Use `telorama agent <file> --out <out.svg>` for zero-config diagrams or `telorama session` for canonical JSON:
 
 ```sh
-# Claude Code (logs + span fusion for permission waits and subagents)
+# Auto-detect any supported export or native JSONL transcript
+telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
+telorama session --logs tests/fixtures/agents/codex-rollout-native.jsonl --dialect auto
+
+# Claude Code (OTLP logs + span fusion for permission waits and subagents)
 telorama session \
   --logs tests/fixtures/agents/claude-code-session-logs.json \
   --spans tests/fixtures/agents/claude-code-session-spans.json

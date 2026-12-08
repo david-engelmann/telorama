@@ -60,12 +60,33 @@ Observability MCP servers stop at raw JSON and deeplinks to an external UI. Gene
 
 ## Quickstart
 
-Install the command line tool and the MCP server from crates.io:
+Install prebuilt binaries (`telorama` + `telorama-mcp` on Linux and macOS), install via `cargo-binstall`, or build from crates.io:
 
 ```sh
-cargo install telorama
-cargo install telorama-mcp
+# Prebuilt release binaries (verifies SHA256SUMS)
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/telorama/main/install.sh | sh
+
+# Or via cargo-binstall
+cargo binstall telorama telorama-mcp
+
+# Or compile from source on crates.io
+cargo install telorama telorama-mcp --locked
 ```
+
+### Zero-config one-liners (no hand-written spec needed)
+
+Inspect OTLP traces, folded profiles, or agent session files directly — `telorama` validates, derives, ranks `Look here first` findings, and writes SVG or zero-script standalone HTML:
+
+```sh
+telorama trace tests/fixtures/otel-demo-checkout.json --out trace.svg
+telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
+telorama sankey tests/fixtures/otel-demo-checkout.json --out sankey.svg
+telorama heatmap tests/fixtures/otel-demo-checkout.json --out heatmap.svg
+telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
+telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
+```
+
+`--dialect auto` automatically detects all six session formats: OTLP `claude_code` logs, OTLP `codex` logs, native `claude_code_jsonl` (`~/.claude/projects/*/*.jsonl`), native `codex_jsonl` (`~/.codex/sessions/**/rollout-*.jsonl`), `genai` spans, and `openinference` spans.
 
 ### Run against the checkout trace fixture
 
@@ -101,7 +122,7 @@ Open `checkout.svg` to see the ranked findings strip, critical-path waterfall, p
 
 ### Connect via MCP or Claude Code plugin
 
-Register `telorama-mcp` in `.mcp.json` (or install the [`plugin/`](plugin/README.md) bundle directly for Claude Code with the built-in `telorama` skill):
+Register `telorama-mcp` in `.mcp.json` or install the repository directly as a plugin for **Claude Code** (`.claude-plugin/`), **Codex** (`.codex-plugin/`), or **Cursor** (`.cursor-plugin/`) using the bundled [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md):
 
 ```json
 {
@@ -126,7 +147,7 @@ Given a window of traces, `telorama` identifies the failing service, picks the l
 
 ### Agent run timelines across four dialects
 
-`telorama` normalizes **Claude Code** (logs + span fusion for permission waits and subagents), **Codex** (logs + renderer-side token pricing with disclosed table date), **GenAI** semantic conventions, and **OpenInference** spans into one canonical run diagram.
+`telorama` normalizes **Claude Code** (OTLP logs + span fusion or native `.jsonl` transcripts), **Codex** (OTLP logs or native rollout `.jsonl` with disclosed token pricing), **GenAI** semantic conventions, and **OpenInference** spans into one canonical run diagram with `--dialect auto` detection.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/agent-run-dark.png">
@@ -163,21 +184,27 @@ Explore all 16 committed scenes in both light and dark themes in the [Live Galle
 Every diagram surface speaks the same scene spec and ranks the same findings over the same inputs:
 
 ```text
+telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
+telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type <type>] [--theme light|dark] [--html]
+telorama agent <session-file> [--spans <spans.json>] [--dialect auto|...] --out <out.svg|out.html> [--theme light|dark] [--html] [--frames]
+telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html>] [--html]
 telorama inspect <traces.json>
 telorama validate <scene.json>
-telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] --out <scene.svg>
-telorama render-html --scene <scene.json> [...] --out <scene.html>
-telorama session (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]
-telorama frames (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] --out <frames.jsonl> [--html <framebook.html>]
-telorama incident --traces <traces.json> [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--out <scene.json>] [--render <scene.svg>]
+telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg>
+telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html>
+telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]
+telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]
 telorama schema
 ```
 
-`telorama-mcp` exposes the same engine over JSON-RPC stdio (supporting both `2025-06-18` and `2026-07-28` MCP revisions) with tools `validate_scene`, `inspect_traces`, `render_scene`, `session_run`, `session_frames`, `incident_scene`, and app-only `scene_panel_detail` linked to the self-contained `ui://telorama/scene` MCP Apps view. See [plugin](plugin/README.md) for Claude Code installation and agent skill instructions.
+`telorama-mcp` exposes the same engine over JSON-RPC stdio (supporting both `2025-06-18` and `2026-07-28` MCP revisions) with tools `validate_scene`, `inspect_traces`, `render_scene`, `session_run`, `session_frames`, `incident_scene`, and app-only `scene_panel_detail` linked to the self-contained `ui://telorama/scene` MCP Apps view (with findings evidence chips, clickable panel drill-down, SVG copy/download, zoom, and frame stepping). See [plugin](plugin/README.md) and root [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md) for Claude Code, Codex, and Cursor integration.
 
 ## Crates
 
-The workspace publishes five crates on crates.io at version `0.7.0`:
+The workspace publishes five crates on crates.io at version `0.8.0`:
 
 | Package | Role |
 | --- | --- |
