@@ -1,0 +1,16 @@
+{
+  "name": "telorama",
+  "owner": {
+    "name": "david-engelmann"
+  },
+  "metadata": {
+    "description": "The telorama plugin, listed from the repository that builds it."
+  },
+  "plugins": [
+    {
+      "name": "telorama",
+      "source": "./",
+      "description": "OpenTelemetry-native visualization engine in Rust: agents author a validated scene spec and get deterministic SVG/MCP Apps diagrams with ranked findings across traces, profiles, and agent sessions."
+    }
+  ]
+}

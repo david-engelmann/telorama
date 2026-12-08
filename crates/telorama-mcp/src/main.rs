@@ -8,6 +8,22 @@ fn write_line(stdout: &mut impl Write, line: &str) -> bool {
 }
 
 fn main() {
+    if let Some(arg) = std::env::args().nth(1) {
+        match arg.as_str() {
+            "-h" | "--help" => {
+                println!(
+                    "telorama-mcp {} — OpenTelemetry visualization MCP stdio server",
+                    env!("CARGO_PKG_VERSION")
+                );
+                return;
+            }
+            "-V" | "--version" => {
+                println!("telorama-mcp {}", env!("CARGO_PKG_VERSION"));
+                return;
+            }
+            _ => {}
+        }
+    }
     let mut stdin = std::io::stdin().lock();
     let mut stdout = std::io::stdout().lock();
     let mut buf: Vec<u8> = Vec::new();
