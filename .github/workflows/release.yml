@@ -1,0 +1,202 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag label for a dry run of the archive packaging, which must match the Cargo.toml version (for example v0.8.0)"
+        required: true
+        default: "v0.8.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: check tag
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      prerelease: ${{ steps.tag.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check the tag against the package version and the changelog
+        id: tag
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${REF_NAME}"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            TAG="${INPUT_TAG}"
+          fi
+          if [[ "$TAG" != v* ]]; then
+            echo "error: tag $TAG does not begin with v" >&2
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          CRATE_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' crates/telorama/Cargo.toml | head -1)"
+          if [[ "$VERSION" != "$CRATE_VERSION" ]]; then
+            echo "error: tag $TAG mismatches Cargo.toml version $CRATE_VERSION" >&2
+            exit 1
+          fi
+          RELEASE_DATE="$(sed -n "s/^## ${VERSION} - \([0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}\)$/\1/p" CHANGELOG.md | head -1)"
+          if [[ ! "$RELEASE_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "error: CHANGELOG.md has no heading ## $VERSION - YYYY-MM-DD" >&2
+            exit 1
+          fi
+          TODAY="$(date -u +%F)"
+          if [[ "$EVENT_NAME" == "push" && "$RELEASE_DATE" != "$TODAY" ]]; then
+            echo "error: CHANGELOG.md dates $VERSION $RELEASE_DATE, not $TODAY, the UTC date of this push" >&2
+            exit 1
+          fi
+          PRERELEASE=false
+          if [[ "$TAG" == *-* ]]; then
+            PRERELEASE=true
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: archive (${{ matrix.target }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: 1.100.0
+          components: rustfmt
+          targets: ${{ matrix.target }}
+      - name: Install musl tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - name: Build release binaries
+        shell: bash
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          if [[ "$MATRIX_TARGET" == *windows-msvc ]]; then
+            export RUSTFLAGS="-C target-feature=+crt-static"
+          fi
+          cargo build --release --locked --target "$MATRIX_TARGET" -p telorama -p telorama-mcp
+      - name: Package archives
+        shell: bash
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          STEM="telorama-${TAG}-${MATRIX_TARGET}"
+          mkdir -p "dist/${STEM}"
+          cp README.md LICENSE LICENSE-MIT LICENSE-APACHE "dist/${STEM}/"
+          if [[ "$MATRIX_TARGET" == *windows-msvc ]]; then
+            cp "target/${MATRIX_TARGET}/release/telorama.exe" "dist/${STEM}/telorama.exe"
+            cp "target/${MATRIX_TARGET}/release/telorama-mcp.exe" "dist/${STEM}/telorama-mcp.exe"
+            7z a -tzip "dist/${STEM}.zip" "./dist/${STEM}"
+          else
+            cp "target/${MATRIX_TARGET}/release/telorama" "dist/${STEM}/telorama"
+            cp "target/${MATRIX_TARGET}/release/telorama-mcp" "dist/${STEM}/telorama-mcp"
+            chmod 0755 "dist/${STEM}/telorama" "dist/${STEM}/telorama-mcp"
+            tar -C dist -czf "dist/${STEM}.tar.gz" "${STEM}"
+          fi
+          rm -rf "dist/${STEM}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  dry-run:
+    name: dry run sums
+    needs: [check, build]
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+          pattern: release-*
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        run: |
+          cd artifacts
+          sha256sum telorama-* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Check archive list
+        shell: bash
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: |
+          set -euo pipefail
+          EXPECTED="$(printf '%s\n' \
+            "telorama-${TAG}-aarch64-apple-darwin.tar.gz" \
+            "telorama-${TAG}-aarch64-unknown-linux-musl.tar.gz" \
+            "telorama-${TAG}-x86_64-apple-darwin.tar.gz" \
+            "telorama-${TAG}-x86_64-pc-windows-msvc.zip" \
+            "telorama-${TAG}-x86_64-unknown-linux-musl.tar.gz")"
+          LISTED="$(awk '{print $2}' artifacts/SHA256SUMS | LC_ALL=C sort)"
+          if [[ "$LISTED" != "$EXPECTED" ]]; then
+            echo "error: SHA256SUMS lists $LISTED, expected $EXPECTED" >&2
+            exit 1
+          fi
+          (cd artifacts && sha256sum -c SHA256SUMS)
+
+  publish:
+    name: publish
+    needs: [check, build]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+          pattern: release-*
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        run: |
+          cd artifacts
+          sha256sum telorama-* > SHA256SUMS
+          cat SHA256SUMS
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: "artifacts/telorama-*"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ needs.check.outputs.prerelease == 'true' }}
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/telorama-*
+            artifacts/SHA256SUMS

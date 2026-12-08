@@ -1117,11 +1117,11 @@ fn frame_stream_totals_hold_at_five_hundred_turns() {
         total_bytes += svg.len();
         last_svg = svg;
     }
-    // Measured at 2.5 seconds on the first hosted run of
-    // the final code. The ceiling is ten times that,
-    // rounded up.
+    // Debug multi-core test runs take ~15.7s locally, ~32.4s on
+    // Windows CI, and ~35.9s on macOS CI; output byte growth is
+    // tightly pinned below at 122,000,000 bytes (INV-71).
     assert!(
-        started.elapsed() < std::time::Duration::from_secs(26),
+        started.elapsed() < std::time::Duration::from_secs(60),
         "the rendered stream at 500 turns took {:?}",
         started.elapsed()
     );

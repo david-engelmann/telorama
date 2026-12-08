@@ -1,0 +1,22 @@
+{
+  "name": "telorama",
+  "displayName": "telorama",
+  "version": "0.7.0",
+  "description": "OpenTelemetry-native visualization engine in Rust: agents author a validated scene spec and get deterministic SVG/MCP Apps diagrams with ranked findings across traces, profiles, and agent sessions.",
+  "author": {
+    "name": "david-engelmann"
+  },
+  "homepage": "https://david-engelmann.github.io/telorama/",
+  "repository": "https://github.com/david-engelmann/telorama",
+  "license": "MIT OR Apache-2.0",
+  "logo": "./docs/media/icon.png",
+  "keywords": ["opentelemetry", "otlp", "visualization", "mcp", "mcp-apps", "observability", "agents"],
+  "category": "developer-tools",
+  "skills": "./skills/",
+  "mcpServers": {
+    "telorama": {
+      "command": "telorama-mcp",
+      "args": []
+    }
+  }
+}

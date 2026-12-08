@@ -1,126 +1,53 @@
 ---
 name: telorama
-description: Render OpenTelemetry traces, service health, latency, profiles, and agent sessions as deterministic diagrams with the telorama MCP server. Use when a question about telemetry data is better answered by a picture than by prose, when an incident needs a first scene, or when an agent session needs its run shown rather than described.
+description: Render OpenTelemetry traces, service health, latency, profiles, and agent sessions as deterministic diagrams with the telorama MCP server or CLI. Use when telemetry data is better answered by an honest picture than prose, when an incident needs a composed first scene, or when an agent session run belongs on a timeline.
 ---
 
 # Telorama
 
-Telorama turns telemetry into scenes. A scene is a small validated
-spec that names its data, its panels, and the question it answers.
-The renderer is deterministic, so the same spec over the same data
-produces the same SVG byte for byte, and every number printed on a
-scene traces back to the data it names.
+Telorama turns telemetry into deterministic SVG and MCP Apps scenes paired with ranked findings (`Look here first`). A scene is a small validated JSON spec that names its data sources, panels, and the question it answers. Every number on a rendered panel derives directly from the telemetry in Rust and fails validation rather than printing an unearned claim.
 
-## The tools
+## Zero-config CLI commands
 
-- `validate_scene` checks a scene spec against the honesty rules
-  before anything renders. Run it first whenever you author a scene
-  by hand.
-- `inspect_traces` summarizes an OTLP trace export, counts, window,
-  and per-service errors, before you commit to a scene.
-- `render_scene` renders a scene and returns the triple contract,
-  a concise text answer for the model, compact structured content,
-  and the SVG for the view on hosts that render MCP Apps. The
-  data the panels read rides beside the spec as arguments,
-  traces for the trace panels, a profile for the flame panel,
-  session logs and spans with the dialect for the run panel, and
-  a state report for the state panel.
-- `session_run` adapts an agent session export into the canonical
-  run model and returns it as JSON.
-- `session_frames` builds the live frame stream for a session
-  export, one complete scene per turn boundary, each frame a pure
-  function of the session prefix through that turn. The view steps
-  through the frames. Nothing animates and nothing transitions.
-- `incident_scene` composes the incident template from a trace
-  export and returns the triple contract plus the composed spec.
-- `scene_panel_detail` is app-only and serves the view's
-  drill-down. The model never calls it directly.
+When working directly in a shell without writing a scene spec JSON first:
+
+- `telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark]` — exemplar waterfall + p95 latency stat + RED row
+- `telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark]` — cross-service dependency graph + RED summary
+- `telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark]` — conserved call-depth flow with `other` residual bucket
+- `telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark]` — latency distribution over explicit second buckets
+- `telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type cpu]` — sampled flame graph verified against exact stack total
+- `telorama agent <session-file> [--dialect auto] --out <out.svg|out.html> [--frames]` — canonical run diagram or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
+- `telorama incident --traces <traces.json> --render <out.svg|out.html>` — automated 4-panel incident triage composition
+
+## MCP tools
+
+- `validate_scene` checks a scene spec against the JSON Schema and honesty rules before rendering. Run it first whenever authoring a scene spec by hand.
+- `inspect_traces` summarizes an OTLP trace export (span/trace counts, time window, and per-service error breakdown).
+- `render_scene` renders a scene and returns the triple contract: a concise text answer for the model, compact `structuredContent` summary + ranked findings, and `_meta["telorama/svg"]` for MCP Apps hosts.
+- `session_run` adapts an agent session export into the canonical run model and returns it as JSON (`auto` detects OTLP logs, native Claude Code / Codex JSONL transcripts, GenAI spans, and OpenInference spans).
+- `session_frames` builds the turn-by-turn live frame stream (`_meta["telorama/frames"]`), one complete scene per turn boundary where frame *k* is a pure function of turns 1..*k*. The view steps cleanly by replacement.
+- `incident_scene` composes the incident template from a trace export and returns the triple contract plus the composed scene spec.
+- `scene_panel_detail` is app-only (`visibility: ["app"]`) for interactive drill-down in MCP Apps views without adding bulk telemetry into model context.
 
 ## When to render what
 
-One trace under investigation wants a waterfall. Author a scene
-with a waterfall panel over the trace, critical path and errors
-highlighted, and add a stat panel when a single number answers the
-question.
+- **Single trace**: use `waterfall` (critical path + errors highlighted) paired with `stat` (`p95`, never average).
+- **Service health & topology**: use `red_row` + `service_map`. Map edges exist strictly where a parent span belongs to another service in the same trace.
+- **Call-depth conservation**: use `sankey` with an explicit `residual` bucket for missing parents or cycles.
+- **Latency distributions**: use `heatmap` with explicit `le` histogram bucket edges on the data source.
+- **Profiles**: use `flame` with exact declared `sample_count` matching the folded stack input.
+- **Agent sessions**: normalize **Claude Code** (OTLP logs + span fusion or native `.jsonl`), **Codex** (OTLP logs or native rollout `.jsonl`), **GenAI**, and **OpenInference** exports into `agent_run` panels.
+- **Worker status**: use `agent_state` with non-empty `agent`, `doing`, and `why` (plus optional `waiting_on` / `next`).
+- **Incidents**: call `incident_scene` first rather than hand-authoring under pressure.
 
-Service health across a window wants the RED row and the service
-map together. The row carries rate, errors, and duration per
-service, and the map shows who calls whom. Map edges exist only
-where a span's parent belongs to another service in the same
-trace, so the picture never invents a dependency.
+## Machine-enforced honesty rules
 
-Flow across a call tree wants a sankey. It stages calls by
-depth and counts spans rather than calls, and the spec names an
-explicit residual bucket where whatever does not balance lands,
-in the open. A sankey without its residual bucket does not
-validate.
-
-Latency shape wants a heatmap. Declare the bucket edges on the
-data entry, because buckets are data, not style. The rendered grid
-names a real span as its exemplar, the longest span in the busiest
-cell.
-
-Profile data wants a flame panel. Declare the sample count and let
-the validator check it against the folded stacks. A flame built
-from span self time is a labelled fallback and says so on its
-face.
-
-An agent session wants the run panel. Claude Code and Codex
-sessions arrive as OTLP logs, the first with spans to fuse for
-permission waits and subagents. GenAI and OpenInference sessions
-arrive as spans alone. Call `session_run` with the matching
-dialect to read the canonical run, then place an agent_run panel
-in a scene when the run belongs in a picture.
-
-An agent state report wants the agent_state panel. The report
-is a list of entries naming each agent, what it is doing, and
-why, and every entry must carry all three or the report is
-refused. The panel reads a data entry whose source kind is
-agent_state, and the report text rides into the render as the
-agent_state argument beside the scene.
-
-An incident with a known window wants `incident_scene` before any
-hand authoring. The template composes a service map, the RED row,
-a waterfall of the exemplar trace, and a latency heatmap, and it
-derives the headline and narrative from the same numbers the
-panels print. Its choice rules are fixed and stated in the
-template, worst service by error ratio, exemplar the longest
-erroring trace, so the first scene of an incident is one an
-investigator can check rather than trust.
-
-## The honesty rules
-
-A scene leads with its takeaway. The headline is required and
-a spec without one does not validate. Every data entry names
-the exact query or the trace id that produced it, because a
-diagram without its query is not reproducible.
-
-Percentiles are percentiles and never averages. A stat names the
-percentile it reports.
-
-Every panel carries provenance. The rendered caption states the
-window, the data entries, and who generated the scene and why.
-
-Sampling is always stated. A scene that does not know says
-unknown.
-
-Cost is printed only when the dialect exports it or the render
-prices it in the open. Claude Code exports cost. Codex, GenAI, and
-OpenInference export tokens without cost, so telorama prices those
-tokens from its own table and the render says the figure is an
-estimate, names the table date, and names any model it could not
-price rather than folding it in as zero.
-
-Color is never the only channel. Errors carry a text marker as
-well as the vermillion.
+1. Headlines, provenance (`generated_by` + `question`), explicit queries/trace IDs, and sampling state (`unsampled`, `sampled`, or `unknown`) are mandatory.
+2. Duration stats allow percentiles (`p50`, `p95`, `p99`), counts, rates, error ratios, or `last` — never averages.
+3. Cost is reported from the dialect (`Claude Code` OTLP logs) or estimated using telorama's dated pricing table (`Codex`, `GenAI`, `OpenInference`, native JSONL). Unpriced models stay explicitly named with their cost excluded rather than zeroed.
+4. Color (`Okabe-Ito`) is never the sole signal: error spans carry bold `· error` labels.
+5. Zero outbound network calls and zero script fetches in all views (`ui://telorama/scene`).
 
 ## Hosts
 
-Hosts that render MCP Apps show the view, and the app-only
-drill-down keeps bulk detail out of the model's context. Terminal
-hosts such as Claude Code and Codex render nothing, and there the
-text and structured content are the product, written to be read.
-The CLI's render-html command produces the same scene as a
-standalone page when a person needs the picture outside a chat.
-Its schema command prints the scene spec's JSON schema, the
-same contract `validate_scene` checks a spec against.
+MCP Apps hosts render interactive SVG, findings evidence chips, SVG copy/download, zoom, and frame stepping in `ui://telorama/scene`. Terminal hosts (Claude Code, Codex CLI) consume the concise text answer and `structuredContent` directly, or write standalone zero-script HTML pages via `render-html` / `--html`.

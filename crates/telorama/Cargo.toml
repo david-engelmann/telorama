@@ -19,3 +19,11 @@ serde_json = { workspace = true }
 telorama-scene = { workspace = true }
 telorama-ingest = { workspace = true }
 telorama-svg = { workspace = true }
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/telorama-v{ version }-{ target }.{ archive-format }"
+pkg-fmt = "tgz"
+bin-dir = "telorama-v{ version }-{ target }/{ bin }{ binary-ext }"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"

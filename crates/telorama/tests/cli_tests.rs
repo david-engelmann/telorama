@@ -293,19 +293,45 @@ fn incident_composes_a_scene_from_the_checkout_fixture() {
 
 #[test]
 fn plugin_packaging_is_wellformed() {
-    let manifest_text =
-        std::fs::read_to_string(workspace_file("plugin/.claude-plugin/plugin.json"))
-            .expect("plugin manifest must read");
-    let manifest: serde_json::Value =
-        serde_json::from_str(&manifest_text).expect("plugin manifest must parse");
-    assert_eq!(manifest["name"], "telorama");
-    assert_eq!(manifest["version"], "0.1.0");
+    let expected_ver = env!("CARGO_PKG_VERSION");
+    for manifest_rel in [
+        "plugin/.claude-plugin/plugin.json",
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/plugin.json",
+    ] {
+        let text = std::fs::read_to_string(workspace_file(manifest_rel))
+            .unwrap_or_else(|e| panic!("{manifest_rel} must read: {e}"));
+        let json: serde_json::Value =
+            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{manifest_rel} parse: {e}"));
+        assert_eq!(json["name"], "telorama", "{manifest_rel}");
+        assert_eq!(json["version"], expected_ver, "{manifest_rel}");
+        if manifest_rel != "plugin/.claude-plugin/plugin.json" {
+            assert_eq!(
+                json["mcpServers"]["telorama"]["command"], "telorama-mcp",
+                "{manifest_rel}"
+            );
+        }
+    }
+    for mkt_rel in [
+        ".claude-plugin/marketplace.json",
+        ".cursor-plugin/marketplace.json",
+    ] {
+        let text = std::fs::read_to_string(workspace_file(mkt_rel))
+            .unwrap_or_else(|e| panic!("{mkt_rel} must read: {e}"));
+        let json: serde_json::Value =
+            serde_json::from_str(&text).unwrap_or_else(|e| panic!("{mkt_rel} parse: {e}"));
+        assert_eq!(json["plugins"][0]["name"], "telorama", "{mkt_rel}");
+    }
     let mcp_text =
         std::fs::read_to_string(workspace_file("plugin/.mcp.json")).expect("mcp config must read");
     let mcp: serde_json::Value = serde_json::from_str(&mcp_text).expect("mcp config must parse");
     assert_eq!(mcp["mcpServers"]["telorama"]["command"], "telorama-mcp");
     let skill = std::fs::read_to_string(workspace_file("plugin/skills/telorama/SKILL.md"))
         .expect("skill must read");
+    let root_skill = std::fs::read_to_string(workspace_file("skills/telorama/SKILL.md"))
+        .expect("root skill must read");
+    assert_eq!(skill, root_skill, "root and plugin SKILL.md stay synced");
     assert!(
         skill.starts_with("---\nname: telorama\n"),
         "the skill opens with its frontmatter"
