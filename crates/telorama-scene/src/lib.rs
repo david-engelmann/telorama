@@ -49,7 +49,10 @@ pub use agent::{
     AgentRun, AgentStateEntry, AgentStep, AgentTurn, Coverage, MAX_AGENT_NESTING, ModelCall,
     Pricing, SubagentRun, ToolCall, add_costs,
 };
-pub use compose::{incident_scene, incident_scene_with_theme};
+pub use compose::{
+    agent_scene, heatmap_scene, incident_scene, incident_scene_with_theme, profile_scene,
+    sankey_scene, service_map_scene, trace_scene,
+};
 pub use derive::{
     Exemplar, FlameNode, HeatmapGrid, HeatmapRow, MapEdge, RedStats, SankeyFlow, SankeyLink,
     SankeyNode, ServiceGraph, WaterfallRow, adopting_copy_indices, content_hash, critical_path,

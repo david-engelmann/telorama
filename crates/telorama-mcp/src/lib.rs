@@ -76,11 +76,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 .controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 button{font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
+button.active{background:var(--accent);color:#FFFFFF;border-color:var(--accent)}
 nav{display:none;gap:6px;align-items:center}
 nav span{color:var(--muted);font-size:12px;font-weight:600}
 #findings{display:none;margin:10px 12px 0;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);font-size:12.5px}
-#findings h2{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-#findings ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+#findings h2,#detail h2{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+#findings ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.fstmt{font-weight:600}
+.fchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.chip{display:inline-block;padding:1px 6px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px;font-family:ui-monospace,monospace}
+#pbar{display:none;flex-wrap:wrap;gap:6px;margin:10px 12px 0}
+#detail{display:none;margin:10px 12px 0;padding:10px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:12px}
+#detail pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,monospace;font-size:11.5px;color:var(--ink)}
 main{padding:12px;overflow-x:auto}
 svg{width:100%;height:auto;display:block}
 main.zoom svg{width:auto;max-width:none}
@@ -99,9 +106,12 @@ main.zoom svg{width:auto;max-width:none}
     <button id="zfit" type="button">Fit</button>
     <button id="zin" type="button" title="Zoom in">+</button>
     <button id="copy" type="button">Copy SVG</button>
+    <button id="dl" type="button">Download SVG</button>
   </div>
 </div>
 <section id="findings"><h2>Look here first</h2><ul id="flist"></ul></section>
+<div id="pbar" role="group" aria-label="Panel drill-down"></div>
+<section id="detail"><h2 id="dhead">Panel detail</h2><pre id="dbody"></pre></section>
 <main id="scene"><div class="empty">Waiting for a scene render.</div></main>
 <script>
 "use strict";
@@ -112,11 +122,20 @@ var prevEl = document.getElementById("prev");
 var nextEl = document.getElementById("next");
 var findingsEl = document.getElementById("findings");
 var flistEl = document.getElementById("flist");
+var pbarEl = document.getElementById("pbar");
+var detailEl = document.getElementById("detail");
+var dheadEl = document.getElementById("dhead");
+var dbodyEl = document.getElementById("dbody");
 var copyEl = document.getElementById("copy");
+var dlEl = document.getElementById("dl");
 var frames = null;
 var frameIndex = 0;
 var currentSvg = "";
+var currentPanels = [];
+var currentContext = null;
 var scalePct = 0;
+var nextRpcId = 2;
+var detailRpcId = 0;
 function applyZoom() {
   var svgEl = sceneEl.querySelector("svg");
   if (!svgEl) { return; }
@@ -136,11 +155,73 @@ function renderFindings(list) {
     return;
   }
   for (var i = 0; i < list.length; i++) {
+    var f = list[i];
     var li = document.createElement("li");
-    li.textContent = list[i].rank + " \u00b7 " + list[i].statement;
+    var stmt = document.createElement("div");
+    stmt.className = "fstmt";
+    stmt.textContent = f.rank + " [" + (f.kind || "finding") + "] " + f.statement;
+    li.appendChild(stmt);
+    var chips = document.createElement("div");
+    chips.className = "fchips";
+    if (Array.isArray(f.evidence)) {
+      for (var j = 0; j < f.evidence.length; j++) {
+        var ev = document.createElement("span");
+        ev.className = "chip";
+        ev.textContent = f.evidence[j].label + ": " + f.evidence[j].value;
+        chips.appendChild(ev);
+      }
+    }
+    if (Array.isArray(f.exemplars)) {
+      for (var k = 0; k < f.exemplars.length; k++) {
+        var ex = document.createElement("span");
+        ex.className = "chip";
+        ex.textContent = "exemplar " + f.exemplars[k];
+        chips.appendChild(ex);
+      }
+    }
+    if (chips.childNodes.length > 0) { li.appendChild(chips); }
     flistEl.appendChild(li);
   }
   findingsEl.style.display = "block";
+}
+function renderPanelBar(panels) {
+  pbarEl.innerHTML = "";
+  detailEl.style.display = "none";
+  currentPanels = Array.isArray(panels) ? panels : [];
+  if (currentPanels.length === 0) {
+    pbarEl.style.display = "none";
+    return;
+  }
+  for (var i = 0; i < currentPanels.length; i++) {
+    (function (idx, panel) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = (idx + 1) + ". " + (panel.type || "panel");
+      btn.addEventListener("click", function () {
+        var btns = pbarEl.querySelectorAll("button");
+        for (var j = 0; j < btns.length; j++) { btns[j].classList.remove("active"); }
+        btn.classList.add("active");
+        dheadEl.textContent = "Panel " + (idx + 1) + " (" + (panel.type || "panel") + ")";
+        dbodyEl.textContent = JSON.stringify(panel, null, 2);
+        detailEl.style.display = "block";
+        if (currentContext && currentContext.scene) {
+          detailRpcId = nextRpcId++;
+          post({
+            jsonrpc: "2.0",
+            id: detailRpcId,
+            method: "tools/call",
+            params: {
+              name: "scene_panel_detail",
+              arguments: Object.assign({}, currentContext, {panel_index: idx})
+            }
+          });
+        }
+        notifySize();
+      });
+      pbarEl.appendChild(btn);
+    })(i, currentPanels[i]);
+  }
+  pbarEl.style.display = "flex";
 }
 function showFrame(i) {
   frameIndex = i;
@@ -168,6 +249,18 @@ copyEl.addEventListener("click", function () {
     setTimeout(function () { copyEl.textContent = "Copy SVG"; }, 1200);
   });
 });
+dlEl.addEventListener("click", function () {
+  if (!currentSvg) { return; }
+  var blob = new Blob([currentSvg], {type: "image/svg+xml;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "telorama-scene.svg";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
 var initId = 1;
 function post(msg) { window.parent.postMessage(msg, "*"); }
 function notifySize() {
@@ -180,10 +273,18 @@ window.addEventListener("message", function (event) {
     post({jsonrpc: "2.0", method: "ui/notifications/initialized"});
     return;
   }
+  if (detailRpcId && msg.id === detailRpcId && msg.result && msg.result.structuredContent) {
+    dbodyEl.textContent = JSON.stringify(msg.result.structuredContent, null, 2);
+    detailEl.style.display = "block";
+    notifySize();
+    return;
+  }
   if (msg.method === "ui/notifications/tool-result") {
     var meta = (msg.params && msg.params._meta) || {};
     var sc = (msg.params && msg.params.structuredContent) || {};
+    currentContext = meta["telorama/detail_context"] || null;
     renderFindings(sc.investigation);
+    renderPanelBar(sc.panels);
     var delivered = meta["telorama/frames"];
     if (Array.isArray(delivered) && delivered.length > 0) {
       frames = delivered;
@@ -387,7 +488,7 @@ fn tool_definitions() -> Value {
         "profile": {"type": "string", "description": "Folded-stack profile text for flame panels"},
         "session_logs": {"type": "string", "description": "OTLP log export text for agent_run panels"},
         "session_spans": {"type": "string", "description": "OTLP trace export text to fuse into the session"},
-        "dialect": {"type": "string", "enum": ["claude_code", "codex", "genai", "openinference"], "description": "Session dialect, default claude_code. The genai and openinference dialects read session_spans."},
+        "dialect": {"type": "string", "enum": ["auto", "claude_code", "codex", "claude_code_jsonl", "codex_jsonl", "genai", "openinference"], "description": "Session dialect, default auto (auto-detects OTLP logs, native JSONL transcripts, GenAI spans, or OpenInference spans)."},
         "agent_state": {"type": "string", "description": "Agent state report JSON text for agent_state panels, a list of entries with agent, doing, and why"}
     });
     let mut render_props = json!({
@@ -436,9 +537,9 @@ fn tool_definitions() -> Value {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "logs": {"type": "string", "description": "OTLP log export text"},
+                    "logs": {"type": "string", "description": "OTLP log export or native Claude Code / Codex JSONL transcript text"},
                     "spans": {"type": "string", "description": "OTLP trace export text: fusion input for the Claude Code dialect, the session itself for the span dialects"},
-                    "dialect": {"type": "string", "enum": ["claude_code", "codex", "genai", "openinference"]}
+                    "dialect": {"type": "string", "enum": ["auto", "claude_code", "codex", "claude_code_jsonl", "codex_jsonl", "genai", "openinference"]}
                 },
                 "required": []
             }
@@ -449,9 +550,9 @@ fn tool_definitions() -> Value {
             "inputSchema": {
                 "type": "object",
                 "properties": {
-                    "logs": {"type": "string", "description": "OTLP log export text"},
+                    "logs": {"type": "string", "description": "OTLP log export or native Claude Code / Codex JSONL transcript text"},
                     "spans": {"type": "string", "description": "OTLP trace export text: fusion input for the Claude Code dialect, the session itself for the span dialects"},
-                    "dialect": {"type": "string", "enum": ["claude_code", "codex", "genai", "openinference"]}
+                    "dialect": {"type": "string", "enum": ["auto", "claude_code", "codex", "claude_code_jsonl", "codex_jsonl", "genai", "openinference"]}
                 },
                 "required": []
             },
@@ -508,26 +609,51 @@ fn build_inputs(args: &Value) -> Result<Inputs, String> {
         Some(text) => telorama_ingest::parse_folded_stacks(text).map_err(|e| e.to_string())?,
         None => Vec::new(),
     };
-    let run = match arg_str(args, "session_logs") {
-        Some(text) => Some(parse_session(text, arg_str(args, "session_spans"), args)?),
-        None => match (
-            arg_str(args, "dialect").unwrap_or("claude_code"),
-            arg_str(args, "session_spans"),
-        ) {
-            ("genai", Some(text)) => Some(
-                telorama_ingest::parse_genai_session(
-                    &telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?,
+    let logs_arg = arg_str(args, "session_logs");
+    let spans_arg = arg_str(args, "session_spans");
+    let run = if logs_arg.is_some() || spans_arg.is_some() {
+        let dialect = arg_str(args, "dialect").unwrap_or("auto");
+        match dialect {
+            "auto" => {
+                let s_vec = match spans_arg {
+                    Some(text) => {
+                        telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?
+                    }
+                    None => Vec::new(),
+                };
+                Some(
+                    telorama_ingest::parse_session_auto(logs_arg, spans_arg, &s_vec)
+                        .map_err(|e| e.to_string())?,
                 )
-                .map_err(|e| e.to_string())?,
-            ),
-            ("openinference", Some(text)) => Some(
-                telorama_ingest::parse_openinference_session(
-                    &telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?,
+            }
+            "genai" => {
+                let text =
+                    spans_arg.ok_or_else(|| "session_spans required for genai".to_string())?;
+                Some(
+                    telorama_ingest::parse_genai_session(
+                        &telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?,
+                    )
+                    .map_err(|e| e.to_string())?,
                 )
-                .map_err(|e| e.to_string())?,
-            ),
-            _ => None,
-        },
+            }
+            "openinference" => {
+                let text = spans_arg
+                    .ok_or_else(|| "session_spans required for openinference".to_string())?;
+                Some(
+                    telorama_ingest::parse_openinference_session(
+                        &telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?,
+                    )
+                    .map_err(|e| e.to_string())?,
+                )
+            }
+            _ => {
+                let logs =
+                    logs_arg.ok_or_else(|| "session_logs required for log dialects".to_string())?;
+                Some(parse_session(logs, spans_arg, args)?)
+            }
+        }
+    } else {
+        None
     };
     let state = match arg_str(args, "agent_state") {
         Some(text) => telorama_ingest::parse_agent_state(text).map_err(|e| e.to_string())?,
@@ -546,13 +672,22 @@ fn parse_session(logs: &str, spans_text: Option<&str>, args: &Value) -> Result<A
         Some(text) => telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?,
         None => Vec::new(),
     };
-    match arg_str(args, "dialect").unwrap_or("claude_code") {
+    let resolved = match arg_str(args, "dialect").unwrap_or("auto") {
+        "auto" => telorama_ingest::detect_session_dialect(Some(logs), spans_text)
+            .map_err(|e| e.to_string())?,
+        other => other,
+    };
+    match resolved {
         "claude_code" => {
             telorama_ingest::parse_claude_code_session(logs, &spans).map_err(|e| e.to_string())
         }
         "codex" => telorama_ingest::parse_codex_session(logs, &spans).map_err(|e| e.to_string()),
+        "claude_code_jsonl" => {
+            telorama_ingest::parse_claude_code_jsonl(logs).map_err(|e| e.to_string())
+        }
+        "codex_jsonl" => telorama_ingest::parse_codex_jsonl(logs).map_err(|e| e.to_string()),
         other => Err(format!(
-            "unknown dialect {other:?}: expected claude_code or codex"
+            "unknown dialect {other:?}: expected auto, claude_code, codex, claude_code_jsonl, or codex_jsonl"
         )),
     }
 }
@@ -736,10 +871,17 @@ fn fmt_cost(value: f64) -> String {
 /// Adapt a session export into the canonical run, shared by the
 /// session_run and session_frames tools.
 fn adapt_session(args: &Value) -> Result<AgentRun, String> {
-    let dialect = arg_str(args, "dialect").unwrap_or("claude_code");
+    let logs = arg_str(args, "logs");
+    let spans_text = arg_str(args, "spans");
+    let dialect = match arg_str(args, "dialect").unwrap_or("auto") {
+        "auto" => {
+            telorama_ingest::detect_session_dialect(logs, spans_text).map_err(|e| e.to_string())?
+        }
+        other => other,
+    };
     match dialect {
         "genai" | "openinference" => {
-            let Some(spans_text) = arg_str(args, "spans") else {
+            let Some(spans_text) = spans_text else {
                 return Err(
                     "missing required argument: spans (span dialects read spans)".to_string(),
                 );
@@ -753,12 +895,27 @@ fn adapt_session(args: &Value) -> Result<AgentRun, String> {
                 }
             }
         }
-        _ => {
-            let Some(logs) = arg_str(args, "logs") else {
+        "claude_code_jsonl" => {
+            let Some(logs) = logs else {
                 return Err("missing required argument: logs".to_string());
             };
-            parse_session(logs, arg_str(args, "spans"), args)
+            telorama_ingest::parse_claude_code_jsonl(logs).map_err(|e| e.to_string())
         }
+        "codex_jsonl" => {
+            let Some(logs) = logs else {
+                return Err("missing required argument: logs".to_string());
+            };
+            telorama_ingest::parse_codex_jsonl(logs).map_err(|e| e.to_string())
+        }
+        "claude_code" | "codex" => {
+            let Some(logs) = logs else {
+                return Err("missing required argument: logs".to_string());
+            };
+            parse_session(logs, spans_text, &json!({"dialect": dialect}))
+        }
+        other => Err(format!(
+            "unknown dialect {other:?}: expected auto, claude_code, codex, claude_code_jsonl, codex_jsonl, genai, or openinference"
+        )),
     }
 }
 

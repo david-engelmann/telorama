@@ -1544,3 +1544,120 @@ fn claude_code_blocked_child_resolves_to_the_smallest_containing_occurrence() {
     assert_eq!(edit.wait_nanos, 0);
     assert_eq!(run.coverage.spans_merged, 1);
 }
+
+#[test]
+fn native_claude_code_jsonl_parses_turns_tools_and_costs() {
+    use telorama_scene::AgentStep;
+    let fixture = include_str!("../../../tests/fixtures/agents/claude-code-native.jsonl");
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(Some(fixture), None).unwrap(),
+        "claude_code_jsonl"
+    );
+    let run =
+        telorama_ingest::parse_claude_code_jsonl(fixture).expect("native claude jsonl must parse");
+    assert_eq!(run.session_id, "cc-native-01");
+    assert_eq!(run.dialect, "claude_code_jsonl");
+    assert_eq!(run.turns.len(), 2);
+    assert_eq!(run.coverage.log_events, 8);
+    let turn2 = &run.turns[1];
+    let has_failed_bash = turn2.steps.iter().any(|s| {
+        matches!(s, AgentStep::ToolCall(t) if t.name == "Bash" && t.is_error && t.end_unix_nano > t.start_unix_nano)
+    });
+    assert!(
+        has_failed_bash,
+        "turn 2 must pair the failing Bash tool_result"
+    );
+    let pricing = run
+        .pricing
+        .as_ref()
+        .expect("table pricing populates when costUSD absent");
+    assert_eq!(pricing.priced_models, vec!["claude-sonnet-4.6"]);
+    assert!(run.turns[0].cost_usd > 0.0);
+}
+
+#[test]
+fn native_codex_rollout_jsonl_parses_and_normalizes_gross_input() {
+    use telorama_scene::AgentStep;
+    let fixture = include_str!("../../../tests/fixtures/agents/codex-rollout-native.jsonl");
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(Some(fixture), None).unwrap(),
+        "codex_jsonl"
+    );
+    let run = telorama_ingest::parse_codex_jsonl(fixture).expect("native codex rollout must parse");
+    assert_eq!(run.session_id, "codex-native-01");
+    assert_eq!(run.dialect, "codex_jsonl");
+    assert_eq!(run.turns.len(), 2);
+    assert_eq!(run.turns[0].input_tokens, 2000);
+    assert_eq!(run.turns[0].cache_read_tokens, 1200);
+    assert_eq!(run.turns[0].output_tokens, 410);
+    let turn2_err = run.turns[1]
+        .steps
+        .iter()
+        .any(|s| matches!(s, AgentStep::ToolCall(t) if t.name == "exec_command" && t.is_error));
+    assert!(
+        turn2_err,
+        "non-zero exit output marks exec_command as error"
+    );
+}
+
+#[test]
+fn detect_and_parse_session_auto_covers_all_six_formats() {
+    let cc_otlp = include_str!("../../../tests/fixtures/agents/claude-code-session-logs.json");
+    let cx_otlp = include_str!("../../../tests/fixtures/agents/codex-session-logs.json");
+    let cc_native = include_str!("../../../tests/fixtures/agents/claude-code-native.jsonl");
+    let cx_native = include_str!("../../../tests/fixtures/agents/codex-rollout-native.jsonl");
+    let genai_spans = include_str!("../../../tests/fixtures/agents/genai-session-spans.json");
+    let oi_spans = include_str!("../../../tests/fixtures/agents/openinference-session-spans.json");
+
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(Some(cc_otlp), None).unwrap(),
+        "claude_code"
+    );
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(Some(cx_otlp), None).unwrap(),
+        "codex"
+    );
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(Some(cc_native), None).unwrap(),
+        "claude_code_jsonl"
+    );
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(Some(cx_native), None).unwrap(),
+        "codex_jsonl"
+    );
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(None, Some(genai_spans)).unwrap(),
+        "genai"
+    );
+    assert_eq!(
+        telorama_ingest::detect_session_dialect(None, Some(oi_spans)).unwrap(),
+        "openinference"
+    );
+
+    let g_spans = telorama_ingest::parse_otlp_traces(genai_spans).unwrap();
+    let oi_parsed = telorama_ingest::parse_otlp_traces(oi_spans).unwrap();
+    assert_eq!(
+        telorama_ingest::parse_session_auto(None, Some(genai_spans), &g_spans)
+            .unwrap()
+            .dialect,
+        "genai"
+    );
+    assert_eq!(
+        telorama_ingest::parse_session_auto(None, Some(oi_spans), &oi_parsed)
+            .unwrap()
+            .dialect,
+        "openinference"
+    );
+    assert_eq!(
+        telorama_ingest::parse_session_auto(Some(cc_native), None, &[])
+            .unwrap()
+            .dialect,
+        "claude_code_jsonl"
+    );
+    assert_eq!(
+        telorama_ingest::parse_session_auto(Some(cx_native), None, &[])
+            .unwrap()
+            .dialect,
+        "codex_jsonl"
+    );
+}

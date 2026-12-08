@@ -701,3 +701,157 @@ fn render_refusal_session_draws_the_refusal_as_an_error() {
         "the refusal must draw in the error colour: {written}"
     );
 }
+
+#[test]
+fn version_and_help_flags_succeed() {
+    let ver = telorama(&["--version"]);
+    assert!(ver.status.success());
+    assert!(
+        stdout(&ver).contains(env!("CARGO_PKG_VERSION")),
+        "version output: {}",
+        stdout(&ver)
+    );
+    let help = telorama(&["--help"]);
+    assert!(help.status.success());
+    let h = stdout(&help);
+    for cmd in ["trace", "map", "sankey", "heatmap", "profile", "agent"] {
+        assert!(h.contains(cmd), "help must list {cmd}");
+    }
+}
+
+#[test]
+fn zero_config_trace_and_profile_oneliners_render_svg_and_html() {
+    let traces = workspace_file("tests/fixtures/otel-demo-checkout.json");
+    let profile = workspace_file("tests/fixtures/profiles/checkout-cpu.txt");
+    let dir = std::env::temp_dir();
+    let trace_svg = dir.join("telorama-oneliner-trace.svg");
+    let map_dark_html = dir.join("telorama-oneliner-map-dark.html");
+    let sankey_svg = dir.join("telorama-oneliner-sankey.svg");
+    let heatmap_svg = dir.join("telorama-oneliner-heatmap.svg");
+    let flame_svg = dir.join("telorama-oneliner-flame.svg");
+
+    for (args, out_file) in [
+        (
+            vec![
+                "trace",
+                traces.to_str().unwrap(),
+                "--out",
+                trace_svg.to_str().unwrap(),
+            ],
+            &trace_svg,
+        ),
+        (
+            vec![
+                "sankey",
+                traces.to_str().unwrap(),
+                "--out",
+                sankey_svg.to_str().unwrap(),
+            ],
+            &sankey_svg,
+        ),
+        (
+            vec![
+                "heatmap",
+                traces.to_str().unwrap(),
+                "--out",
+                heatmap_svg.to_str().unwrap(),
+            ],
+            &heatmap_svg,
+        ),
+        (
+            vec![
+                "profile",
+                profile.to_str().unwrap(),
+                "--out",
+                flame_svg.to_str().unwrap(),
+            ],
+            &flame_svg,
+        ),
+    ] {
+        let res = telorama(&args);
+        assert!(
+            res.status.success(),
+            "stderr: {}",
+            String::from_utf8_lossy(&res.stderr)
+        );
+        let content = std::fs::read_to_string(out_file).unwrap();
+        assert!(content.contains("<svg "), "{out_file:?}");
+    }
+
+    let html_res = telorama(&[
+        "map",
+        traces.to_str().unwrap(),
+        "--theme",
+        "dark",
+        "--out",
+        map_dark_html.to_str().unwrap(),
+    ]);
+    assert!(
+        html_res.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&html_res.stderr)
+    );
+    let html = std::fs::read_to_string(&map_dark_html).unwrap();
+    assert!(html.contains("<!DOCTYPE html>"));
+    assert!(html.contains("<svg "));
+    assert!(!html.to_lowercase().contains("<script"));
+}
+
+#[test]
+fn zero_config_agent_autodetects_native_jsonl_and_builds_frames() {
+    let claude_native = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let codex_native = workspace_file("tests/fixtures/agents/codex-rollout-native.jsonl");
+    let dir = std::env::temp_dir();
+    let cc_svg = dir.join("telorama-agent-cc-native.svg");
+    let cx_svg = dir.join("telorama-agent-cx-native.svg");
+    let cc_frames = dir.join("telorama-agent-cc-frames.html");
+
+    let r1 = telorama(&[
+        "agent",
+        claude_native.to_str().unwrap(),
+        "--out",
+        cc_svg.to_str().unwrap(),
+    ]);
+    assert!(
+        r1.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&r1.stderr)
+    );
+    let s1 = std::fs::read_to_string(&cc_svg).unwrap();
+    assert!(s1.contains("cc-native-01"), "{s1}");
+
+    let r2 = telorama(&[
+        "agent",
+        codex_native.to_str().unwrap(),
+        "--theme",
+        "dark",
+        "--out",
+        cx_svg.to_str().unwrap(),
+    ]);
+    assert!(
+        r2.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&r2.stderr)
+    );
+    let s2 = std::fs::read_to_string(&cx_svg).unwrap();
+    assert!(s2.contains("codex-native-01"), "{s2}");
+
+    let r3 = telorama(&[
+        "agent",
+        claude_native.to_str().unwrap(),
+        "--frames",
+        "--theme",
+        "dark",
+        "--out",
+        cc_frames.to_str().unwrap(),
+    ]);
+    assert!(
+        r3.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&r3.stderr)
+    );
+    let html = std::fs::read_to_string(&cc_frames).unwrap();
+    assert!(html.contains("Frame 1 of 2"));
+    assert!(html.contains("Frame 2 of 2"));
+    assert!(!html.to_lowercase().contains("<script"));
+}

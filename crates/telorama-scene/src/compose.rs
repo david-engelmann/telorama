@@ -20,12 +20,13 @@
 
 use std::collections::BTreeMap;
 
-use crate::agent::AgentRun;
-use crate::derive::red_by_service;
-use crate::field::Thresholds;
+use crate::agent::{AgentRun, add_costs};
+use crate::derive::{percentile_nanos, red_by_service};
+use crate::field::{Thresholds, format_duration_nanos};
+use crate::profile::StackSample;
 use crate::spec::{
     Context, DataRef, NarrativeItem, Panel, Provenance, SCENE_VERSION, Sampling, Scene, Source,
-    Theme, TimeRange, Unit,
+    StatKind, Theme, TimeRange, Unit,
 };
 use crate::trace::Span;
 
@@ -251,4 +252,433 @@ fn exemplar_trace(spans: &[Span], errors_only: bool) -> Option<String> {
 
 fn plural(n: u64, singular: &'static str, plural_form: &'static str) -> &'static str {
     if n == 1 { singular } else { plural_form }
+}
+
+struct WindowSummary {
+    range: TimeRange,
+    exemplar: String,
+    worst_service: Option<(String, f64, u64, u64)>,
+    p95_nanos: i64,
+}
+
+fn summarize_span_window(spans: &[Span]) -> Result<WindowSummary, String> {
+    if spans.is_empty() {
+        return Err("no spans: nothing to compose a scene from".to_string());
+    }
+    let from_ms = spans
+        .iter()
+        .map(|s| s.start_unix_nano)
+        .min()
+        .expect("non-empty spans")
+        / 1_000_000;
+    let max_end = spans
+        .iter()
+        .map(|s| s.end_unix_nano)
+        .max()
+        .expect("non-empty spans");
+    let to_ms = ((max_end.saturating_add(999_999)) / 1_000_000).max(from_ms + 1);
+    let range = TimeRange {
+        from_unix_ms: from_ms,
+        to_unix_ms: to_ms,
+    };
+    let red = red_by_service(spans, range.seconds());
+    let worst_service = red
+        .iter()
+        .filter(|r| r.errors > 0)
+        .max_by(|a, b| {
+            a.error_ratio
+                .total_cmp(&b.error_ratio)
+                .then_with(|| a.errors.cmp(&b.errors))
+                .then_with(|| b.service.cmp(&a.service))
+        })
+        .map(|w| (w.service.clone(), w.error_ratio, w.errors, w.calls));
+    let exemplar = exemplar_trace(spans, true)
+        .or_else(|| exemplar_trace(spans, false))
+        .expect("non-empty span set has an exemplar trace");
+    let durations: Vec<i64> = spans.iter().map(Span::duration_nanos).collect();
+    let p95_nanos = percentile_nanos(&durations, 95).unwrap_or(0);
+    Ok(WindowSummary {
+        range,
+        exemplar,
+        worst_service,
+        p95_nanos,
+    })
+}
+
+fn build_context(range: TimeRange, generated_by: &str, question: &str) -> Context {
+    Context {
+        range,
+        filter: BTreeMap::new(),
+        provenance: Provenance {
+            generated_by: generated_by.to_string(),
+            question: question.to_string(),
+        },
+    }
+}
+
+/// Compose a trace-focused waterfall scene (waterfall + p95 duration stat
+/// + RED summary) over an OTLP span set without a hand-written spec.
+pub fn trace_scene(spans: &[Span], generated_by: &str, theme: Theme) -> Result<Scene, String> {
+    let win = summarize_span_window(spans)?;
+    let short_trace: String = win.exemplar.chars().take(8).collect();
+    let headline = match &win.worst_service {
+        Some((svc, ratio, errs, calls)) => format!(
+            "Exemplar {short_trace}: {svc} errors at {:.1}% ({errs}/{calls}); window p95 {}",
+            ratio * 100.0,
+            format_duration_nanos(win.p95_nanos)
+        ),
+        None => format!(
+            "Exemplar trace {short_trace} across {} spans; window p95 span latency {}",
+            spans.len(),
+            format_duration_nanos(win.p95_nanos)
+        ),
+    };
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: format!("Trace {short_trace}"),
+        headline,
+        context: build_context(
+            win.range,
+            generated_by,
+            "Where did time go in the exemplar trace and which services errored?",
+        ),
+        data: vec![
+            DataRef {
+                id: "exemplar".to_string(),
+                source: Source {
+                    kind: "otlp_file".to_string(),
+                    query: Some(format!("trace {}", win.exemplar)),
+                    dialect: None,
+                    trace_id: Some(win.exemplar.clone()),
+                    buckets: None,
+                },
+                sampled: Sampling::Unknown,
+            },
+            DataRef {
+                id: "spans".to_string(),
+                source: Source {
+                    kind: "otlp_file".to_string(),
+                    query: Some("all spans in trace export".to_string()),
+                    dialect: None,
+                    trace_id: None,
+                    buckets: None,
+                },
+                sampled: Sampling::Unknown,
+            },
+        ],
+        panels: vec![
+            Panel::Waterfall {
+                data: "exemplar".to_string(),
+                highlight_critical_path: true,
+                highlight_errors: true,
+            },
+            Panel::Stat {
+                data: "spans".to_string(),
+                stat: StatKind::P95,
+                unit: Unit::Duration,
+                service: None,
+                thresholds: Thresholds::default(),
+            },
+            Panel::RedRow {
+                data: "spans".to_string(),
+                service: None,
+                thresholds: Thresholds::default(),
+            },
+        ],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: format!(
+                "Exemplar trace {} with critical path and error markers.",
+                win.exemplar
+            ),
+        }],
+        theme,
+    })
+}
+
+/// Compose a cross-service topology + RED summary scene from spans.
+pub fn service_map_scene(
+    spans: &[Span],
+    generated_by: &str,
+    theme: Theme,
+) -> Result<Scene, String> {
+    let win = summarize_span_window(spans)?;
+    let services: std::collections::BTreeSet<&str> =
+        spans.iter().map(|s| s.service.as_str()).collect();
+    let headline = match &win.worst_service {
+        Some((svc, ratio, errs, calls)) => format!(
+            "{} services mapped; {svc} carries {:.1}% errors ({errs}/{calls})",
+            services.len(),
+            ratio * 100.0
+        ),
+        None => format!(
+            "{} services across {} spans with zero recorded errors",
+            services.len(),
+            spans.len()
+        ),
+    };
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: "Service map".to_string(),
+        headline,
+        context: build_context(
+            win.range,
+            generated_by,
+            "Which services call which and what are their rate, error ratio, and latency?",
+        ),
+        data: vec![DataRef {
+            id: "spans".to_string(),
+            source: Source {
+                kind: "otlp_file".to_string(),
+                query: Some("all spans in trace export".to_string()),
+                dialect: None,
+                trace_id: None,
+                buckets: None,
+            },
+            sampled: Sampling::Unknown,
+        }],
+        panels: vec![
+            Panel::ServiceMap {
+                data: "spans".to_string(),
+            },
+            Panel::RedRow {
+                data: "spans".to_string(),
+                service: None,
+                thresholds: Thresholds::default(),
+            },
+        ],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: "Edges exist only where a span's parent belongs to another service in the same trace."
+                .to_string(),
+        }],
+        theme,
+    })
+}
+
+/// Compose a conserved call-depth Sankey + RED summary scene from spans.
+pub fn sankey_scene(spans: &[Span], generated_by: &str, theme: Theme) -> Result<Scene, String> {
+    let win = summarize_span_window(spans)?;
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: "Call-depth flow".to_string(),
+        headline: format!(
+            "Conserved span flow across {} spans staged by call depth (residual: other)",
+            spans.len()
+        ),
+        context: build_context(
+            win.range,
+            generated_by,
+            "How does span volume flow across call depths and into the residual bucket?",
+        ),
+        data: vec![DataRef {
+            id: "spans".to_string(),
+            source: Source {
+                kind: "otlp_file".to_string(),
+                query: Some("all spans staged by call depth".to_string()),
+                dialect: None,
+                trace_id: None,
+                buckets: None,
+            },
+            sampled: Sampling::Unknown,
+        }],
+        panels: vec![
+            Panel::Sankey {
+                data: "spans".to_string(),
+                residual: "other".to_string(),
+            },
+            Panel::RedRow {
+                data: "spans".to_string(),
+                service: None,
+                thresholds: Thresholds::default(),
+            },
+        ],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: "Orphaned or cyclic spans balance explicitly in the named residual bucket."
+                .to_string(),
+        }],
+        theme,
+    })
+}
+
+/// Compose a bucketed latency heatmap + p95 duration stat scene from spans.
+pub fn heatmap_scene(spans: &[Span], generated_by: &str, theme: Theme) -> Result<Scene, String> {
+    let win = summarize_span_window(spans)?;
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: "Latency distribution".to_string(),
+        headline: format!(
+            "{} spans distributed across real histogram buckets; p95 latency {}",
+            spans.len(),
+            format_duration_nanos(win.p95_nanos)
+        ),
+        context: build_context(
+            win.range,
+            generated_by,
+            "How do span latencies distribute across time and declared histogram buckets?",
+        ),
+        data: vec![DataRef {
+            id: "spans".to_string(),
+            source: Source {
+                kind: "otlp_file".to_string(),
+                query: Some("all spans over declared le latency buckets".to_string()),
+                dialect: None,
+                trace_id: None,
+                buckets: Some(INCIDENT_BUCKETS.to_vec()),
+            },
+            sampled: Sampling::Unknown,
+        }],
+        panels: vec![
+            Panel::Heatmap {
+                data: "spans".to_string(),
+                unit: Unit::Duration,
+            },
+            Panel::Stat {
+                data: "spans".to_string(),
+                stat: StatKind::P95,
+                unit: Unit::Duration,
+                service: None,
+                thresholds: Thresholds::default(),
+            },
+        ],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: "Histogram bucket edges are explicit in seconds; busiest cell names a real exemplar."
+                .to_string(),
+        }],
+        theme,
+    })
+}
+
+/// Compose a flame-graph scene from folded stack profile samples.
+pub fn profile_scene(
+    stacks: &[StackSample],
+    sample_type: &str,
+    generated_by: &str,
+    theme: Theme,
+) -> Result<Scene, String> {
+    if stacks.is_empty() {
+        return Err("no profile stacks: nothing to compose a flame graph from".to_string());
+    }
+    let total_samples: u64 = stacks.iter().map(|s| s.count).sum();
+    if total_samples == 0 {
+        return Err("profile carries zero samples: nothing to draw".to_string());
+    }
+    let stype = if sample_type.trim().is_empty() {
+        "cpu"
+    } else {
+        sample_type.trim()
+    };
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: format!("{} flame graph", stype),
+        headline: format!(
+            "{total_samples} {stype} samples across {} folded stacks",
+            stacks.len()
+        ),
+        context: build_context(
+            TimeRange {
+                from_unix_ms: 0,
+                to_unix_ms: 1000,
+            },
+            generated_by,
+            "Which call subtrees account for the sampled profile weight?",
+        ),
+        data: vec![DataRef {
+            id: "profile".to_string(),
+            source: Source {
+                kind: "profile_file".to_string(),
+                query: Some(format!("folded {stype} profile ({} stacks)", stacks.len())),
+                dialect: None,
+                trace_id: None,
+                buckets: None,
+            },
+            sampled: Sampling::Sampled,
+        }],
+        panels: vec![Panel::Flame {
+            data: "profile".to_string(),
+            sample_type: stype.to_string(),
+            min_samples: 1,
+            sample_count: total_samples,
+        }],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: format!(
+                "Verified exact match of {total_samples} declared {stype} samples across {} folded stacks.",
+                stacks.len()
+            ),
+        }],
+        theme,
+    })
+}
+
+/// Compose an agent-run scene directly from a parsed [`AgentRun`].
+pub fn agent_scene(run: &AgentRun, generated_by: &str, theme: Theme) -> Result<Scene, String> {
+    if run.turns.is_empty() {
+        return Err("agent session has no turns: nothing to compose".to_string());
+    }
+    let from_ms = run
+        .turns
+        .iter()
+        .map(|t| t.start_unix_nano)
+        .min()
+        .unwrap_or(0)
+        / 1_000_000;
+    let max_end = run.turns.iter().map(|t| t.end_unix_nano).max().unwrap_or(0);
+    let to_ms = ((max_end.saturating_add(999_999)) / 1_000_000).max(from_ms + 1);
+    let input: u64 = run
+        .turns
+        .iter()
+        .fold(0u64, |acc, t| acc.saturating_add(t.input_tokens));
+    let output: u64 = run
+        .turns
+        .iter()
+        .fold(0u64, |acc, t| acc.saturating_add(t.output_tokens));
+    let cost: f64 = run
+        .turns
+        .iter()
+        .fold(0.0f64, |acc, t| add_costs(acc, t.cost_usd));
+    let headline = format!(
+        "{} ({}): {} {}, {input} in / {output} out, ${cost:.4}",
+        run.session_id,
+        run.dialect,
+        run.turns.len(),
+        plural(run.turns.len() as u64, "turn", "turns"),
+    );
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: format!("Session {}", run.session_id),
+        headline,
+        context: build_context(
+            TimeRange {
+                from_unix_ms: from_ms,
+                to_unix_ms: to_ms,
+            },
+            generated_by,
+            "How did this agent session spend turns, tool calls, waits, and tokens?",
+        ),
+        data: vec![DataRef {
+            id: "session".to_string(),
+            source: Source {
+                kind: format!("{}_session", run.dialect),
+                query: Some(format!("{} session {}", run.dialect, run.session_id)),
+                dialect: None,
+                trace_id: None,
+                buckets: None,
+            },
+            sampled: Sampling::Unsampled,
+        }],
+        panels: vec![Panel::AgentRun {
+            data: "session".to_string(),
+        }],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: format!(
+                "Normalized from {} dialect ({} log events, {} spans merged).",
+                run.dialect, run.coverage.log_events, run.coverage.spans_merged
+            ),
+        }],
+        theme,
+    })
 }

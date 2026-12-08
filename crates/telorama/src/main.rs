@@ -1,23 +1,41 @@
 //! The telorama command line tool.
 //!
-//! The commands cover the loop an agent runs: inspect a trace file to
-//! learn what data exists, validate a scene spec against the schema
-//! and the honesty rules, render a scene to a deterministic SVG from
-//! whatever data its panels read (traces, folded-stack profiles, an
-//! agent session export), and print an agent run as JSON for tools
-//! that read text rather than pictures.
+//! Covers both schema-backed scene authoring (`inspect`, `validate`,
+//! `render`, `render-html`, `schema`) and zero-config one-liner commands
+//! (`trace`, `map`, `sankey`, `heatmap`, `profile`, `agent`, `incident`,
+//! `session`, `frames`) across OTLP traces, folded profiles, and six
+//! agent session formats (`claude_code`, `codex`, `claude_code_jsonl`,
+//! `codex_jsonl`, `genai`, `openinference`, or `auto`).
 
 use std::process::ExitCode;
 
 fn usage() -> &'static str {
-    "usage:\n  telorama inspect <traces.json>\n  telorama validate <scene.json>\n  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] --out <scene.svg>\n  telorama render-html --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] --out <scene.html>\n  telorama session (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]\n  telorama frames (--logs <logs.json> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] --out <frames.jsonl> [--html <framebook.html>]\n  telorama incident --traces <traces.json> [--session-logs <logs.json>] [--session-spans <spans.json>] [--dialect <dialect>] [--out <scene.json>] [--render <scene.svg>]\n  telorama schema"
+    concat!(
+        "telorama ",
+        env!("CARGO_PKG_VERSION"),
+        " — deterministic OpenTelemetry visualization engine\n\n",
+        "Zero-config commands:\n",
+        "  telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
+        "  telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
+        "  telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
+        "  telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
+        "  telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type <type>] [--theme light|dark] [--html]\n",
+        "  telorama agent <session-file> [--spans <spans.json>] [--dialect <dialect>] --out <out.svg|out.html> [--theme light|dark] [--html] [--frames]\n",
+        "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html>] [--html]\n\n",
+        "Scene & session pipeline:\n",
+        "  telorama inspect <traces.json>\n",
+        "  telorama validate <scene.json>\n",
+        "  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg>\n",
+        "  telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html>\n",
+        "  telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]\n",
+        "  telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]\n",
+        "  telorama schema\n\n",
+        "Dialects: auto, claude_code, codex, claude_code_jsonl, codex_jsonl, genai, openinference\n",
+        "Options: -h, --help | -V, --version"
+    )
 }
 
-/// Escape a string for HTML element content and attribute
-/// values. The framebook is the one document the CLI builds
-/// by hand, and the session id it prints is telemetry text,
-/// so it is escaped like every other markup boundary in the
-/// workspace (INV-88).
+/// Escape a string for HTML element content and attribute values (INV-88).
 fn escape_html(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -37,11 +55,20 @@ fn read_file(path: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("cannot read {path}: {e}"))
 }
 
+fn parse_theme_str(raw: &str) -> Result<telorama_scene::Theme, String> {
+    match raw {
+        "light" => Ok(telorama_scene::Theme::Light),
+        "dark" => Ok(telorama_scene::Theme::Dark),
+        other => Err(format!("unknown theme {other:?}: expected light or dark")),
+    }
+}
+
+fn wants_html(out_path: &str, html_flag: bool) -> bool {
+    html_flag || out_path.ends_with(".html") || out_path.ends_with(".htm")
+}
+
 /// The combined span set for a command that takes traces and a
-/// session (INV-85): the trace spans first, then the session
-/// spans, passed through the shared whole-span dedup, so an
-/// export passed under both flags counts once and two
-/// different spans under one id both enter (INV-89).
+/// session (INV-85 / INV-89).
 fn combined_spans(
     spans: &[telorama_scene::Span],
     session_spans: Vec<telorama_scene::Span>,
@@ -89,13 +116,15 @@ fn cmd_validate(path: &str) -> Result<String, String> {
     }
 }
 
-/// Read a flag's value from a render-style argument list.
 fn flag<'a>(args: &'a [String], name: &str) -> Result<Option<&'a str>, String> {
     let mut value = None;
     let mut i = 0;
     while i < args.len() {
         if args[i] == name {
-            value = args.get(i + 1).map(|s| s.as_str());
+            let v = args
+                .get(i + 1)
+                .ok_or_else(|| format!("missing value for {name}"))?;
+            value = Some(v.as_str());
             i += 2;
         } else {
             i += 1;
@@ -104,37 +133,63 @@ fn flag<'a>(args: &'a [String], name: &str) -> Result<Option<&'a str>, String> {
     Ok(value)
 }
 
-const RENDER_FLAGS: [&str; 8] = [
-    "--scene",
-    "--traces",
-    "--profile",
-    "--session-logs",
-    "--session-spans",
-    "--dialect",
-    "--state",
-    "--out",
-];
+fn has_bool_flag(args: &[String], name: &str) -> bool {
+    args.iter().any(|a| a == name)
+}
 
-/// Build an agent run from a session export in the named dialect,
-/// with the session's spans alongside, so a caller can rank
-/// findings over the same inputs the run was built from.
+fn check_allowed_flags(
+    args: &[String],
+    cmd: &str,
+    value_flags: &[&str],
+    bool_flags: &[&str],
+) -> Result<(), String> {
+    let mut i = 0;
+    while i < args.len() {
+        let a = args[i].as_str();
+        if value_flags.contains(&a) {
+            if i + 1 >= args.len() {
+                return Err(format!("missing value for {a}\n{}", usage()));
+            }
+            i += 2;
+        } else if bool_flags.contains(&a) {
+            i += 1;
+        } else {
+            return Err(format!("unknown {cmd} argument {a:?}\n{}", usage()));
+        }
+    }
+    Ok(())
+}
+
+/// Build an agent run from a session export in the named dialect (or auto-detect).
 fn parse_session(
     logs_path: Option<&str>,
     spans_path: Option<&str>,
     dialect: &str,
 ) -> Result<(telorama_scene::AgentRun, Vec<telorama_scene::Span>), String> {
-    let spans = match spans_path {
-        Some(path) => {
-            telorama_ingest::parse_otlp_traces(&read_file(path)?).map_err(|e| e.to_string())?
-        }
+    let spans_text = match spans_path {
+        Some(path) => Some(read_file(path)?),
+        None => None,
+    };
+    let spans = match &spans_text {
+        Some(text) => telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?,
         None => Vec::new(),
     };
-    let run = match dialect {
+    let logs_text = match logs_path {
+        Some(path) => Some(read_file(path)?),
+        None => None,
+    };
+    let resolved = if dialect == "auto" {
+        telorama_ingest::detect_session_dialect(logs_text.as_deref(), spans_text.as_deref())
+            .map_err(|e| e.to_string())?
+    } else {
+        dialect
+    };
+    let run = match resolved {
         "genai" | "openinference" => {
             if spans_path.is_none() {
-                return Err(format!("session --dialect {dialect} needs --spans"));
+                return Err(format!("session --dialect {resolved} needs --spans"));
             }
-            match dialect {
+            match resolved {
                 "genai" => {
                     telorama_ingest::parse_genai_session(&spans).map_err(|e| e.to_string())?
                 }
@@ -142,26 +197,75 @@ fn parse_session(
                     .map_err(|e| e.to_string())?,
             }
         }
+        "claude_code_jsonl" => {
+            let text = logs_text
+                .as_deref()
+                .ok_or_else(|| "session --dialect claude_code_jsonl needs --logs".to_string())?;
+            telorama_ingest::parse_claude_code_jsonl(text).map_err(|e| e.to_string())?
+        }
+        "codex_jsonl" => {
+            let text = logs_text
+                .as_deref()
+                .ok_or_else(|| "session --dialect codex_jsonl needs --logs".to_string())?;
+            telorama_ingest::parse_codex_jsonl(text).map_err(|e| e.to_string())?
+        }
         "claude_code" | "codex" => {
-            let Some(path) = logs_path else {
-                return Err("session needs --logs for the log dialects".to_string());
-            };
-            let logs = read_file(path)?;
-            match dialect {
-                "claude_code" => telorama_ingest::parse_claude_code_session(&logs, &spans)
+            let text = logs_text
+                .as_deref()
+                .ok_or_else(|| "session needs --logs for the log dialects".to_string())?;
+            match resolved {
+                "claude_code" => telorama_ingest::parse_claude_code_session(text, &spans)
                     .map_err(|e| e.to_string())?,
-                _ => telorama_ingest::parse_codex_session(&logs, &spans)
-                    .map_err(|e| e.to_string())?,
+                _ => {
+                    telorama_ingest::parse_codex_session(text, &spans).map_err(|e| e.to_string())?
+                }
             }
         }
         other => {
             return Err(format!(
-                "unknown dialect {other:?}: expected claude_code, codex, genai, or openinference"
+                "unknown dialect {other:?}: expected auto, claude_code, codex, claude_code_jsonl, codex_jsonl, genai, or openinference"
             ));
         }
     };
     Ok((run, spans))
 }
+
+fn write_rendered_scene(
+    scene: &telorama_scene::Scene,
+    data: &telorama_svg::SceneData<'_>,
+    out_path: &str,
+    html: bool,
+) -> Result<String, String> {
+    let svg = telorama_svg::render_scene_with_data(scene, data).map_err(|e| e.to_string())?;
+    let out_text = if html {
+        telorama_svg::standalone_html_themed(
+            &scene.title,
+            &svg,
+            &telorama_svg::palette_for(scene.theme),
+        )
+    } else {
+        svg
+    };
+    std::fs::write(out_path, &out_text).map_err(|e| format!("cannot write {out_path}: {e}"))?;
+    Ok(format!(
+        "wrote {} ({} bytes, fnv1a64 {})\n",
+        out_path,
+        out_text.len(),
+        telorama_scene::content_hash(out_text.as_bytes())
+    ))
+}
+
+const RENDER_FLAGS: [&str; 9] = [
+    "--scene",
+    "--traces",
+    "--profile",
+    "--session-logs",
+    "--session-spans",
+    "--dialect",
+    "--state",
+    "--theme",
+    "--out",
+];
 
 fn cmd_render(args: &[String]) -> Result<String, String> {
     cmd_render_like(args, false)
@@ -172,29 +276,21 @@ fn cmd_render_html(args: &[String]) -> Result<String, String> {
 }
 
 fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
-    let mut i = 0;
-    while i < args.len() {
-        if RENDER_FLAGS.contains(&args[i].as_str()) {
-            i += 2;
-        } else {
-            return Err(format!(
-                "unknown render argument {:?}\n{}",
-                args[i],
-                usage()
-            ));
-        }
-    }
+    check_allowed_flags(args, "render", &RENDER_FLAGS, &["--html"])?;
     let (Some(scene_path), Some(out_path)) = (flag(args, "--scene")?, flag(args, "--out")?) else {
         return Err(format!("render needs --scene and --out\n{}", usage()));
     };
     let scene_text = read_file(scene_path)?;
-    let scene = telorama_scene::parse_scene(&scene_text).map_err(|errors| {
+    let mut scene = telorama_scene::parse_scene(&scene_text).map_err(|errors| {
         errors
             .iter()
             .map(|e| e.to_string())
             .collect::<Vec<_>>()
             .join("\n")
     })?;
+    if let Some(theme_raw) = flag(args, "--theme")? {
+        scene.theme = parse_theme_str(theme_raw)?;
+    }
     let spans = match flag(args, "--traces")? {
         Some(path) => {
             telorama_ingest::parse_otlp_traces(&read_file(path)?).map_err(|e| e.to_string())?
@@ -214,7 +310,7 @@ fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
         let (run, spans) = parse_session(
             logs_flag,
             spans_flag,
-            flag(args, "--dialect")?.unwrap_or("claude_code"),
+            flag(args, "--dialect")?.unwrap_or("auto"),
         )?;
         session_spans = spans;
         Some(run)
@@ -227,9 +323,6 @@ fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
         }
         None => Vec::new(),
     };
-    // Findings rank over the combined span set (INV-85), the
-    // same inputs the MCP render path ranks (INV-81). The panels
-    // keep drawing the trace spans alone.
     let finding_spans = combined_spans(&spans, session_spans);
     let findings =
         telorama_scene::investigate(&finding_spans, run.as_ref(), scene.context.range.seconds());
@@ -240,49 +333,32 @@ fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
         agent_state: &state,
         findings: &findings,
     };
-    let svg = telorama_svg::render_scene_with_data(&scene, &data).map_err(|e| e.to_string())?;
-    let out_text = if html {
-        telorama_svg::standalone_html_themed(
-            &scene.title,
-            &svg,
-            &telorama_svg::palette_for(scene.theme),
-        )
-    } else {
-        svg
-    };
-    std::fs::write(out_path, &out_text).map_err(|e| format!("cannot write {out_path}: {e}"))?;
-    Ok(format!(
-        "wrote {} ({} bytes, fnv1a64 {})\n",
+    write_rendered_scene(
+        &scene,
+        &data,
         out_path,
-        out_text.len(),
-        telorama_scene::content_hash(out_text.as_bytes())
-    ))
+        html || has_bool_flag(args, "--html"),
+    )
 }
 
-const INCIDENT_FLAGS: [&str; 6] = [
+const INCIDENT_FLAGS: [&str; 7] = [
     "--traces",
     "--session-logs",
     "--session-spans",
     "--dialect",
+    "--theme",
     "--out",
     "--render",
 ];
 
 fn cmd_incident(args: &[String]) -> Result<String, String> {
-    let mut i = 0;
-    while i < args.len() {
-        if INCIDENT_FLAGS.contains(&args[i].as_str()) {
-            i += 2;
-        } else {
-            return Err(format!(
-                "unknown incident argument {:?}\n{}",
-                args[i],
-                usage()
-            ));
-        }
-    }
+    check_allowed_flags(args, "incident", &INCIDENT_FLAGS, &["--html"])?;
     let Some(traces_path) = flag(args, "--traces")? else {
         return Err(format!("incident needs --traces\n{}", usage()));
+    };
+    let theme = match flag(args, "--theme")? {
+        Some(raw) => parse_theme_str(raw)?,
+        None => telorama_scene::Theme::Light,
     };
     let spans =
         telorama_ingest::parse_otlp_traces(&read_file(traces_path)?).map_err(|e| e.to_string())?;
@@ -293,18 +369,16 @@ fn cmd_incident(args: &[String]) -> Result<String, String> {
         let (run, spans) = parse_session(
             logs_flag,
             spans_flag,
-            flag(args, "--dialect")?.unwrap_or("claude_code"),
+            flag(args, "--dialect")?.unwrap_or("auto"),
         )?;
         session_spans = spans;
         Some(run)
     } else {
         None
     };
-    // The scene composes over the combined span set (INV-85),
-    // the rule the MCP incident tool applies to its input, and
-    // the rendered findings rank over the same set (INV-81).
     let combined = combined_spans(&spans, session_spans);
-    let scene = telorama_scene::incident_scene(&combined, run.as_ref(), "telorama-cli")?;
+    let scene =
+        telorama_scene::incident_scene_with_theme(&combined, run.as_ref(), "telorama-cli", theme)?;
     let mut text = serde_json::to_string_pretty(&scene).map_err(|e| e.to_string())?;
     text.push('\n');
     if let Some(out_path) = flag(args, "--out")? {
@@ -313,46 +387,68 @@ fn cmd_incident(args: &[String]) -> Result<String, String> {
     if let Some(render_path) = flag(args, "--render")? {
         let findings =
             telorama_scene::investigate(&combined, run.as_ref(), scene.context.range.seconds());
-        let svg = telorama_svg::render_scene_with_data(
-            &scene,
-            &telorama_svg::SceneData {
-                spans: &combined,
-                stacks: &[],
-                agent_run: run.as_ref(),
-                agent_state: &[],
-                findings: &findings,
-            },
-        )
-        .map_err(|e| e.to_string())?;
-        std::fs::write(render_path, svg).map_err(|e| format!("cannot write {render_path}: {e}"))?;
+        let data = telorama_svg::SceneData {
+            spans: &combined,
+            stacks: &[],
+            agent_run: run.as_ref(),
+            agent_state: &[],
+            findings: &findings,
+        };
+        let is_html = wants_html(render_path, has_bool_flag(args, "--html"));
+        let _ = write_rendered_scene(&scene, &data, render_path, is_html)?;
     }
     Ok(text)
 }
 
-const FRAMES_FLAGS: [&str; 5] = ["--logs", "--spans", "--dialect", "--out", "--html"];
+fn build_framebook_html(
+    session_id: &str,
+    theme: telorama_scene::Theme,
+    frames_count: usize,
+    sections: &str,
+) -> String {
+    let pal = telorama_svg::palette_for(theme);
+    let scheme = match theme {
+        telorama_scene::Theme::Light => "light",
+        telorama_scene::Theme::Dark => "dark",
+    };
+    format!(
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><meta name=\"color-scheme\" content=\"{scheme}\"><title>Session {} frames</title><style>:root{{color-scheme:{scheme}}}body{{margin:0 auto;max-width:1040px;padding:24px;background:{};color:{};font-family:system-ui,-apple-system,sans-serif}}h1{{font-size:20px;margin:0 0 18px}}section{{margin:0 0 24px;padding:16px;border-radius:10px;border:1px solid {};background:{}}}h2{{margin:0 0 10px;font-size:13px;letter-spacing:.04em;color:{}}}svg{{width:100%;height:auto;display:block}}</style></head>\n<body>\n<h1>Session {} · {} frames</h1>\n{}</body>\n</html>\n",
+        escape_html(session_id),
+        pal.background,
+        pal.ink,
+        pal.grid,
+        pal.card,
+        pal.muted,
+        escape_html(session_id),
+        frames_count,
+        sections
+    )
+}
+
+const FRAMES_FLAGS: [&str; 6] = [
+    "--logs",
+    "--spans",
+    "--dialect",
+    "--theme",
+    "--out",
+    "--html",
+];
 
 fn cmd_frames(args: &[String]) -> Result<String, String> {
-    let mut i = 0;
-    while i < args.len() {
-        if FRAMES_FLAGS.contains(&args[i].as_str()) {
-            i += 2;
-        } else {
-            return Err(format!(
-                "unknown frames argument {:?}\n{}",
-                args[i],
-                usage()
-            ));
-        }
-    }
+    check_allowed_flags(args, "frames", &FRAMES_FLAGS, &[])?;
     let Some(out_path) = flag(args, "--out")? else {
         return Err(format!("frames needs --out\n{}", usage()));
+    };
+    let theme = match flag(args, "--theme")? {
+        Some(raw) => parse_theme_str(raw)?,
+        None => telorama_scene::Theme::Light,
     };
     let (run, _) = parse_session(
         flag(args, "--logs")?,
         flag(args, "--spans")?,
-        flag(args, "--dialect")?.unwrap_or("claude_code"),
+        flag(args, "--dialect")?.unwrap_or("auto"),
     )?;
-    let frames = telorama_scene::session_frames(&run, "telorama-cli");
+    let frames = telorama_scene::session_frames_with_theme(&run, "telorama-cli", theme);
     if frames.is_empty() {
         return Err("the session has no turns: nothing to frame".to_string());
     }
@@ -391,13 +487,7 @@ fn cmd_frames(args: &[String]) -> Result<String, String> {
     std::fs::write(out_path, &jsonl).map_err(|e| format!("cannot write {out_path}: {e}"))?;
     let mut summary = format!("wrote {} frames to {}\n", frames.len(), out_path);
     if let Some(html_path) = flag(args, "--html")? {
-        let doc = format!(
-            "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Session {} frames</title><style>:root{{color-scheme:light}}body{{background:#FFFFFF}}</style></head>\n<body>\n<h1>Session {} · {} frames</h1>\n{}</body>\n</html>\n",
-            escape_html(&run.session_id),
-            escape_html(&run.session_id),
-            frames.len(),
-            book
-        );
+        let doc = build_framebook_html(&run.session_id, theme, frames.len(), &book);
         std::fs::write(html_path, &doc).map_err(|e| format!("cannot write {html_path}: {e}"))?;
         summary.push_str(&format!("wrote the framebook to {html_path}\n"));
     }
@@ -405,28 +495,190 @@ fn cmd_frames(args: &[String]) -> Result<String, String> {
 }
 
 fn cmd_session(args: &[String]) -> Result<String, String> {
-    let mut i = 0;
-    while i < args.len() {
-        match args[i].as_str() {
-            "--logs" | "--spans" | "--dialect" => i += 2,
-            other => {
-                return Err(format!("unknown session argument {other:?}\n{}", usage()));
-            }
-        }
-    }
+    check_allowed_flags(args, "session", &["--logs", "--spans", "--dialect"], &[])?;
     let (run, _) = parse_session(
         flag(args, "--logs")?,
         flag(args, "--spans")?,
-        flag(args, "--dialect")?.unwrap_or("claude_code"),
+        flag(args, "--dialect")?.unwrap_or("auto"),
     )?;
     let mut out = serde_json::to_string_pretty(&run).map_err(|e| e.to_string())?;
     out.push('\n');
     Ok(out)
 }
 
+#[derive(Clone, Copy)]
+enum TraceKind {
+    Trace,
+    Map,
+    Sankey,
+    Heatmap,
+}
+
+fn cmd_trace_oneliner(kind: TraceKind, args: &[String]) -> Result<String, String> {
+    let Some(input_path) = args.first() else {
+        return Err(format!("missing trace file path\n{}", usage()));
+    };
+    let rest = &args[1..];
+    check_allowed_flags(rest, "trace command", &["--out", "--theme"], &["--html"])?;
+    let Some(out_path) = flag(rest, "--out")? else {
+        return Err(format!("missing --out <file>\n{}", usage()));
+    };
+    let theme = match flag(rest, "--theme")? {
+        Some(raw) => parse_theme_str(raw)?,
+        None => telorama_scene::Theme::Light,
+    };
+    let spans =
+        telorama_ingest::parse_otlp_traces(&read_file(input_path)?).map_err(|e| e.to_string())?;
+    let scene = match kind {
+        TraceKind::Trace => telorama_scene::trace_scene(&spans, "telorama-cli", theme)?,
+        TraceKind::Map => telorama_scene::service_map_scene(&spans, "telorama-cli", theme)?,
+        TraceKind::Sankey => telorama_scene::sankey_scene(&spans, "telorama-cli", theme)?,
+        TraceKind::Heatmap => telorama_scene::heatmap_scene(&spans, "telorama-cli", theme)?,
+    };
+    let findings = telorama_scene::investigate(&spans, None, scene.context.range.seconds());
+    let data = telorama_svg::SceneData {
+        spans: &spans,
+        stacks: &[],
+        agent_run: None,
+        agent_state: &[],
+        findings: &findings,
+    };
+    write_rendered_scene(
+        &scene,
+        &data,
+        out_path,
+        wants_html(out_path, has_bool_flag(rest, "--html")),
+    )
+}
+
+fn cmd_profile(args: &[String]) -> Result<String, String> {
+    let Some(input_path) = args.first() else {
+        return Err(format!("missing profile file path\n{}", usage()));
+    };
+    let rest = &args[1..];
+    check_allowed_flags(
+        rest,
+        "profile",
+        &["--out", "--theme", "--sample-type"],
+        &["--html"],
+    )?;
+    let Some(out_path) = flag(rest, "--out")? else {
+        return Err(format!("profile needs --out <file>\n{}", usage()));
+    };
+    let theme = match flag(rest, "--theme")? {
+        Some(raw) => parse_theme_str(raw)?,
+        None => telorama_scene::Theme::Light,
+    };
+    let sample_type = flag(rest, "--sample-type")?.unwrap_or("cpu");
+    let stacks =
+        telorama_ingest::parse_folded_stacks(&read_file(input_path)?).map_err(|e| e.to_string())?;
+    let scene = telorama_scene::profile_scene(&stacks, sample_type, "telorama-cli", theme)?;
+    let data = telorama_svg::SceneData {
+        spans: &[],
+        stacks: &stacks,
+        agent_run: None,
+        agent_state: &[],
+        findings: &[],
+    };
+    write_rendered_scene(
+        &scene,
+        &data,
+        out_path,
+        wants_html(out_path, has_bool_flag(rest, "--html")),
+    )
+}
+
+fn cmd_agent(args: &[String]) -> Result<String, String> {
+    let Some(input_path) = args.first() else {
+        return Err(format!("missing session file path\n{}", usage()));
+    };
+    let rest = &args[1..];
+    check_allowed_flags(
+        rest,
+        "agent",
+        &["--spans", "--dialect", "--out", "--theme"],
+        &["--html", "--frames"],
+    )?;
+    let Some(out_path) = flag(rest, "--out")? else {
+        return Err(format!("agent needs --out <file>\n{}", usage()));
+    };
+    let theme = match flag(rest, "--theme")? {
+        Some(raw) => parse_theme_str(raw)?,
+        None => telorama_scene::Theme::Light,
+    };
+    let dialect = flag(rest, "--dialect")?.unwrap_or("auto");
+    let spans_flag = flag(rest, "--spans")?;
+    let is_span_only = matches!(dialect, "genai" | "openinference")
+        || (dialect == "auto" && spans_flag.is_none() && {
+            let txt = read_file(input_path)?;
+            txt.contains("\"resourceSpans\"") && !txt.contains("\"resourceLogs\"")
+        });
+    let (run, spans) = if is_span_only {
+        parse_session(None, Some(input_path), dialect)?
+    } else {
+        parse_session(Some(input_path), spans_flag, dialect)?
+    };
+    if has_bool_flag(rest, "--frames") {
+        let frames = telorama_scene::session_frames_with_theme(&run, "telorama-cli", theme);
+        if frames.is_empty() {
+            return Err("the session has no turns: nothing to frame".to_string());
+        }
+        let mut book = String::new();
+        for frame in &frames {
+            let data = telorama_svg::SceneData {
+                spans: &[],
+                stacks: &[],
+                agent_run: Some(&frame.run),
+                agent_state: &[],
+                findings: &frame.findings,
+            };
+            let svg = telorama_svg::render_scene_with_data(&frame.scene, &data)
+                .map_err(|e| e.to_string())?;
+            let book_svg = svg.split('\n').skip(1).collect::<Vec<_>>().join("\n");
+            book.push_str(&format!(
+                "<section><h2>Frame {} of {} · after turn {}</h2>{}</section>\n",
+                frame.index + 1,
+                frames.len(),
+                frame.turns,
+                book_svg
+            ));
+        }
+        let doc = build_framebook_html(&run.session_id, theme, frames.len(), &book);
+        std::fs::write(out_path, &doc).map_err(|e| format!("cannot write {out_path}: {e}"))?;
+        return Ok(format!(
+            "wrote {} frames ({} bytes, fnv1a64 {})\n",
+            frames.len(),
+            doc.len(),
+            telorama_scene::content_hash(doc.as_bytes())
+        ));
+    }
+    let scene = telorama_scene::agent_scene(&run, "telorama-cli", theme)?;
+    let findings = telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
+    let data = telorama_svg::SceneData {
+        spans: &[],
+        stacks: &[],
+        agent_run: Some(&run),
+        agent_state: &[],
+        findings: &findings,
+    };
+    write_rendered_scene(
+        &scene,
+        &data,
+        out_path,
+        wants_html(out_path, has_bool_flag(rest, "--html")),
+    )
+}
+
 fn run() -> Result<String, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
+        Some("--version" | "-V") if args.len() == 1 => {
+            Ok(format!("telorama {}\n", env!("CARGO_PKG_VERSION")))
+        }
+        Some("--help" | "-h" | "help") => Ok(format!("{}\n", usage())),
+        Some(_) if args.iter().skip(1).any(|a| a == "--help" || a == "-h") => {
+            Ok(format!("{}\n", usage()))
+        }
         Some("inspect") if args.len() == 2 => cmd_inspect(&args[1]),
         Some("validate") if args.len() == 2 => cmd_validate(&args[1]),
         Some("render") => cmd_render(&args[1..]),
@@ -434,6 +686,12 @@ fn run() -> Result<String, String> {
         Some("session") => cmd_session(&args[1..]),
         Some("frames") => cmd_frames(&args[1..]),
         Some("incident") => cmd_incident(&args[1..]),
+        Some("trace") => cmd_trace_oneliner(TraceKind::Trace, &args[1..]),
+        Some("map") => cmd_trace_oneliner(TraceKind::Map, &args[1..]),
+        Some("sankey") => cmd_trace_oneliner(TraceKind::Sankey, &args[1..]),
+        Some("heatmap") => cmd_trace_oneliner(TraceKind::Heatmap, &args[1..]),
+        Some("profile") => cmd_profile(&args[1..]),
+        Some("agent") => cmd_agent(&args[1..]),
         Some("schema") if args.len() == 1 => Ok(telorama_scene::scene_schema_text()),
         _ => Err(usage().to_string()),
     }

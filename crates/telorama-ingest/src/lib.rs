@@ -34,6 +34,7 @@
 pub mod claude_code;
 pub mod codex;
 pub(crate) mod events;
+pub mod native_jsonl;
 mod pricing;
 pub mod span_dialects;
 pub mod state;
@@ -45,6 +46,9 @@ use telorama_scene::{Span, SpanKind, StackSample};
 
 pub use claude_code::parse_claude_code_session;
 pub use codex::parse_codex_session;
+pub use native_jsonl::{
+    detect_session_dialect, parse_claude_code_jsonl, parse_codex_jsonl, parse_session_auto,
+};
 pub use span_dialects::{parse_genai_session, parse_openinference_session};
 pub use state::parse_agent_state;
 
