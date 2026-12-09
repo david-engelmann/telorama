@@ -1,0 +1,40 @@
+.coal .menu-title,
+.navy .menu-title,
+.ayu .menu-title {
+  color: #EDEDED;
+  font-weight: 600;
+}
+
+.coal .menu-bar .icon-button,
+.coal .menu-bar a i,
+.coal .nav-chapters,
+.navy .menu-bar .icon-button,
+.navy .menu-bar a i,
+.navy .nav-chapters,
+.ayu .menu-bar .icon-button,
+.ayu .menu-bar a i,
+.ayu .nav-chapters {
+  color: #9AA4B0;
+}
+
+.light .menu-title,
+.rust .menu-title {
+  color: #15181C;
+  font-weight: 600;
+}
+
+.theme-img-dark {
+  display: none;
+}
+
+.coal .theme-img-light,
+.navy .theme-img-light,
+.ayu .theme-img-light {
+  display: none;
+}
+
+.coal .theme-img-dark,
+.navy .theme-img-dark,
+.ayu .theme-img-dark {
+  display: block;
+}

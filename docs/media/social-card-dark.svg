@@ -24,7 +24,7 @@
 
   <!-- Pills -->
   <rect x="64" y="404" width="164" height="38" rx="19" fill="#1A1D21" stroke="#30353D" stroke-width="1.5"/>
-  <text x="146" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">9 panel families</text>
+  <text x="146" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">10 panel families</text>
 
   <rect x="240" y="404" width="156" height="38" rx="19" fill="#1A1D21" stroke="#30353D" stroke-width="1.5"/>
   <text x="318" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">4 agent dialects</text>

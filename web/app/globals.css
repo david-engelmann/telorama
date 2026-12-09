@@ -11,8 +11,11 @@
   --accent: #0072b2;
   --kind-errors: #d55e00;
   --kind-latency: #e69f00;
+  --kind-fanout: #e69f00;
   --kind-wait: #0072b2;
   --kind-cost: #009e73;
+  --kind-thrash: #d55e00;
+  --kind-cache: #cc79a7;
   --shadow: 0 2px 10px rgba(16, 20, 24, 0.05);
   min-height: 100vh;
   background: var(--ground);
@@ -32,8 +35,11 @@
   --accent: #4da3d8;
   --kind-errors: #ee8434;
   --kind-latency: #e69f00;
+  --kind-fanout: #e69f00;
   --kind-wait: #4da3d8;
   --kind-cost: #2fbf8f;
+  --kind-thrash: #ee8434;
+  --kind-cache: #cc79a7;
   --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
@@ -279,8 +285,11 @@ main {
 
 .kind-errors { background: var(--kind-errors); }
 .kind-latency { background: var(--kind-latency); }
+.kind-fanout { background: var(--kind-fanout); }
 .kind-wait { background: var(--kind-wait); }
 .kind-cost { background: var(--kind-cost); }
+.kind-thrash { background: var(--kind-thrash); }
+.kind-cache { background: var(--kind-cache); }
 
 .record-section {
   margin-top: 38px;

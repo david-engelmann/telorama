@@ -1,6 +1,6 @@
 # Visual Families
 
-`telorama` renders nine panel families across light and dark themes. Every panel uses the Okabe-Ito colorblind-safe palette assigned deterministically by sorted service name, with color never acting as the sole channel.
+`telorama` renders ten panel families across light and dark themes. Every panel uses the Okabe-Ito colorblind-safe palette assigned deterministically by sorted service name, with color never acting as the sole channel.
 
 | Panel | Purpose | Input source | Machine-enforced honesty rule |
 | --- | --- | --- | --- |
@@ -11,6 +11,7 @@
 | `sankey` | Call-depth flow diagram | OTLP traces | Conserves flow across stages; missing parents/cycles enter a named `residual` bucket |
 | `flame` | CPU or trace hierarchy flame graph | Folded stacks or OTLP traces | Declared sample type, floor, and exact sample count checked against input |
 | `agent_run` | Multi-turn agent execution timeline | Agent logs / spans | TTFT ticks, permission-wait segments, and disclosed pricing with excluded unpriced models |
+| `token_burn` | Turn-by-turn stacked token volumes & cumulative USD spend | Agent logs / spans | Stacked `cache_read`, `cache_creation`, `input`, and `output` volumes with disclosed unpriced models |
 | `agent_state` | Live worker status cards (`ACTIVE` / `WAITING`) | Agent state JSON | Refuses empty `agent`, `doing`, or `why` fields; renders explicit `waiting_on` blockers |
 | `stat` | Single-metric KPI card | OTLP traces | Only `p50`, `p95`, `p99`, `count`, `rate`, `error_ratio`, or `last` — never average duration |
 
@@ -32,6 +33,10 @@ The incident template composes four complementary panels under a data-derived he
 Displays each turn's token counts and cost alongside model calls (with TTFT markers inside bars), tool executions (with permission-wait lead segments), retries/errors, and nested subagents up to 512 levels deep.
 
 ![Agent run diagram](media/agent-run.png)
+
+## Token burn (`token_burn`)
+
+Renders turn-by-turn stacked token volumes (`cache_read`, `cache_creation`, `input`, and `output`) overlaid with cumulative USD spend via `telorama agent <session> --burn`, MCP renders, or the Sandbox `Token Burn` toggle.
 
 ## Agent state (`agent_state`)
 

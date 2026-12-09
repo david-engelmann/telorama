@@ -4,7 +4,7 @@ All notable changes to `telorama` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and all five workspace crates (`telorama`, `telorama-mcp`, `telorama-scene`, `telorama-ingest`, and `telorama-svg`) version in lockstep according to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.0.0 - 2026-12-09
 
 ### Added
 

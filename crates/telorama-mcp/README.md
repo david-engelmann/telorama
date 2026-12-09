@@ -1,6 +1,6 @@
 # telorama-mcp
 
-The MCP server of the telorama visualization engine, speaking JSON-RPC over standard input and output. A host connects it once and its tools validate a scene spec, summarize a trace export, adapt a session, build a session frame stream, compose an incident scene, and render a scene.
+The MCP server of the telorama visualization engine, speaking JSON-RPC over standard input and output. A host connects it once and its tools validate a scene spec, summarize a trace export, adapt a session, build a session frame stream, compose an incident scene, discover local sessions (`discover_sessions`, `inspect_latest_session`), compare telemetry (`diff_telemetry`), and render a scene (including `token_burn` views).
 
 A render returns short text a model can read, structured figures drawn from the same workings as the picture, and the picture itself for hosts that can show the interactive view, an MCP App built on the stable SEP-1865 contract. The frame stream tool hands the view every frame, and the view steps through them by replacement. One further tool exists only for that view and fetches the detail behind a single panel, so drilling down costs the model no context.
 

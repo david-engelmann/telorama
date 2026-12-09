@@ -6,9 +6,9 @@ branding:
 
 inputs:
   version:
-    description: "telorama release version tag without leading 'v' (e.g. 0.8.0)"
+    description: "telorama release version tag without leading 'v' (e.g. 1.0.0)"
     required: false
-    default: "0.8.0"
+    default: "1.0.0"
   input:
     description: "Path to a single OTLP trace JSON, folded profile, or agent session file (used with telorama share)"
     required: false
