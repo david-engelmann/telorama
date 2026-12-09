@@ -8,6 +8,17 @@ An AI agent describes the diagram it wants in a small, versioned JSON document c
 
 ![How telorama works](media/how-it-works.svg)
 
+## Install in seconds
+
+```sh
+# Prebuilt release binaries (Linux & macOS, verifies SHA256SUMS)
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/telorama/main/install.sh | sh
+
+# Or via cargo-binstall / crates.io
+cargo binstall telorama telorama-mcp
+cargo install telorama telorama-mcp --locked
+```
+
 ## Two readers, one truth
 
 Observability MCP servers stop at raw data and deeplinks to a vendor UI. Generic chart MCP servers wrap a JavaScript library and return static images without OpenTelemetry semantics. `telorama` puts one shared truth layer behind both readers:
