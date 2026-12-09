@@ -1,12 +1,15 @@
 //! The telorama command line tool.
 //!
 //! Covers both schema-backed scene authoring (`inspect`, `validate`,
-//! `render`, `render-html`, `schema`) and zero-config one-liner commands
+//! `render`, `render-html`, `schema`), local session discovery
+//! (`sessions`, `mcp-config`), and zero-config one-liner commands
 //! (`trace`, `map`, `sankey`, `heatmap`, `profile`, `agent`, `incident`,
 //! `session`, `frames`) across OTLP traces, folded profiles, and six
 //! agent session formats (`claude_code`, `codex`, `claude_code_jsonl`,
 //! `codex_jsonl`, `genai`, `openinference`, or `auto`).
 
+use std::io::Read;
+use std::path::Path;
 use std::process::ExitCode;
 
 fn usage() -> &'static str {
@@ -14,19 +17,22 @@ fn usage() -> &'static str {
         "telorama ",
         env!("CARGO_PKG_VERSION"),
         " — deterministic OpenTelemetry visualization engine\n\n",
-        "Zero-config commands:\n",
-        "  telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
-        "  telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
-        "  telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
-        "  telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]\n",
-        "  telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type <type>] [--theme light|dark] [--html]\n",
-        "  telorama agent <session-file> [--spans <spans.json>] [--dialect <dialect>] --out <out.svg|out.html> [--theme light|dark] [--html] [--frames]\n",
-        "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html>] [--html]\n\n",
+        "Zero-config commands (--out defaults to stdout; use --out - for stdout):\n",
+        "  telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
+        "  telorama map <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
+        "  telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
+        "  telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
+        "  telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]\n",
+        "  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]\n",
+        "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]\n\n",
+        "Discovery & setup:\n",
+        "  telorama sessions [--limit <N>] [--dir <path>] [--json]\n",
+        "  telorama mcp-config [claude-code|claude-desktop|codex|cursor]\n\n",
         "Scene & session pipeline:\n",
         "  telorama inspect <traces.json>\n",
         "  telorama validate <scene.json>\n",
-        "  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg>\n",
-        "  telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html>\n",
+        "  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg|->\n",
+        "  telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html|->\n",
         "  telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]\n",
         "  telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]\n",
         "  telorama schema\n\n",
@@ -63,8 +69,8 @@ fn parse_theme_str(raw: &str) -> Result<telorama_scene::Theme, String> {
     }
 }
 
-fn wants_html(out_path: &str, html_flag: bool) -> bool {
-    html_flag || out_path.ends_with(".html") || out_path.ends_with(".htm")
+fn wants_html(out_path: Option<&str>, html_flag: bool) -> bool {
+    html_flag || out_path.is_some_and(|p| p != "-" && (p.ends_with(".html") || p.ends_with(".htm")))
 }
 
 /// The combined span set for a command that takes traces and a
@@ -233,11 +239,11 @@ fn parse_session(
 fn write_rendered_scene(
     scene: &telorama_scene::Scene,
     data: &telorama_svg::SceneData<'_>,
-    out_path: &str,
+    out_path: Option<&str>,
     html: bool,
 ) -> Result<String, String> {
     let svg = telorama_svg::render_scene_with_data(scene, data).map_err(|e| e.to_string())?;
-    let out_text = if html {
+    let mut out_text = if html {
         telorama_svg::standalone_html_themed(
             &scene.title,
             &svg,
@@ -246,13 +252,23 @@ fn write_rendered_scene(
     } else {
         svg
     };
-    std::fs::write(out_path, &out_text).map_err(|e| format!("cannot write {out_path}: {e}"))?;
-    Ok(format!(
-        "wrote {} ({} bytes, fnv1a64 {})\n",
-        out_path,
-        out_text.len(),
-        telorama_scene::content_hash(out_text.as_bytes())
-    ))
+    match out_path {
+        None | Some("-") => {
+            if !out_text.ends_with('\n') {
+                out_text.push('\n');
+            }
+            Ok(out_text)
+        }
+        Some(path) => {
+            std::fs::write(path, &out_text).map_err(|e| format!("cannot write {path}: {e}"))?;
+            Ok(format!(
+                "wrote {} ({} bytes, fnv1a64 {})\n",
+                path,
+                out_text.len(),
+                telorama_scene::content_hash(out_text.as_bytes())
+            ))
+        }
+    }
 }
 
 const RENDER_FLAGS: [&str; 9] = [
@@ -336,7 +352,7 @@ fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
     write_rendered_scene(
         &scene,
         &data,
-        out_path,
+        Some(out_path),
         html || has_bool_flag(args, "--html"),
     )
 }
@@ -394,8 +410,8 @@ fn cmd_incident(args: &[String]) -> Result<String, String> {
             agent_state: &[],
             findings: &findings,
         };
-        let is_html = wants_html(render_path, has_bool_flag(args, "--html"));
-        let _ = write_rendered_scene(&scene, &data, render_path, is_html)?;
+        let is_html = wants_html(Some(render_path), has_bool_flag(args, "--html"));
+        let _ = write_rendered_scene(&scene, &data, Some(render_path), is_html)?;
     }
     Ok(text)
 }
@@ -506,6 +522,144 @@ fn cmd_session(args: &[String]) -> Result<String, String> {
     Ok(out)
 }
 
+fn probe_file_dialect(path: &Path) -> Option<&'static str> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut buf = vec![0u8; 64 * 1024];
+    let n = file.read(&mut buf).ok()?;
+    buf.truncate(n);
+    let text = String::from_utf8_lossy(&buf);
+    telorama_ingest::detect_session_dialect(Some(&text), None).ok()
+}
+
+fn resolve_sessions(dir: Option<&str>) -> Result<Vec<telorama_ingest::LocalSession>, String> {
+    if let Some(dir_path) = dir {
+        let root = Path::new(dir_path);
+        if !root.is_dir() {
+            return Err(format!("session directory not found: {dir_path}"));
+        }
+        let mut sessions = telorama_ingest::discover_local_sessions(&[
+            telorama_ingest::LocalSessionRoot {
+                kind: telorama_ingest::SessionSourceKind::ClaudeCode,
+                path: root.to_path_buf(),
+            },
+            telorama_ingest::LocalSessionRoot {
+                kind: telorama_ingest::SessionSourceKind::Codex,
+                path: root.to_path_buf(),
+            },
+        ]);
+        sessions.retain_mut(|session| match probe_file_dialect(&session.path) {
+            Some("claude_code_jsonl") => {
+                session.dialect = "claude_code_jsonl".to_string();
+                session.source = telorama_ingest::SessionSourceKind::ClaudeCode;
+                true
+            }
+            Some("codex_jsonl") => {
+                session.dialect = "codex_jsonl".to_string();
+                session.source = telorama_ingest::SessionSourceKind::Codex;
+                true
+            }
+            _ => false,
+        });
+        return Ok(sessions);
+    }
+    Ok(telorama_ingest::discover_local_sessions(
+        &telorama_ingest::default_session_roots(),
+    ))
+}
+
+fn fmt_bytes(bytes: u64) -> String {
+    if bytes >= 1024 * 1024 {
+        format!("{:.1} MiB", bytes as f64 / (1024.0 * 1024.0))
+    } else if bytes >= 1024 {
+        format!("{:.1} KiB", bytes as f64 / 1024.0)
+    } else {
+        format!("{bytes} B")
+    }
+}
+
+fn cmd_sessions(args: &[String]) -> Result<String, String> {
+    check_allowed_flags(args, "sessions", &["--limit", "--dir"], &["--json"])?;
+    let limit = match flag(args, "--limit")? {
+        Some(raw) => raw
+            .parse::<usize>()
+            .map_err(|_| format!("invalid --limit value {raw:?}: expected non-negative integer"))?,
+        None => 10,
+    };
+    let mut sessions = resolve_sessions(flag(args, "--dir")?)?;
+    if limit > 0 && sessions.len() > limit {
+        sessions.truncate(limit);
+    }
+    if has_bool_flag(args, "--json") {
+        let mut out = serde_json::to_string_pretty(&sessions).map_err(|e| e.to_string())?;
+        out.push('\n');
+        return Ok(out);
+    }
+    if sessions.is_empty() {
+        return Ok("no local agent sessions found\n".to_string());
+    }
+    let mut out = String::new();
+    for (idx, s) in sessions.iter().enumerate() {
+        let modified = if s.modified_unix_secs > 0 {
+            telorama_svg::fmt_time_ms(
+                i64::try_from(s.modified_unix_secs)
+                    .unwrap_or(0)
+                    .saturating_mul(1000),
+            )
+        } else {
+            "unknown time".to_string()
+        };
+        let proj = s
+            .project
+            .as_deref()
+            .map(|p| format!(" [{p}]"))
+            .unwrap_or_default();
+        out.push_str(&format!(
+            "{:>2}. {:<11} {:>8}  {}  {}{}\n    {}\n",
+            idx + 1,
+            s.source.label(),
+            fmt_bytes(s.size_bytes),
+            modified,
+            s.session_id,
+            proj,
+            s.path.display()
+        ));
+    }
+    Ok(out)
+}
+
+fn mcp_server_json() -> String {
+    serde_json::to_string_pretty(&serde_json::json!({
+        "mcpServers": {
+            "telorama": {
+                "command": "telorama-mcp"
+            }
+        }
+    }))
+    .expect("static JSON must serialize")
+}
+
+fn cmd_mcp_config(args: &[String]) -> Result<String, String> {
+    if args.len() > 1 {
+        return Err(format!("expected at most one client target\n{}", usage()));
+    }
+    let codex_toml = "[mcp_servers.telorama]\ncommand = \"telorama-mcp\"\n";
+    let server_json = mcp_server_json();
+    match args.first().map(|s| s.as_str()) {
+        Some("claude-code") => Ok(format!(
+            "# CLI registration\nclaude mcp add telorama -- telorama-mcp\n\n# Or commit .mcp.json in your project root\n{server_json}\n"
+        )),
+        Some("claude-desktop") | Some("cursor") => Ok(format!("{server_json}\n")),
+        Some("codex") => Ok(codex_toml.to_string()),
+        None => Ok(format!(
+            "=== Claude Code ===\nclaude mcp add telorama -- telorama-mcp\n# Or commit .mcp.json:\n{server_json}\n\n=== Claude Desktop (~/.config/claude/claude_desktop_config.json or ~/Library/Application Support/Claude/claude_desktop_config.json) ===\n{server_json}\n\n=== Cursor (~/.cursor/mcp.json or .cursor/mcp.json) ===\n{server_json}\n\n=== Codex (~/.codex/config.toml) ===\n{codex_toml}"
+        )),
+        Some(other) => Err(format!(
+            "unknown mcp-config client {other:?}: expected claude-code, claude-desktop, codex, or cursor\n{}",
+            usage()
+        )),
+    }
+}
+
 #[derive(Clone, Copy)]
 enum TraceKind {
     Trace,
@@ -515,14 +669,12 @@ enum TraceKind {
 }
 
 fn cmd_trace_oneliner(kind: TraceKind, args: &[String]) -> Result<String, String> {
-    let Some(input_path) = args.first() else {
+    let Some(input_path) = args.first().filter(|a| !a.starts_with('-')) else {
         return Err(format!("missing trace file path\n{}", usage()));
     };
     let rest = &args[1..];
     check_allowed_flags(rest, "trace command", &["--out", "--theme"], &["--html"])?;
-    let Some(out_path) = flag(rest, "--out")? else {
-        return Err(format!("missing --out <file>\n{}", usage()));
-    };
+    let out_path = flag(rest, "--out")?;
     let theme = match flag(rest, "--theme")? {
         Some(raw) => parse_theme_str(raw)?,
         None => telorama_scene::Theme::Light,
@@ -552,7 +704,7 @@ fn cmd_trace_oneliner(kind: TraceKind, args: &[String]) -> Result<String, String
 }
 
 fn cmd_profile(args: &[String]) -> Result<String, String> {
-    let Some(input_path) = args.first() else {
+    let Some(input_path) = args.first().filter(|a| !a.starts_with('-')) else {
         return Err(format!("missing profile file path\n{}", usage()));
     };
     let rest = &args[1..];
@@ -562,9 +714,7 @@ fn cmd_profile(args: &[String]) -> Result<String, String> {
         &["--out", "--theme", "--sample-type"],
         &["--html"],
     )?;
-    let Some(out_path) = flag(rest, "--out")? else {
-        return Err(format!("profile needs --out <file>\n{}", usage()));
-    };
+    let out_path = flag(rest, "--out")?;
     let theme = match flag(rest, "--theme")? {
         Some(raw) => parse_theme_str(raw)?,
         None => telorama_scene::Theme::Light,
@@ -589,19 +739,44 @@ fn cmd_profile(args: &[String]) -> Result<String, String> {
 }
 
 fn cmd_agent(args: &[String]) -> Result<String, String> {
-    let Some(input_path) = args.first() else {
-        return Err(format!("missing session file path\n{}", usage()));
+    let (positional_path, rest): (Option<&str>, &[String]) = match args.first() {
+        Some(first) if !first.starts_with('-') => (Some(first.as_str()), &args[1..]),
+        _ => (None, args),
     };
-    let rest = &args[1..];
     check_allowed_flags(
         rest,
         "agent",
-        &["--spans", "--dialect", "--out", "--theme"],
-        &["--html", "--frames"],
+        &["--spans", "--dialect", "--out", "--theme", "--dir"],
+        &["--html", "--frames", "--latest"],
     )?;
-    let Some(out_path) = flag(rest, "--out")? else {
-        return Err(format!("agent needs --out <file>\n{}", usage()));
+    let use_latest = has_bool_flag(rest, "--latest");
+    if positional_path.is_some() && use_latest {
+        return Err(format!(
+            "pass either <session-file> or --latest, not both\n{}",
+            usage()
+        ));
+    }
+    let dir_flag = flag(rest, "--dir")?;
+    if dir_flag.is_some() && !use_latest {
+        return Err("--dir requires --latest".to_string());
+    }
+    let resolved_path: String = match (positional_path, use_latest) {
+        (Some(p), false) => p.to_string(),
+        (None, true) => {
+            let latest = resolve_sessions(dir_flag)?.into_iter().next().ok_or_else(|| {
+                "no local agent sessions found (run `telorama sessions` to inspect scanned roots or pass a file path)".to_string()
+            })?;
+            latest.path.to_string_lossy().into_owned()
+        }
+        _ => {
+            return Err(format!(
+                "missing session file path (or pass --latest)\n{}",
+                usage()
+            ));
+        }
     };
+    let input_path = resolved_path.as_str();
+    let out_path = flag(rest, "--out")?;
     let theme = match flag(rest, "--theme")? {
         Some(raw) => parse_theme_str(raw)?,
         None => telorama_scene::Theme::Light,
@@ -644,13 +819,18 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
             ));
         }
         let doc = build_framebook_html(&run.session_id, theme, frames.len(), &book);
-        std::fs::write(out_path, &doc).map_err(|e| format!("cannot write {out_path}: {e}"))?;
-        return Ok(format!(
-            "wrote {} frames ({} bytes, fnv1a64 {})\n",
-            frames.len(),
-            doc.len(),
-            telorama_scene::content_hash(doc.as_bytes())
-        ));
+        return match out_path {
+            None | Some("-") => Ok(doc),
+            Some(path) => {
+                std::fs::write(path, &doc).map_err(|e| format!("cannot write {path}: {e}"))?;
+                Ok(format!(
+                    "wrote {} frames ({} bytes, fnv1a64 {})\n",
+                    frames.len(),
+                    doc.len(),
+                    telorama_scene::content_hash(doc.as_bytes())
+                ))
+            }
+        };
     }
     let scene = telorama_scene::agent_scene(&run, "telorama-cli", theme)?;
     let findings = telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
@@ -692,6 +872,8 @@ fn run() -> Result<String, String> {
         Some("heatmap") => cmd_trace_oneliner(TraceKind::Heatmap, &args[1..]),
         Some("profile") => cmd_profile(&args[1..]),
         Some("agent") => cmd_agent(&args[1..]),
+        Some("sessions") => cmd_sessions(&args[1..]),
+        Some("mcp-config") => cmd_mcp_config(&args[1..]),
         Some("schema") if args.len() == 1 => Ok(telorama_scene::scene_schema_text()),
         _ => Err(usage().to_string()),
     }

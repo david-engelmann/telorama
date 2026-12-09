@@ -4,7 +4,11 @@
 
 ## Quick configuration (`.mcp.json`)
 
-Install `telorama-mcp` (`cargo install telorama-mcp`) and register it in any MCP-capable host:
+Install `telorama-mcp` (`cargo install telorama-mcp` or `cargo binstall telorama-mcp`) and print client config snippets with `telorama mcp-config [claude-code|claude-desktop|codex|cursor]`:
+
+```sh
+telorama mcp-config claude-desktop
+```
 
 ```json
 {

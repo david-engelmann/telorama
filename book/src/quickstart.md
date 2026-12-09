@@ -12,15 +12,17 @@ cargo install telorama telorama-mcp --locked
 
 ## Zero-config one-liners
 
-You do not need to write a scene JSON spec to start investigating telemetry:
+Discover your local Claude Code / Codex sessions or render any trace or profile directly — `--out` writes to a file or streams straight to stdout when omitted:
 
 ```sh
+telorama sessions
+telorama agent --latest --html > session.html
 telorama trace tests/fixtures/otel-demo-checkout.json --out trace.svg
 telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
 telorama sankey tests/fixtures/otel-demo-checkout.json --out sankey.svg
 telorama heatmap tests/fixtures/otel-demo-checkout.json --out heatmap.svg
 telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
-telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
+telorama agent tests/fixtures/agents/claude-code-native.jsonl > run.svg
 ```
 
 ## First run from a clone

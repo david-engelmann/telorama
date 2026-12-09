@@ -881,3 +881,75 @@ fn zero_config_agent_autodetects_native_jsonl_and_builds_frames() {
     assert!(html.contains("Frame 2 of 2"));
     assert!(!html.to_lowercase().contains("<script"));
 }
+
+#[test]
+fn sessions_latest_stdout_and_mcp_config_work() {
+    let traces = workspace_file("tests/fixtures/otel-demo-checkout.json");
+    let svg_stdout = telorama(&["trace", traces.to_str().unwrap()]);
+    assert!(
+        svg_stdout.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&svg_stdout.stderr)
+    );
+    let svg_text = String::from_utf8(svg_stdout.stdout).unwrap();
+    assert!(svg_text.contains("<svg "), "{svg_text}");
+
+    let base = std::env::temp_dir().join(format!("telorama-cli-sessions-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(&base).unwrap();
+    let cc_src = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let cx_src = workspace_file("tests/fixtures/agents/codex-rollout-native.jsonl");
+    std::fs::copy(&cc_src, base.join("claude-demo.jsonl")).unwrap();
+    std::fs::copy(&cx_src, base.join("rollout-codex-demo.jsonl")).unwrap();
+
+    let listed = telorama(&["sessions", "--dir", base.to_str().unwrap(), "--json"]);
+    assert!(
+        listed.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&listed.stderr)
+    );
+    let parsed: serde_json::Value = serde_json::from_slice(&listed.stdout).unwrap();
+    let rows = parsed.as_array().expect("sessions array");
+    assert_eq!(rows.len(), 2, "expected 2 discovered sessions: {rows:?}");
+
+    let table = telorama(&["sessions", "--dir", base.to_str().unwrap(), "--limit", "1"]);
+    assert!(table.status.success());
+    let table_text = String::from_utf8(table.stdout).unwrap();
+    assert!(table_text.contains(" 1."), "{table_text}");
+    assert_eq!(table_text.lines().count(), 2, "{table_text}");
+
+    let latest_html = telorama(&[
+        "agent",
+        "--latest",
+        "--dir",
+        base.to_str().unwrap(),
+        "--html",
+    ]);
+    assert!(
+        latest_html.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&latest_html.stderr)
+    );
+    let html_text = String::from_utf8(latest_html.stdout).unwrap();
+    assert!(html_text.contains("<!DOCTYPE html>"));
+    assert!(html_text.contains("<svg "));
+    assert!(!html_text.to_lowercase().contains("<script"));
+
+    for client in ["claude-desktop", "cursor"] {
+        let cfg = telorama(&["mcp-config", client]);
+        assert!(cfg.status.success());
+        let doc: serde_json::Value = serde_json::from_slice(&cfg.stdout).unwrap();
+        assert_eq!(doc["mcpServers"]["telorama"]["command"], "telorama-mcp");
+    }
+    let codex_cfg = telorama(&["mcp-config", "codex"]);
+    assert!(codex_cfg.status.success());
+    let codex_text = String::from_utf8(codex_cfg.stdout).unwrap();
+    assert!(codex_text.contains("[mcp_servers.telorama]"));
+
+    let cc_cfg = telorama(&["mcp-config", "claude-code"]);
+    assert!(cc_cfg.status.success());
+    let cc_text = String::from_utf8(cc_cfg.stdout).unwrap();
+    assert!(cc_text.contains("claude mcp add telorama -- telorama-mcp"));
+
+    let _ = std::fs::remove_dir_all(&base);
+}

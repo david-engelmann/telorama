@@ -1,6 +1,6 @@
 # telorama
 
-The command line tool of the telorama visualization engine. It reads a scene spec plus the data its panels name and writes an SVG image or standalone HTML document, checks specs against schema and honesty rules, summarizes trace exports, and provides zero-config one-liners (`trace`, `map`, `sankey`, `heatmap`, `profile`, `agent`, and `incident`) across OTLP exports, folded CPU profiles, and native Claude Code / Codex JSONL session transcripts.
+The command line tool of the telorama visualization engine. It discovers local Claude Code / Codex sessions (`sessions`, `agent --latest`), prints client setup snippets (`mcp-config`), checks specs against schema and honesty rules, summarizes trace exports, and provides zero-config one-liners (`trace`, `map`, `sankey`, `heatmap`, `profile`, `agent`, and `incident`) with file output or stdout piping across OTLP exports, folded CPU profiles, and native JSONL transcripts.
 
 Install prebuilt binaries from [GitHub Releases](https://github.com/david-engelmann/telorama/releases) (or `cargo binstall telorama` / `cargo install telorama`). The same engine runs as an MCP server from the `telorama-mcp` crate, packaged for Claude Code, Codex, and Cursor together with the `telorama` skill.
 

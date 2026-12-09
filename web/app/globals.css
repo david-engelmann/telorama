@@ -155,7 +155,36 @@ main {
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.tabs-group,
+.studio-links {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  align-items: center;
+}
+
+.ext-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.ext-link:hover {
+  color: var(--accent);
+  border-color: var(--line);
+}
+
+.shortcut-hint {
+  color: var(--band-muted);
 }
 
 .tab {

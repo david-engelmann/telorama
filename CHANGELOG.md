@@ -10,11 +10,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **Zero-config one-liner CLI commands**: `telorama trace`, `map`, `sankey`, `heatmap`, `profile`, and `agent` automatically validate, derive, rank findings, and emit deterministic SVG or standalone zero-script HTML without hand-authoring a scene JSON spec first.
-- **Native session transcript ingest & auto-detection**: Native `claude_code_jsonl` (`~/.claude/projects/*/*.jsonl`) and `codex_jsonl` (`~/.codex/sessions/**/rollout-*.jsonl`) parsers alongside OTLP Claude Code, OTLP Codex, GenAI, and OpenInference adapters, with `--dialect auto` detection across CLI and MCP tools.
-- **CLI polish**: `--theme light|dark`, `--html`, `--version` / `-V`, `--help` / `-h`, and themed static framebooks.
+- **Zero-config one-liner CLI commands, stdout piping & session discovery**: `telorama sessions`, `telorama agent --latest`, `telorama mcp-config`, and zero-config `trace`, `map`, `sankey`, `heatmap`, `profile`, and `agent` commands validate, derive, rank findings, and write deterministic SVG/HTML to `--out` or stream directly to stdout without hand-authoring a scene JSON spec first.
+- **Native session transcript ingest & auto-detection**: Native `claude_code_jsonl` (`~/.claude/projects/*/*.jsonl`), `codex_jsonl` (`~/.codex/sessions/**/rollout-*.jsonl`), and bounded local session discovery (`default_session_roots`, `discover_local_sessions`) alongside OTLP Claude Code, OTLP Codex, GenAI, and OpenInference adapters, with `--dialect auto` detection across CLI and MCP tools.
+- **CLI polish**: `--theme light|dark`, `--html`, `--out -` / stdout piping, `--version` / `-V`, `--help` / `-h`, and themed static framebooks.
 - **Interactive MCP Apps view (`ui://telorama/scene`)**: Download SVG button, findings evidence & exemplar chips, clickable panel drill-down pills calling `scene_panel_detail`, zoom/fit controls, and keyboard frame scrubbing.
-- **Verdict Studio & Showcase**: Dual-theme `Auto` / `Light` / `Dark` CSS Static Gallery, 9-chapter mdBook Handbook deployed to GitHub Pages, interactive Verdict Studio (`web/`), brand SVG lockups, high-DPI media captures, and `assets/social-card.png`.
+- **Verdict Studio & Showcase**: Dual-theme `Auto` / `Light` / `Dark` CSS Static Gallery, 9-chapter mdBook Handbook deployed to GitHub Pages, interactive Verdict Studio (`web/` with `Copy SVG`, URL `#hash` deep-linking, `t` theme shortcut, and cross-site navigation), brand SVG lockups, high-DPI media captures, and `assets/social-card.png`.
 - **Multi-client plugin packaging & distribution**: Root `.claude-plugin/`, `.codex-plugin/`, and `.cursor-plugin/` manifests backed by `skills/telorama/SKILL.md`, `install.sh` with `SHA256SUMS` verification, `cargo-binstall` metadata, `deny.toml`, multi-OS CI (`ubuntu`, `macos`, `windows`), HOL plugin security scan, and cross-platform `release.yml`.
 
 ### Changed
