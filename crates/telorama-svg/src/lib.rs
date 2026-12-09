@@ -1312,6 +1312,327 @@ fn fmt_tick(nanos: i64, step: u8) -> String {
     }
 }
 
+fn finding_color(kind: &str, palette: &Palette) -> &'static str {
+    match kind {
+        "errors" | "thrash" => palette.error,
+        "latency" => palette.service[1],
+        "fanout" => palette.service[4],
+        "wait" => palette.service[0],
+        "cost" => palette.service[2],
+        "cache" => palette.service[5],
+        _ => palette.accent,
+    }
+}
+
+fn draw_callout_pill(
+    prims: &mut Vec<Prim>,
+    palette: &Palette,
+    x: f64,
+    y: f64,
+    rank: usize,
+    fill: &str,
+) {
+    prims.push(Prim::RoundedRect {
+        x,
+        y,
+        w: 22.0,
+        h: 15.0,
+        rx: 7.5,
+        fill: fill.to_string(),
+        opacity: None,
+        stroke: None,
+    });
+    prims.push(Prim::Text {
+        x: x + 11.0,
+        y: y + 10.8,
+        size: 9.5,
+        fill: palette.background.to_string(),
+        bold: true,
+        mono: true,
+        anchor: "middle",
+        content: format!("#{rank}"),
+    });
+}
+
+struct RibbonCard {
+    label: &'static str,
+    value: String,
+    sub: String,
+    value_color: &'static str,
+}
+
+fn draw_scene_kpi_ribbon(prims: &mut Vec<Prim>, palette: &Palette, data: &SceneData, y: &mut f64) {
+    let has_spans = !data.spans.is_empty();
+    let active_run = data.agent_run.filter(|r| !r.turns.is_empty());
+    if !has_spans && active_run.is_none() {
+        return;
+    }
+
+    let cards: [RibbonCard; 4] = if has_spans {
+        let mut durations: Vec<i64> = data.spans.iter().map(Span::duration_nanos).collect();
+        let p50 = percentile_nanos(&durations, 50).unwrap_or(0);
+        let p95 = percentile_nanos(&durations, 95).unwrap_or(0);
+        let p99 = percentile_nanos(&durations, 99).unwrap_or(0);
+        durations.sort_unstable();
+        let max_dur = durations.last().copied().unwrap_or(0);
+        let err_count = data.spans.iter().filter(|s| s.is_error).count();
+        let span_count = data.spans.len();
+        let err_ratio = err_count as f64 / span_count.max(1) as f64;
+        let svc_count = data
+            .spans
+            .iter()
+            .map(|s| s.service.as_str())
+            .collect::<std::collections::BTreeSet<_>>()
+            .len();
+        let trace_count = data
+            .spans
+            .iter()
+            .map(|s| s.trace_id.as_str())
+            .collect::<std::collections::BTreeSet<_>>()
+            .len();
+        let svc_word = if svc_count == 1 {
+            "service"
+        } else {
+            "services"
+        };
+        let trace_word = if trace_count == 1 { "trace" } else { "traces" };
+
+        let card4 = if let Some(run) = active_run {
+            let cost = run
+                .turns
+                .iter()
+                .fold(0.0f64, |acc, t| add_costs(acc, t.cost_usd.max(0.0)));
+            let turn_word = if run.turns.len() == 1 {
+                "turn"
+            } else {
+                "turns"
+            };
+            RibbonCard {
+                label: "AGENT SPEND",
+                value: if cost == 0.0
+                    && run
+                        .pricing
+                        .as_ref()
+                        .is_some_and(|p| !p.unpriced_models.is_empty())
+                {
+                    "unpriced".to_string()
+                } else {
+                    format!("${cost:.4}")
+                },
+                sub: format!("{} {turn_word}", run.turns.len()),
+                value_color: palette.ink,
+            }
+        } else if let Some(lat) = data.findings.iter().find(|f| f.kind == "latency") {
+            let self_time = lat
+                .evidence
+                .iter()
+                .find(|e| e.label == "self_time")
+                .map(|e| e.value.clone())
+                .unwrap_or_else(|| fmt_duration(max_dur));
+            RibbonCard {
+                label: "TOP SELF TIME",
+                value: self_time,
+                sub: lat.subject.clone(),
+                value_color: palette.ink,
+            }
+        } else {
+            RibbonCard {
+                label: "LONGEST SPAN",
+                value: fmt_duration(max_dur),
+                sub: format!("across {span_count} spans"),
+                value_color: palette.ink,
+            }
+        };
+
+        [
+            RibbonCard {
+                label: "WINDOW P95",
+                value: fmt_duration(p95),
+                sub: format!("p50 {} · p99 {}", fmt_duration(p50), fmt_duration(p99)),
+                value_color: palette.ink,
+            },
+            RibbonCard {
+                label: "ERROR RATE",
+                value: format_ratio(err_ratio),
+                sub: format!("{err_count} / {span_count} spans"),
+                value_color: if err_count > 0 {
+                    palette.error
+                } else {
+                    palette.service[2]
+                },
+            },
+            RibbonCard {
+                label: "TOPOLOGY",
+                value: format!("{svc_count} {svc_word}"),
+                sub: format!("{trace_count} {trace_word}"),
+                value_color: palette.ink,
+            },
+            card4,
+        ]
+    } else {
+        let run = active_run.expect("guarded above");
+        let cost = run
+            .turns
+            .iter()
+            .fold(0.0f64, |acc, t| add_costs(acc, t.cost_usd.max(0.0)));
+        let input: u64 = run
+            .turns
+            .iter()
+            .fold(0u64, |acc, t| acc.saturating_add(t.input_tokens));
+        let cache_read: u64 = run
+            .turns
+            .iter()
+            .fold(0u64, |acc, t| acc.saturating_add(t.cache_read_tokens));
+        let cache_creation: u64 = run
+            .turns
+            .iter()
+            .fold(0u64, |acc, t| acc.saturating_add(t.cache_creation_tokens));
+        let prompt = input
+            .saturating_add(cache_read)
+            .saturating_add(cache_creation);
+        let hit_ratio = if prompt > 0 {
+            cache_read as f64 / prompt as f64
+        } else {
+            0.0
+        };
+        let min_start = run
+            .turns
+            .iter()
+            .map(|t| t.start_unix_nano)
+            .min()
+            .unwrap_or(0);
+        let max_end = run.turns.iter().map(|t| t.end_unix_nano).max().unwrap_or(0);
+        let wall_nanos = max_end.saturating_sub(min_start).max(0);
+        let mut model_calls: u64 = 0;
+        let mut tool_calls: u64 = 0;
+        let mut tool_errors: u64 = 0;
+        let mut total_wait: i64 = 0;
+        for turn in &run.turns {
+            AgentStep::walk(&turn.steps, &mut |step| match step {
+                AgentStep::ModelCall(_) => model_calls += 1,
+                AgentStep::ToolCall(tc) => {
+                    tool_calls += 1;
+                    if tc.is_error {
+                        tool_errors += 1;
+                    }
+                    total_wait = total_wait.saturating_add(tc.wait_nanos.max(0));
+                }
+                AgentStep::Subagent(_) => {}
+            });
+        }
+        let turn_word = if run.turns.len() == 1 {
+            "turn"
+        } else {
+            "turns"
+        };
+        let spend_val = if cost == 0.0
+            && run
+                .pricing
+                .as_ref()
+                .is_some_and(|p| !p.unpriced_models.is_empty())
+        {
+            "unpriced".to_string()
+        } else {
+            format!("${cost:.4}")
+        };
+        let cache_flag = data.findings.iter().any(|f| f.kind == "cache");
+        [
+            RibbonCard {
+                label: "SESSION SPEND",
+                value: spend_val,
+                sub: format!("{} {turn_word}", run.turns.len()),
+                value_color: palette.ink,
+            },
+            RibbonCard {
+                label: "CACHE HIT",
+                value: format_ratio(hit_ratio),
+                sub: format!(
+                    "{} read / {} in",
+                    format_compact_tokens(cache_read),
+                    format_compact_tokens(input)
+                ),
+                value_color: if cache_flag {
+                    palette.error
+                } else if hit_ratio >= 0.5 {
+                    palette.service[2]
+                } else {
+                    palette.ink
+                },
+            },
+            RibbonCard {
+                label: "WALL TIME",
+                value: fmt_duration(wall_nanos),
+                sub: if total_wait > 0 {
+                    format!("{} perm wait", fmt_duration(total_wait))
+                } else {
+                    format!("{model_calls} model · {tool_calls} tool")
+                },
+                value_color: palette.ink,
+            },
+            RibbonCard {
+                label: "TOOL ERRORS",
+                value: tool_errors.to_string(),
+                sub: format!("of {tool_calls} tool calls"),
+                value_color: if tool_errors > 0 {
+                    palette.error
+                } else {
+                    palette.service[2]
+                },
+            },
+        ]
+    };
+
+    *y += 6.0;
+    let gap = 12.0;
+    let total_w = WIDTH - 2.0 * MARGIN;
+    let card_w = (total_w - 3.0 * gap) / 4.0;
+    let card_h = 56.0;
+    for (idx, card) in cards.iter().enumerate() {
+        let x = MARGIN + idx as f64 * (card_w + gap);
+        prims.push(Prim::RoundedRect {
+            x,
+            y: *y,
+            w: card_w,
+            h: card_h,
+            rx: 6.0,
+            fill: palette.card.to_string(),
+            opacity: None,
+            stroke: Some((palette.border.to_string(), 1.0)),
+        });
+        text(
+            prims,
+            x + 12.0,
+            *y + 16.0,
+            9.5,
+            palette.muted,
+            true,
+            false,
+            card.label,
+        );
+        text(
+            prims,
+            x + 12.0,
+            *y + 35.0,
+            14.5,
+            card.value_color,
+            true,
+            true,
+            truncate_label(&card.value, 22),
+        );
+        text(
+            prims,
+            x + 12.0,
+            *y + 49.0,
+            10.0,
+            palette.muted,
+            false,
+            false,
+            truncate_label(&card.sub, 30),
+        );
+    }
+    *y += card_h + 6.0;
+}
+
 // The waterfall renderer takes the scene, its data, its two highlight
 // switches, the color map, and the shared layout cursor: one call, one
 // panel, so the count lint is allowed here.
@@ -1322,6 +1643,7 @@ fn render_waterfall(
     data_id: &str,
     highlight_path: bool,
     highlight_errors: bool,
+    findings: &[Finding],
     colors: &BTreeMap<String, String>,
     prims: &mut Vec<Prim>,
     palette: &Palette,
@@ -1498,6 +1820,24 @@ fn render_waterfall(
                 false,
                 "· error",
             );
+        }
+        let mut pill_idx = 0usize;
+        for f in findings {
+            if matches!(f.kind.as_str(), "errors" | "latency" | "fanout")
+                && f.exemplars.first().is_some_and(|id| id == &span.span_id)
+                && pill_idx < 2
+            {
+                let px = WIDTH - MARGIN - 26.0 - (pill_idx as f64 * 26.0);
+                draw_callout_pill(
+                    prims,
+                    palette,
+                    px,
+                    *y + 3.5,
+                    f.rank,
+                    finding_color(&f.kind, palette),
+                );
+                pill_idx += 1;
+            }
         }
         *y += row_h;
     }
@@ -2309,6 +2649,24 @@ fn render_agent_run(
                 fmt_cost(turn.cost_usd)
             ),
         );
+        let mut pill_idx = 0usize;
+        for f in data.findings {
+            if matches!(f.kind.as_str(), "wait" | "cost" | "thrash" | "cache")
+                && f.exemplars.iter().any(|ex| ex == &turn.prompt_id)
+                && pill_idx < 3
+            {
+                let px = WIDTH - MARGIN - 26.0 - (pill_idx as f64 * 26.0);
+                draw_callout_pill(
+                    prims,
+                    palette,
+                    px,
+                    *y + 2.5,
+                    f.rank,
+                    finding_color(&f.kind, palette),
+                );
+                pill_idx += 1;
+            }
+        }
         *y += 25.0;
         for step in &turn.steps {
             layout_agent_step(prims, palette, step, 0, from_nano, window_nano, y);
@@ -2658,10 +3016,12 @@ fn render_sankey(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn render_service_map(
     scene: &Scene,
     spans: &[Span],
     panel: &Panel,
+    findings: &[Finding],
     colors: &BTreeMap<String, String>,
     prims: &mut Vec<Prim>,
     palette: &Palette,
@@ -2876,6 +3236,26 @@ fn render_service_map(
             anchor: "start",
             content: truncate_label(&sub_text, (((box_w - 18.0).max(0.0) / 5.5) as usize).max(4)),
         });
+        if box_w >= 64.0 {
+            let mut pill_idx = 0usize;
+            for f in findings {
+                if matches!(f.kind.as_str(), "errors" | "fanout")
+                    && f.subject == node.service
+                    && pill_idx < 2
+                {
+                    let px = bx + box_w - 24.0 - (pill_idx as f64 * 25.0);
+                    draw_callout_pill(
+                        prims,
+                        palette,
+                        px,
+                        by - 7.0,
+                        f.rank,
+                        finding_color(&f.kind, palette),
+                    );
+                    pill_idx += 1;
+                }
+            }
+        }
     }
     // Edge label pills drawn last so no edge line crosses over text.
     for label in &edge_labels {
@@ -3840,6 +4220,7 @@ pub fn render_scene_html(scene: &Scene, data: &SceneData) -> Result<String, Rend
 /// generating question, so the picture carries its own evidence.
 pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String, RenderError> {
     let spans = data.spans;
+    let findings = data.findings;
     let palette = palette_for(scene.theme);
     let colors = service_colors_for(spans, &palette);
     let mut prims: Vec<Prim> = Vec::new();
@@ -3883,6 +4264,8 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
     );
     y += 14.0;
 
+    draw_scene_kpi_ribbon(&mut prims, &palette, data, &mut y);
+
     // The investigation strip. Ranked findings sit inside a tinted
     // card directly under the headline so the first thing a reader
     // sees is where to look, with the evidence stated on each line.
@@ -3921,32 +4304,26 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
             "Look here first".to_string(),
         );
         let mut fy = strip_top + 38.0;
+        let stmt_budget = ((WIDTH - 2.0 * MARGIN - 52.0) / 5.9) as usize;
         for finding in data.findings {
-            let dot_color = match finding.kind.as_str() {
-                "errors" | "thrash" => palette.error,
-                "latency" => palette.service[1],
-                "fanout" => palette.service[4],
-                "wait" => palette.service[0],
-                "cost" => palette.service[2],
-                "cache" => palette.service[5],
-                _ => palette.accent,
-            };
-            prims.push(Prim::Circle {
-                cx: MARGIN + 18.0,
-                cy: fy - 3.5,
-                r: 3.5,
-                fill: dot_color.to_string(),
-                stroke: None,
-            });
+            let pill_color = finding_color(&finding.kind, &palette);
+            draw_callout_pill(
+                &mut prims,
+                &palette,
+                MARGIN + 12.0,
+                fy - 11.5,
+                finding.rank,
+                pill_color,
+            );
             text(
                 &mut prims,
-                MARGIN + 28.0,
+                MARGIN + 40.0,
                 fy,
                 11.0,
                 palette.ink,
                 false,
                 false,
-                format!("{} · {}", finding.rank, finding.statement),
+                truncate_label(&finding.statement, stmt_budget),
             );
             fy += 18.0;
         }
@@ -4002,6 +4379,7 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
                 data,
                 *highlight_critical_path,
                 *highlight_errors,
+                findings,
                 &colors,
                 &mut prims,
                 &palette,
@@ -4015,9 +4393,16 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
                 render_heatmap(scene, spans, panel, &mut prims, &palette, &mut y)?
             }
             Panel::Flame { .. } => render_flame(scene, data, panel, &mut prims, &palette, &mut y)?,
-            Panel::ServiceMap { .. } => {
-                render_service_map(scene, spans, panel, &colors, &mut prims, &palette, &mut y)?
-            }
+            Panel::ServiceMap { .. } => render_service_map(
+                scene,
+                spans,
+                panel,
+                data.findings,
+                &colors,
+                &mut prims,
+                &palette,
+                &mut y,
+            )?,
             Panel::Sankey { .. } => {
                 render_sankey(scene, spans, panel, &colors, &mut prims, &palette, &mut y)?
             }

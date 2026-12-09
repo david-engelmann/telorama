@@ -51,10 +51,11 @@ Four sequential waves taking `telorama` from its `v0.8.0` public release to `v1.
 - Expanded `investigate()` in `telorama-scene` with deterministic, exemplar-backed `fanout` (downstream N+1 call bursts), `thrash` (consecutive failing tool retry streaks), and `cache` (prompt-cache miss ratio & uncached input burn) findings.
 - Added the `token_burn` panel family across `telorama-scene`, `telorama-svg`, `telorama-mcp`, CLI (`telorama agent --burn`), and the Verdict Studio WASM sandbox (`Agent Run` | `Token Burn`), visualizing turn-by-turn stacked token consumption and cumulative USD spend.
 
-### Wave 3 (Planned): Editorial SVG Elevation & `telorama share`
+### Wave 3 (Completed): Editorial SVG Elevation & `telorama share`
 
-- Add a crisp 4-card executive KPI ribbon above `Look here first` and direct `#1` / `#2` visual callout pills anchored to offending bars, nodes, and steps in `telorama-svg` (`INV-75` / `INV-76` preserved).
-- Add `telorama share` emitting deterministic light/dark SVGs and copy-pasteable GitHub PR Markdown cards, followed by a coordinated visual refresh of all showcase media and `social-card.png`.
+- Elevated `telorama-svg` with a 4-card executive KPI header ribbon (`WINDOW P95`, `ERROR RATE`, `TOPOLOGY`, `TOP SELF TIME` / `AGENT SPEND`, or `SESSION SPEND`, `CACHE HIT`, `WALL TIME`, `TOOL ERRORS` on agent runs) and crisp numbered `#1` / `#2` finding callout pills anchored directly onto offending waterfall rows, service-map cards, and turn headers while preserving contrast floors (`INV-75`) and light/dark structural parity (`INV-76`).
+- Added `telorama share <input> --out <dir>` emitting paired `scene-light.svg`, `scene-dark.svg`, standalone zero-script `scene.html`, and a paste-ready GitHub PR `summary.md` (`<picture>` dark/light switcher, KPI table, and collapsible findings with exemplars).
+- Refreshed all 34 golden SVGs, `docs/gallery.html`, `web/data/record.json`, and 2x Retina showcase PNGs under `docs/media/`.
 
 ### Wave 4 (Planned): Autonomous MCP Discovery, Ecosystem CI & `v1.0.0`
 

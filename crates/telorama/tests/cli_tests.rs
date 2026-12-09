@@ -1022,3 +1022,61 @@ fn agent_burn_and_diff_commands_work_and_gate_regressions() {
 
     let _ = std::fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn share_command_writes_light_dark_svgs_html_and_pr_markdown() {
+    let tmp = std::env::temp_dir().join(format!("telorama-share-cli-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+
+    let trace_dir = tmp.join("trace-bundle");
+    let traces = workspace_file("tests/fixtures/otel-demo-checkout.json");
+    let out = telorama(&[
+        "share",
+        traces.to_str().unwrap(),
+        "--out",
+        trace_dir.to_str().unwrap(),
+        "--base-url",
+        "https://example.test/pr-42",
+    ]);
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+
+    let light = std::fs::read_to_string(trace_dir.join("scene-light.svg")).unwrap();
+    let dark = std::fs::read_to_string(trace_dir.join("scene-dark.svg")).unwrap();
+    let html = std::fs::read_to_string(trace_dir.join("scene.html")).unwrap();
+    let md = std::fs::read_to_string(trace_dir.join("summary.md")).unwrap();
+
+    assert!(light.contains("<svg "));
+    assert!(dark.contains("<svg "));
+    assert_ne!(light, dark);
+    assert!(html.starts_with("<!DOCTYPE html>"));
+    assert!(!html.contains("<script"));
+    assert!(md.contains("<picture>"));
+    assert!(md.contains("https://example.test/pr-42/scene-dark.svg"));
+    assert!(md.contains("https://example.test/pr-42/scene-light.svg"));
+    assert!(md.contains("Look here first"));
+
+    let session_dir = tmp.join("session-bundle");
+    let claude = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let s_out = telorama(&[
+        "share",
+        claude.to_str().unwrap(),
+        "--mode",
+        "token_burn",
+        "--out",
+        session_dir.to_str().unwrap(),
+    ]);
+    assert!(
+        s_out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&s_out.stderr)
+    );
+    let s_md = std::fs::read_to_string(session_dir.join("summary.md")).unwrap();
+    assert!(s_md.contains("./scene-dark.svg"));
+    assert!(s_md.contains("| Dialect | Turns | Spend | Cache hit | Wall time | Tool errors |"));
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}

@@ -1,71 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="471" viewBox="0 0 960 471" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="539" viewBox="0 0 960 539" role="img">
 <title>Claude Code session run</title>
 <desc>One retry, one permission wait, and a subagent across two turns</desc>
-<rect x="0" y="0" width="960" height="471" fill="#FFFFFF"/>
+<rect x="0" y="0" width="960" height="539" fill="#FFFFFF"/>
 <rect x="0" y="0" width="960" height="4" fill="#0072B2"/>
 <text x="24" y="34" font-family="system-ui, sans-serif" font-size="20" fill="#1A1A1A" text-anchor="start" font-weight="700">One retry, one permission wait, and a subagent across two turns</text>
 <text x="24" y="54" font-family="system-ui, sans-serif" font-size="12" fill="#5A5A5A" text-anchor="start">Claude Code session run</text>
-<text x="24" y="86" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Agent run</text>
-<rect x="24" y="94" width="10" height="10" rx="2" fill="#0072B2"/>
-<text x="38" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Model</text>
-<rect x="83" y="94" width="10" height="10" rx="2" fill="#009E73"/>
-<text x="97" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Tool</text>
-<rect x="135.8" y="94" width="10" height="10" rx="2" fill="#BBBBBB"/>
-<text x="149.8" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Permission wait</text>
-<rect x="256.8" y="94" width="10" height="10" rx="2" fill="#E69F00"/>
-<text x="270.8" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Subagent</text>
-<rect x="334.4" y="94" width="10" height="10" rx="2" fill="#D55E00"/>
-<text x="348.4" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Error</text>
-<line x1="200" y1="124" x2="746" y2="124" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="200" y1="124" x2="200" y2="128" stroke="#CCCCCC" stroke-width="1"/>
-<text x="200" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
-<line x1="336.5" y1="124" x2="336.5" y2="128" stroke="#CCCCCC" stroke-width="1"/>
-<text x="336.5" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">10 s</text>
-<line x1="473" y1="124" x2="473" y2="128" stroke="#CCCCCC" stroke-width="1"/>
-<text x="473" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">20 s</text>
-<line x1="609.5" y1="124" x2="609.5" y2="128" stroke="#CCCCCC" stroke-width="1"/>
-<text x="609.5" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">30 s</text>
-<line x1="746" y1="124" x2="746" y2="128" stroke="#CCCCCC" stroke-width="1"/>
-<text x="746" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">40 s</text>
-<rect x="24" y="142" width="912" height="20" rx="4" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="0.75"/>
-<text x="32" y="156" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">Turn 1 · 3000 in · 750 out · 11200 cache read · $0.027</text>
-<text x="24" y="178.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
-<rect x="200" y="167" width="54.6" height="13" rx="3" fill="#0072B2"/>
-<line x1="210.92" y1="168.5" x2="210.92" y2="178.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="260.6" y="178.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">4 s · ttft 800 ms</text>
-<text x="24" y="198.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">tool Bash</text>
-<rect x="268.25" y="187" width="16.38" height="13" rx="3" fill="#BBBBBB"/>
-<rect x="284.63" y="187" width="10.92" height="13" rx="3" fill="#009E73"/>
-<text x="301.55" y="198.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">2 s · waited 1.2 s on permission · decision accept</text>
-<text x="24" y="218.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
-<rect x="295.55" y="207" width="68.25" height="13" rx="3" fill="#0072B2"/>
-<line x1="303.74" y1="208.5" x2="303.74" y2="218.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="369.8" y="218.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">5 s · ttft 600 ms</text>
-<rect x="24" y="233" width="912" height="20" rx="4" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="0.75"/>
-<text x="32" y="247" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">Turn 2 · 3000 in · 580 out · 7000 cache read · $0.016</text>
-<text x="24" y="269.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
-<rect x="473" y="258" width="20.47" height="13" rx="3" fill="#0072B2"/>
-<text x="499.47" y="269.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
-<text x="533.72" y="269.5" font-family="system-ui, sans-serif" font-size="11" fill="#D55E00" text-anchor="start" font-weight="700">· error</text>
-<text x="24" y="289.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
-<rect x="493.47" y="278" width="61.43" height="13" rx="3" fill="#0072B2"/>
-<line x1="503.03" y1="279.5" x2="503.03" y2="289.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="560.9" y="289.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">4.5 s · ttft 700 ms · 2 attempts</text>
-<text x="24" y="309.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">tool Edit</text>
-<rect x="561.72" y="298" width="13.65" height="13" rx="3" fill="#009E73"/>
-<text x="581.38" y="309.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1 s · decision accept</text>
-<text x="24" y="329.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">subagent agent-7</text>
-<rect x="582.2" y="318" width="40.95" height="13" rx="3" fill="#E69F00"/>
-<text x="629.15" y="329.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">3 s</text>
-<text x="38" y="349.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-haiku-4-5</text>
-<rect x="582.2" y="338" width="40.95" height="13" rx="3" fill="#0072B2"/>
-<line x1="589.03" y1="339.5" x2="589.03" y2="349.5" stroke="#FFFFFF" stroke-width="1.5"/>
-<text x="629.15" y="349.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">3 s · ttft 500 ms</text>
-<text x="24" y="376" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Session sess-2026-1116-demo · 2 turns · 6000 in · 1330 out · 18200 cache read · $0.043</text>
-<text x="24" y="391" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Coverage · 11 log events · 6 spans read · 2 spans merged · waits and subagents come from spans, tokens and cost from logs</text>
-<line x1="24" y1="411" x2="936" y2="411" stroke="#CCCCCC" stroke-width="1"/>
-<text x="24" y="427" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Window 2026-11-16T15:00:00Z to 2026-11-16T15:00:40Z</text>
-<text x="24" y="442" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data session · claude_code_session · query claude code session sess-2026-1116-demo otlp logs and spans export · unsampled</text>
-<text x="24" y="457" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Generated by agent · Question: What did the agent do in this session, and what did it cost?</text>
+<rect x="24" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="36" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">SESSION SPEND</text>
+<text x="36" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#1A1A1A" text-anchor="start" font-weight="700">$0.0430</text>
+<text x="36" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">2 turns</text>
+<rect x="255" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="267" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">CACHE HIT</text>
+<text x="267" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#009E73" text-anchor="start" font-weight="700">74.3%</text>
+<text x="267" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">18.2k read / 6.0k in</text>
+<rect x="486" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="498" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">WALL TIME</text>
+<text x="498" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#1A1A1A" text-anchor="start" font-weight="700">31 s</text>
+<text x="498" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1.2 s perm wait</text>
+<rect x="717" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="729" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">TOOL ERRORS</text>
+<text x="729" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#009E73" text-anchor="start" font-weight="700">0</text>
+<text x="729" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">of 2 tool calls</text>
+<text x="24" y="154" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Agent run</text>
+<rect x="24" y="162" width="10" height="10" rx="2" fill="#0072B2"/>
+<text x="38" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Model</text>
+<rect x="83" y="162" width="10" height="10" rx="2" fill="#009E73"/>
+<text x="97" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Tool</text>
+<rect x="135.8" y="162" width="10" height="10" rx="2" fill="#BBBBBB"/>
+<text x="149.8" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Permission wait</text>
+<rect x="256.8" y="162" width="10" height="10" rx="2" fill="#E69F00"/>
+<text x="270.8" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Subagent</text>
+<rect x="334.4" y="162" width="10" height="10" rx="2" fill="#D55E00"/>
+<text x="348.4" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">Error</text>
+<line x1="200" y1="192" x2="746" y2="192" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="200" y1="192" x2="200" y2="196" stroke="#CCCCCC" stroke-width="1"/>
+<text x="200" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
+<line x1="336.5" y1="192" x2="336.5" y2="196" stroke="#CCCCCC" stroke-width="1"/>
+<text x="336.5" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">10 s</text>
+<line x1="473" y1="192" x2="473" y2="196" stroke="#CCCCCC" stroke-width="1"/>
+<text x="473" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">20 s</text>
+<line x1="609.5" y1="192" x2="609.5" y2="196" stroke="#CCCCCC" stroke-width="1"/>
+<text x="609.5" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">30 s</text>
+<line x1="746" y1="192" x2="746" y2="196" stroke="#CCCCCC" stroke-width="1"/>
+<text x="746" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">40 s</text>
+<rect x="24" y="210" width="912" height="20" rx="4" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="0.75"/>
+<text x="32" y="224" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">Turn 1 · 3000 in · 750 out · 11200 cache read · $0.027</text>
+<text x="24" y="246.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
+<rect x="200" y="235" width="54.6" height="13" rx="3" fill="#0072B2"/>
+<line x1="210.92" y1="236.5" x2="210.92" y2="246.5" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="260.6" y="246.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">4 s · ttft 800 ms</text>
+<text x="24" y="266.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">tool Bash</text>
+<rect x="268.25" y="255" width="16.38" height="13" rx="3" fill="#BBBBBB"/>
+<rect x="284.63" y="255" width="10.92" height="13" rx="3" fill="#009E73"/>
+<text x="301.55" y="266.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">2 s · waited 1.2 s on permission · decision accept</text>
+<text x="24" y="286.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
+<rect x="295.55" y="275" width="68.25" height="13" rx="3" fill="#0072B2"/>
+<line x1="303.74" y1="276.5" x2="303.74" y2="286.5" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="369.8" y="286.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">5 s · ttft 600 ms</text>
+<rect x="24" y="301" width="912" height="20" rx="4" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="0.75"/>
+<text x="32" y="315" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">Turn 2 · 3000 in · 580 out · 7000 cache read · $0.016</text>
+<text x="24" y="337.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
+<rect x="473" y="326" width="20.47" height="13" rx="3" fill="#0072B2"/>
+<text x="499.47" y="337.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1.5 s</text>
+<text x="533.72" y="337.5" font-family="system-ui, sans-serif" font-size="11" fill="#D55E00" text-anchor="start" font-weight="700">· error</text>
+<text x="24" y="357.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-sonnet-4-5</text>
+<rect x="493.47" y="346" width="61.43" height="13" rx="3" fill="#0072B2"/>
+<line x1="503.03" y1="347.5" x2="503.03" y2="357.5" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="560.9" y="357.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">4.5 s · ttft 700 ms · 2 attempts</text>
+<text x="24" y="377.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">tool Edit</text>
+<rect x="561.72" y="366" width="13.65" height="13" rx="3" fill="#009E73"/>
+<text x="581.38" y="377.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1 s · decision accept</text>
+<text x="24" y="397.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">subagent agent-7</text>
+<rect x="582.2" y="386" width="40.95" height="13" rx="3" fill="#E69F00"/>
+<text x="629.15" y="397.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">3 s</text>
+<text x="38" y="417.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">model claude-haiku-4-5</text>
+<rect x="582.2" y="406" width="40.95" height="13" rx="3" fill="#0072B2"/>
+<line x1="589.03" y1="407.5" x2="589.03" y2="417.5" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="629.15" y="417.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">3 s · ttft 500 ms</text>
+<text x="24" y="444" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Session sess-2026-1116-demo · 2 turns · 6000 in · 1330 out · 18200 cache read · $0.043</text>
+<text x="24" y="459" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Coverage · 11 log events · 6 spans read · 2 spans merged · waits and subagents come from spans, tokens and cost from logs</text>
+<line x1="24" y1="479" x2="936" y2="479" stroke="#CCCCCC" stroke-width="1"/>
+<text x="24" y="495" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Window 2026-11-16T15:00:00Z to 2026-11-16T15:00:40Z</text>
+<text x="24" y="510" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data session · claude_code_session · query claude code session sess-2026-1116-demo otlp logs and spans export · unsampled</text>
+<text x="24" y="525" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Generated by agent · Question: What did the agent do in this session, and what did it cost?</text>
 </svg>

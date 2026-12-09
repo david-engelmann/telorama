@@ -1,90 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="633" viewBox="0 0 960 633" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="701" viewBox="0 0 960 701" role="img">
 <title>Checkout service map</title>
 <desc>Checkout fans out to six services, and the email send fails</desc>
-<rect x="0" y="0" width="960" height="633" fill="#121212"/>
+<rect x="0" y="0" width="960" height="701" fill="#121212"/>
 <rect x="0" y="0" width="960" height="4" fill="#4DA3D8"/>
 <text x="24" y="34" font-family="system-ui, sans-serif" font-size="20" fill="#EDEDED" text-anchor="start" font-weight="700">Checkout fans out to six services, and the email send fails</text>
 <text x="24" y="54" font-family="system-ui, sans-serif" font-size="12" fill="#A3A3A3" text-anchor="start">Checkout service map</text>
-<text x="24" y="86" font-family="system-ui, sans-serif" font-size="14" fill="#EDEDED" text-anchor="start" font-weight="700">Service map</text>
-<path d="M 568 119 C 661.5 119, 661.5 119, 755 119" fill="none" stroke="#9A9A9A" stroke-width="4"/>
-<polygon points="760,119 754,115.5 754,122.5" fill="#9A9A9A"/>
-<path d="M 568 119 C 661.5 119, 661.5 173, 755 173" fill="none" stroke="#D55E00" stroke-width="4"/>
-<polygon points="760,173 754,169.5 754,176.5" fill="#D55E00"/>
-<path d="M 568 119 C 661.5 119, 661.5 227, 755 227" fill="none" stroke="#9A9A9A" stroke-width="4"/>
-<polygon points="760,227 754,223.5 754,230.5" fill="#9A9A9A"/>
-<path d="M 568 119 C 661.5 119, 661.5 281, 755 281" fill="none" stroke="#9A9A9A" stroke-width="4"/>
-<polygon points="760,281 754,277.5 754,284.5" fill="#9A9A9A"/>
-<path d="M 568 119 C 661.5 119, 661.5 335, 755 335" fill="none" stroke="#9A9A9A" stroke-width="4"/>
-<polygon points="760,335 754,331.5 754,338.5" fill="#9A9A9A"/>
-<path d="M 568 119 C 661.5 119, 661.5 389, 755 389" fill="none" stroke="#9A9A9A" stroke-width="4"/>
-<polygon points="760,389 754,385.5 754,392.5" fill="#9A9A9A"/>
-<path d="M 200 119 C 293.5 119, 293.5 119, 387 119" fill="none" stroke="#9A9A9A" stroke-width="4"/>
-<polygon points="392,119 386,115.5 386,122.5" fill="#9A9A9A"/>
-<rect x="392" y="100" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="393" y="101" width="5" height="36" rx="2.5" fill="#4DA3D8"/>
-<text x="404" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">checkout</text>
-<text x="404" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="100" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="761" y="101" width="5" height="36" rx="2.5" fill="#E69F00"/>
-<text x="772" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">currency</text>
-<text x="772" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="154" width="176" height="38" rx="6" fill="#1A1D21" stroke="#EE8434" stroke-width="1.5"/>
-<rect x="761" y="155" width="5" height="36" rx="2.5" fill="#2FBF8F"/>
-<text x="772" y="170" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">email</text>
-<text x="772" y="184" font-family="system-ui, sans-serif" font-size="10" fill="#EE8434" text-anchor="start" font-weight="700">1 call · 1 error</text>
-<rect x="24" y="100" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="25" y="101" width="5" height="36" rx="2.5" fill="#EE8434"/>
-<text x="36" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">frontend</text>
-<text x="36" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="208" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="761" y="209" width="5" height="36" rx="2.5" fill="#56B4E9"/>
-<text x="772" y="224" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">inventory</text>
-<text x="772" y="238" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="262" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="761" y="263" width="5" height="36" rx="2.5" fill="#CC79A7"/>
-<text x="772" y="278" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">payment</text>
-<text x="772" y="292" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="316" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="761" y="317" width="5" height="36" rx="2.5" fill="#F0E442"/>
-<text x="772" y="332" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">product-catalog</text>
-<text x="772" y="346" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="370" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
-<rect x="761" y="371" width="5" height="36" rx="2.5" fill="#BDBDBD"/>
-<text x="772" y="386" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">shipping</text>
-<text x="772" y="400" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
-<rect x="269.05" y="111" width="114.6" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
-<text x="326.35" y="122.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 390 ms</text>
-<rect x="639.75" y="111" width="109.2" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
-<text x="694.35" y="122.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 20 ms</text>
-<rect x="639.75" y="154.67" width="109.2" height="16" rx="4" fill="#121212" stroke="#EE8434" stroke-width="0.85"/>
-<text x="694.35" y="166.17" font-family="system-ui, sans-serif" font-size="9.5" fill="#EE8434" text-anchor="middle" font-weight="700">1 call · p99 13 ms</text>
-<rect x="639.75" y="198.34" width="109.2" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
-<text x="694.35" y="209.84" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 80 ms</text>
-<rect x="637.05" y="242.01" width="114.6" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
-<text x="694.35" y="253.51" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 170 ms</text>
-<rect x="639.75" y="285.68" width="109.2" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
-<text x="694.35" y="297.18" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 40 ms</text>
-<rect x="637.05" y="329.35" width="114.6" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
-<text x="694.35" y="340.85" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 110 ms</text>
-<circle cx="28" cy="436.5" r="3.5" fill="#4DA3D8"/>
-<text x="37" y="440" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">checkout · 1 call · 0 errors (0.0%) · p50 390 ms · p99 390 ms</text>
-<circle cx="28" cy="452.5" r="3.5" fill="#E69F00"/>
-<text x="37" y="456" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">currency · 1 call · 0 errors (0.0%) · p50 20 ms · p99 20 ms</text>
-<circle cx="28" cy="468.5" r="3.5" fill="#2FBF8F"/>
-<text x="37" y="472" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">email · 1 call · 1 error (100.0%) · p50 13 ms · p99 13 ms</text>
-<circle cx="28" cy="484.5" r="3.5" fill="#EE8434"/>
-<text x="37" y="488" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">frontend · 1 call · 0 errors (0.0%) · p50 420 ms · p99 420 ms</text>
-<circle cx="28" cy="500.5" r="3.5" fill="#56B4E9"/>
-<text x="37" y="504" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">inventory · 1 call · 0 errors (0.0%) · p50 80 ms · p99 80 ms</text>
-<circle cx="28" cy="516.5" r="3.5" fill="#CC79A7"/>
-<text x="37" y="520" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">payment · 1 call · 0 errors (0.0%) · p50 170 ms · p99 170 ms</text>
-<circle cx="28" cy="532.5" r="3.5" fill="#F0E442"/>
-<text x="37" y="536" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">product-catalog · 1 call · 0 errors (0.0%) · p50 40 ms · p99 40 ms</text>
-<circle cx="28" cy="548.5" r="3.5" fill="#BDBDBD"/>
-<text x="37" y="552" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">shipping · 1 call · 0 errors (0.0%) · p50 110 ms · p99 110 ms</text>
-<line x1="24" y1="573" x2="936" y2="573" stroke="#3A3A3A" stroke-width="1"/>
-<text x="24" y="589" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Window 2026-11-16T14:30:00Z to 2026-11-16T14:30:01Z</text>
-<text x="24" y="604" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Data trace · otlp_file · trace 4bf92f3577b34da6a3ce929d0e0e4736 · sampling unknown</text>
-<text x="24" y="619" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Generated by agent · Question: How does the checkout request fan out across services?</text>
+<rect x="24" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="36" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">WINDOW P95</text>
+<text x="36" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EDEDED" text-anchor="start" font-weight="700">420 ms</text>
+<text x="36" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">p50 110 ms · p99 420 ms</text>
+<rect x="255" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="267" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">ERROR RATE</text>
+<text x="267" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EE8434" text-anchor="start" font-weight="700">11.1%</text>
+<text x="267" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 / 9 spans</text>
+<rect x="486" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="498" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">TOPOLOGY</text>
+<text x="498" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EDEDED" text-anchor="start" font-weight="700">8 services</text>
+<text x="498" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 trace</text>
+<rect x="717" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="729" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">LONGEST SPAN</text>
+<text x="729" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EDEDED" text-anchor="start" font-weight="700">420 ms</text>
+<text x="729" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">across 9 spans</text>
+<text x="24" y="154" font-family="system-ui, sans-serif" font-size="14" fill="#EDEDED" text-anchor="start" font-weight="700">Service map</text>
+<path d="M 568 187 C 661.5 187, 661.5 187, 755 187" fill="none" stroke="#9A9A9A" stroke-width="4"/>
+<polygon points="760,187 754,183.5 754,190.5" fill="#9A9A9A"/>
+<path d="M 568 187 C 661.5 187, 661.5 241, 755 241" fill="none" stroke="#D55E00" stroke-width="4"/>
+<polygon points="760,241 754,237.5 754,244.5" fill="#D55E00"/>
+<path d="M 568 187 C 661.5 187, 661.5 295, 755 295" fill="none" stroke="#9A9A9A" stroke-width="4"/>
+<polygon points="760,295 754,291.5 754,298.5" fill="#9A9A9A"/>
+<path d="M 568 187 C 661.5 187, 661.5 349, 755 349" fill="none" stroke="#9A9A9A" stroke-width="4"/>
+<polygon points="760,349 754,345.5 754,352.5" fill="#9A9A9A"/>
+<path d="M 568 187 C 661.5 187, 661.5 403, 755 403" fill="none" stroke="#9A9A9A" stroke-width="4"/>
+<polygon points="760,403 754,399.5 754,406.5" fill="#9A9A9A"/>
+<path d="M 568 187 C 661.5 187, 661.5 457, 755 457" fill="none" stroke="#9A9A9A" stroke-width="4"/>
+<polygon points="760,457 754,453.5 754,460.5" fill="#9A9A9A"/>
+<path d="M 200 187 C 293.5 187, 293.5 187, 387 187" fill="none" stroke="#9A9A9A" stroke-width="4"/>
+<polygon points="392,187 386,183.5 386,190.5" fill="#9A9A9A"/>
+<rect x="392" y="168" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="393" y="169" width="5" height="36" rx="2.5" fill="#4DA3D8"/>
+<text x="404" y="184" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">checkout</text>
+<text x="404" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="168" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="761" y="169" width="5" height="36" rx="2.5" fill="#E69F00"/>
+<text x="772" y="184" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">currency</text>
+<text x="772" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="222" width="176" height="38" rx="6" fill="#1A1D21" stroke="#EE8434" stroke-width="1.5"/>
+<rect x="761" y="223" width="5" height="36" rx="2.5" fill="#2FBF8F"/>
+<text x="772" y="238" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">email</text>
+<text x="772" y="252" font-family="system-ui, sans-serif" font-size="10" fill="#EE8434" text-anchor="start" font-weight="700">1 call · 1 error</text>
+<rect x="24" y="168" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="25" y="169" width="5" height="36" rx="2.5" fill="#EE8434"/>
+<text x="36" y="184" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">frontend</text>
+<text x="36" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="276" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="761" y="277" width="5" height="36" rx="2.5" fill="#56B4E9"/>
+<text x="772" y="292" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">inventory</text>
+<text x="772" y="306" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="330" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="761" y="331" width="5" height="36" rx="2.5" fill="#CC79A7"/>
+<text x="772" y="346" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">payment</text>
+<text x="772" y="360" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="384" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="761" y="385" width="5" height="36" rx="2.5" fill="#F0E442"/>
+<text x="772" y="400" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">product-catalog</text>
+<text x="772" y="414" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="438" width="176" height="38" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<rect x="761" y="439" width="5" height="36" rx="2.5" fill="#BDBDBD"/>
+<text x="772" y="454" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">shipping</text>
+<text x="772" y="468" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 call · 0 errors</text>
+<rect x="269.05" y="179" width="114.6" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
+<text x="326.35" y="190.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 390 ms</text>
+<rect x="639.75" y="179" width="109.2" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
+<text x="694.35" y="190.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 20 ms</text>
+<rect x="639.75" y="222.67" width="109.2" height="16" rx="4" fill="#121212" stroke="#EE8434" stroke-width="0.85"/>
+<text x="694.35" y="234.17" font-family="system-ui, sans-serif" font-size="9.5" fill="#EE8434" text-anchor="middle" font-weight="700">1 call · p99 13 ms</text>
+<rect x="639.75" y="266.34" width="109.2" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
+<text x="694.35" y="277.84" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 80 ms</text>
+<rect x="637.05" y="310.01" width="114.6" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
+<text x="694.35" y="321.51" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 170 ms</text>
+<rect x="639.75" y="353.68" width="109.2" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
+<text x="694.35" y="365.18" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 40 ms</text>
+<rect x="637.05" y="397.35" width="114.6" height="16" rx="4" fill="#121212" stroke="#30353D" stroke-width="0.85"/>
+<text x="694.35" y="408.85" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="middle">1 call · p99 110 ms</text>
+<circle cx="28" cy="504.5" r="3.5" fill="#4DA3D8"/>
+<text x="37" y="508" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">checkout · 1 call · 0 errors (0.0%) · p50 390 ms · p99 390 ms</text>
+<circle cx="28" cy="520.5" r="3.5" fill="#E69F00"/>
+<text x="37" y="524" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">currency · 1 call · 0 errors (0.0%) · p50 20 ms · p99 20 ms</text>
+<circle cx="28" cy="536.5" r="3.5" fill="#2FBF8F"/>
+<text x="37" y="540" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">email · 1 call · 1 error (100.0%) · p50 13 ms · p99 13 ms</text>
+<circle cx="28" cy="552.5" r="3.5" fill="#EE8434"/>
+<text x="37" y="556" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">frontend · 1 call · 0 errors (0.0%) · p50 420 ms · p99 420 ms</text>
+<circle cx="28" cy="568.5" r="3.5" fill="#56B4E9"/>
+<text x="37" y="572" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">inventory · 1 call · 0 errors (0.0%) · p50 80 ms · p99 80 ms</text>
+<circle cx="28" cy="584.5" r="3.5" fill="#CC79A7"/>
+<text x="37" y="588" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">payment · 1 call · 0 errors (0.0%) · p50 170 ms · p99 170 ms</text>
+<circle cx="28" cy="600.5" r="3.5" fill="#F0E442"/>
+<text x="37" y="604" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">product-catalog · 1 call · 0 errors (0.0%) · p50 40 ms · p99 40 ms</text>
+<circle cx="28" cy="616.5" r="3.5" fill="#BDBDBD"/>
+<text x="37" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">shipping · 1 call · 0 errors (0.0%) · p50 110 ms · p99 110 ms</text>
+<line x1="24" y1="641" x2="936" y2="641" stroke="#3A3A3A" stroke-width="1"/>
+<text x="24" y="657" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Window 2026-11-16T14:30:00Z to 2026-11-16T14:30:01Z</text>
+<text x="24" y="672" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Data trace · otlp_file · trace 4bf92f3577b34da6a3ce929d0e0e4736 · sampling unknown</text>
+<text x="24" y="687" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Generated by agent · Question: How does the checkout request fan out across services?</text>
 </svg>
