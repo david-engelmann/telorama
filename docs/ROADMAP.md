@@ -1,6 +1,6 @@
 # The telorama roadmap
 
-telorama is an OpenTelemetry-native, embed-first visualization engine across five crates (`telorama-scene`, `telorama-ingest`, `telorama-svg`, `telorama`, and `telorama-mcp`, now at `1.0.0`). It validates agent-authored scene specs (and zero-config CLI compositions) against honesty rules, derives critical paths, RED summaries, heatmaps, conserved Sankey flows, flame graphs, and ranked findings deterministically, and renders bespoke SVG and MCP Apps views across six agent telemetry formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, and `openinference`).
+telorama is an OpenTelemetry-native, embed-first visualization engine across five crates (`telorama-scene`, `telorama-ingest`, `telorama-svg`, `telorama`, and `telorama-mcp`, now at `1.0.1`). It validates agent-authored scene specs (and zero-config CLI compositions) against honesty rules, derives critical paths, RED summaries, heatmaps, conserved Sankey flows, flame graphs, and ranked findings deterministically, and renders bespoke SVG and MCP Apps views across six agent telemetry formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, and `openinference`).
 
 This page records the six-slice launch-readiness programme taking `telorama` to `0.8.0` without violating any scope fence: no datastore, no query language, no dashboard editor, no alerting, and no hosted renderer.
 

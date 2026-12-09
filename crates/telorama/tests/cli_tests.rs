@@ -299,6 +299,8 @@ fn plugin_packaging_is_wellformed() {
         ".claude-plugin/plugin.json",
         ".codex-plugin/plugin.json",
         ".cursor-plugin/plugin.json",
+        "plugin.json",
+        "gemini-extension.json",
     ] {
         let text = std::fs::read_to_string(workspace_file(manifest_rel))
             .unwrap_or_else(|e| panic!("{manifest_rel} must read: {e}"));
@@ -306,7 +308,7 @@ fn plugin_packaging_is_wellformed() {
             serde_json::from_str(&text).unwrap_or_else(|e| panic!("{manifest_rel} parse: {e}"));
         assert_eq!(json["name"], "telorama", "{manifest_rel}");
         assert_eq!(json["version"], expected_ver, "{manifest_rel}");
-        if manifest_rel != "plugin/.claude-plugin/plugin.json" {
+        if manifest_rel != "plugin.json" {
             assert_eq!(
                 json["mcpServers"]["telorama"]["command"], "telorama-mcp",
                 "{manifest_rel}"
@@ -316,6 +318,7 @@ fn plugin_packaging_is_wellformed() {
     for mkt_rel in [
         ".claude-plugin/marketplace.json",
         ".cursor-plugin/marketplace.json",
+        ".github/plugin/marketplace.json",
     ] {
         let text = std::fs::read_to_string(workspace_file(mkt_rel))
             .unwrap_or_else(|e| panic!("{mkt_rel} must read: {e}"));
@@ -323,6 +326,41 @@ fn plugin_packaging_is_wellformed() {
             serde_json::from_str(&text).unwrap_or_else(|e| panic!("{mkt_rel} parse: {e}"));
         assert_eq!(json["plugins"][0]["name"], "telorama", "{mkt_rel}");
     }
+    let glama: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(workspace_file("glama.json")).expect("glama.json must read"),
+    )
+    .expect("glama.json must parse");
+    assert_eq!(glama["maintainers"][0], "david-engelmann");
+    let mcp_reg: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(workspace_file("listings/registry/server.json"))
+            .expect("server.json must read"),
+    )
+    .expect("server.json must parse");
+    assert_eq!(mcp_reg["version"], expected_ver);
+    assert_eq!(
+        mcp_reg["packages"][0]["identifier"],
+        format!("ghcr.io/david-engelmann/telorama-mcp:v{expected_ver}")
+    );
+    let toolhive: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(workspace_file("listings/toolhive/server.json"))
+            .expect("toolhive server.json must read"),
+    )
+    .expect("toolhive server.json must parse");
+    assert_eq!(
+        toolhive["image"],
+        format!("ghcr.io/david-engelmann/telorama-mcp:v{expected_ver}")
+    );
+    let hol_guard: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(workspace_file("listings/hol-guard/mcp.telorama-stdio.json"))
+            .expect("hol-guard json must read"),
+    )
+    .expect("hol-guard json must parse");
+    assert_eq!(hol_guard["version"], expected_ver);
+    let root_icon =
+        std::fs::read(workspace_file("docs/media/icon-400.png")).expect("icon-400.png must read");
+    let plugin_icon =
+        std::fs::read(workspace_file("plugin/icon.png")).expect("plugin/icon.png must read");
+    assert_eq!(root_icon, plugin_icon, "plugin/icon.png stays synced");
     let mcp_text =
         std::fs::read_to_string(workspace_file("plugin/.mcp.json")).expect("mcp config must read");
     let mcp: serde_json::Value = serde_json::from_str(&mcp_text).expect("mcp config must parse");

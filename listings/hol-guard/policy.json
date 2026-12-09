@@ -1,0 +1,22 @@
+{
+  "about": "Telorama's risk tier for every telorama-mcp tool. All 10 tools are strictly offline and read-only (readOnlyHint=true, destructiveHint=false, openWorldHint=false).",
+  "version": "1.0.1",
+  "tiers": {
+    "read": {
+      "guard": "inherit",
+      "means": "offline, read-only inspection, validation, diffing, or deterministic SVG/HTML rendering"
+    }
+  },
+  "tools": {
+    "validate_scene": "read",
+    "inspect_traces": "read",
+    "render_scene": "read",
+    "session_run": "read",
+    "session_frames": "read",
+    "scene_panel_detail": "read",
+    "incident_scene": "read",
+    "discover_sessions": "read",
+    "inspect_latest_session": "read",
+    "diff_telemetry": "read"
+  }
+}

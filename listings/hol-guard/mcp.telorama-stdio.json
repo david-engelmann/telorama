@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "guard.mcp-server-contribution.v1",
+  "id": "mcp.telorama-stdio",
+  "version": "1.0.1",
+  "name": "telorama (local stdio)",
+  "description": "Deterministic OpenTelemetry and agent-session visualization served over stdio by telorama-mcp. All 10 tools are offline and read-only with zero network requests.",
+  "trustClass": "external",
+  "activation": "opt-in",
+  "publisher": {
+    "id": "io.github.david-engelmann",
+    "displayName": "telorama",
+    "url": "https://github.com/david-engelmann/telorama"
+  },
+  "icon": {
+    "kind": "react-icon",
+    "name": "HiMiniChartBarSquare",
+    "background": "#0072B2"
+  },
+  "homepage": "https://david-engelmann.github.io/telorama/",
+  "license": "MIT OR Apache-2.0",
+  "launch": {
+    "kind": "direct-command",
+    "command": "telorama-mcp"
+  },
+  "riskClasses": [],
+  "tools": [
+    { "name": "validate_scene", "state": "inherit" },
+    { "name": "inspect_traces", "state": "inherit" },
+    { "name": "render_scene", "state": "inherit" },
+    { "name": "session_run", "state": "inherit" },
+    { "name": "session_frames", "state": "inherit" },
+    { "name": "scene_panel_detail", "state": "inherit" },
+    { "name": "incident_scene", "state": "inherit" },
+    { "name": "discover_sessions", "state": "inherit" },
+    { "name": "inspect_latest_session", "state": "inherit" },
+    { "name": "diff_telemetry", "state": "inherit" }
+  ]
+}

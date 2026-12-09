@@ -93,6 +93,13 @@ fn tools_list_links_the_view_and_hides_the_drilldown() {
         validate.get("_meta").is_none(),
         "model tools carry no ui meta"
     );
+    for tool in tools {
+        let ann = &tool["annotations"];
+        assert_eq!(ann["readOnlyHint"], json!(true), "{}", tool["name"]);
+        assert_eq!(ann["destructiveHint"], json!(false), "{}", tool["name"]);
+        assert_eq!(ann["idempotentHint"], json!(true), "{}", tool["name"]);
+        assert_eq!(ann["openWorldHint"], json!(false), "{}", tool["name"]);
+    }
 }
 
 #[test]

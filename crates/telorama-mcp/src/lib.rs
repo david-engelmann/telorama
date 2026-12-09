@@ -512,7 +512,8 @@ fn tool_definitions() -> Value {
                 "type": "object",
                 "properties": {"scene": {"type": "string", "description": "The scene spec JSON text"}},
                 "required": ["scene"]
-            }
+            },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
         },
         {
             "name": "inspect_traces",
@@ -521,7 +522,8 @@ fn tool_definitions() -> Value {
                 "type": "object",
                 "properties": {"traces": {"type": "string", "description": "OTLP trace export JSON text"}},
                 "required": ["traces"]
-            }
+            },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
         },
         {
             "name": "render_scene",
@@ -531,6 +533,7 @@ fn tool_definitions() -> Value {
                 "properties": render_props,
                 "required": ["scene"]
             },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
             "_meta": {"ui": {"resourceUri": VIEW_URI}}
         },
         {
@@ -544,7 +547,8 @@ fn tool_definitions() -> Value {
                     "dialect": {"type": "string", "enum": ["auto", "claude_code", "codex", "claude_code_jsonl", "codex_jsonl", "genai", "openinference"]}
                 },
                 "required": []
-            }
+            },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
         },
         {
             "name": "session_frames",
@@ -558,6 +562,7 @@ fn tool_definitions() -> Value {
                 },
                 "required": []
             },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
             "_meta": {"ui": {"resourceUri": VIEW_URI}}
         },
         {
@@ -568,6 +573,7 @@ fn tool_definitions() -> Value {
                 "properties": detail_props,
                 "required": ["scene", "panel_index"]
             },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
             "_meta": {"ui": {"visibility": ["app"]}}
         },
         {
@@ -578,6 +584,7 @@ fn tool_definitions() -> Value {
                 "properties": data_args,
                 "required": ["traces"]
             },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
             "_meta": {"ui": {"resourceUri": VIEW_URI}}
         },
         {
@@ -590,7 +597,8 @@ fn tool_definitions() -> Value {
                     "limit": {"type": "integer", "description": "Maximum number of sessions to return (default 20, 1..=100)"}
                 },
                 "required": []
-            }
+            },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}
         },
         {
             "name": "inspect_latest_session",
@@ -605,6 +613,7 @@ fn tool_definitions() -> Value {
                 },
                 "required": []
             },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
             "_meta": {"ui": {"resourceUri": VIEW_URI}}
         },
         {
@@ -622,6 +631,7 @@ fn tool_definitions() -> Value {
                 },
                 "required": ["before", "after"]
             },
+            "annotations": {"readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
             "_meta": {"ui": {"resourceUri": VIEW_URI}}
         }
     ])

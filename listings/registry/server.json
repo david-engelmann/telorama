@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.david-engelmann/telorama",
+  "title": "telorama: OpenTelemetry visualization & MCP Apps engine",
+  "description": "Deterministic SVG & MCP Apps diagrams with ranked findings for OTLP traces, profiles, and AI agent sessions.",
+  "version": "1.0.1",
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/david-engelmann/telorama"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/icon-400.png",
+      "mimeType": "image/png",
+      "sizes": ["400x400"]
+    },
+    {
+      "src": "https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/icon-48.png",
+      "mimeType": "image/png",
+      "sizes": ["48x48"]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/david-engelmann/telorama-mcp:v1.0.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
