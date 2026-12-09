@@ -553,14 +553,19 @@ mod tests {
         assert_eq!(resp2["ok"], true);
         assert_eq!(resp2["dialect"], "codex_jsonl");
 
-        let burn: Value = serde_json::from_str(
-            &analyze_json(&json!({"text": claude, "mode": "token_burn"}).to_string()),
-        )
+        let burn: Value = serde_json::from_str(&analyze_json(
+            &json!({"text": claude, "mode": "token_burn"}).to_string(),
+        ))
         .unwrap();
         assert_eq!(burn["ok"], true);
         assert_eq!(burn["mode"], "token_burn");
         assert_eq!(burn["panels"], json!(["token_burn"]));
-        assert!(burn["svg_light"].as_str().unwrap().contains("Cumulative USD"));
+        assert!(
+            burn["svg_light"]
+                .as_str()
+                .unwrap()
+                .contains("Cumulative USD")
+        );
     }
 
     #[test]
