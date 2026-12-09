@@ -34,7 +34,32 @@ This page records the six-slice launch-readiness programme taking `telorama` to 
 
 ### Slice 6 (Completed): Release Verification & `0.8.0` Launch Readiness
 
-- Verified cross-platform CI (`ubuntu`, `macos`, `windows`), `release.yml` dry-run archive packaging + `SHA256SUMS`, coordinated `0.8.0` manifest & lockstep version bump, and `fleet-records` launch readiness notices.
+- Verified cross-platform CI (`ubuntu`, `macos`, `windows`), `release.yml` dry-run archive packaging + `SHA256SUMS`, GitHub Repository Social Preview, zero Dependabot alerts, Node 24 workflows, `telorama sessions` / `agent --latest` / `mcp-config` / stdout piping, OIDC `crates.io` Trusted Publishing, and live `v0.8.0` release across GitHub Releases and all five `crates.io` crates.
+
+## Product Elevation Roadmap (`0.9.0` → `1.0.0`)
+
+Four sequential waves taking `telorama` from its `v0.8.0` public release to `v1.0.0` without violating any standing scope fence:
+
+### Wave 1 (Completed): Zero-Server WASM Playground in Verdict Studio
+
+- Compiled `telorama-ingest`, `telorama-scene`, and `telorama-svg` into a zero-HTTP `wasm32-unknown-unknown` binary (`web/wasm`) embedded in Verdict Studio (`/viewer/#sandbox`).
+- Added browser drag-and-drop, file picker, and paste analysis across all six session dialects, OTLP traces, and folded CPU profiles, plus three one-click failure stories — 100% in browser memory while leaving committed fixture verification (`INV-91`) untouched.
+
+### Wave 2 (Planned): Insights Engine 2.0, `telorama diff` & `token_burn`
+
+- Add `telorama diff <before> <after>` (trace/session comparison with percentile latency, error ratio, wait, and cost deltas rendered in Okabe-Ito regression colors plus `--fail-on-regression` CI exit codes).
+- Expand `investigate()` with exemplar-backed agent efficiency findings: prompt-cache hit rate / waste, repeated failing tool-call retry storms, and downstream N+1 fan-out bursts.
+- Add the `token_burn` panel family showing turn-by-turn cumulative input, cache-read, output tokens, and USD spend rate.
+
+### Wave 3 (Planned): Editorial SVG Elevation & `telorama share`
+
+- Add a crisp 4-card executive KPI ribbon above `Look here first` and direct `#1` / `#2` visual callout pills anchored to offending bars, nodes, and steps in `telorama-svg` (`INV-75` / `INV-76` preserved).
+- Add `telorama share` emitting deterministic light/dark SVGs and copy-pasteable GitHub PR Markdown cards, followed by a coordinated visual refresh of all showcase media and `social-card.png`.
+
+### Wave 4 (Planned): Autonomous MCP Discovery, Ecosystem CI & `v1.0.0`
+
+- Add `discover_sessions`, `inspect_latest_session`, and regression diff tools in `telorama-mcp`.
+- Ship a drop-in GitHub Action for automated PR trace/diff comments, a Homebrew tap synced from `release.yml`, a crisp launch walkthrough recording, and the `v1.0.0` release.
 
 ## History
 

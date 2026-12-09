@@ -16,6 +16,7 @@
     <a href="https://david-engelmann.github.io/telorama/">Handbook</a> ·
     <a href="https://david-engelmann.github.io/telorama/gallery/">Live Gallery</a> ·
     <a href="https://david-engelmann.github.io/telorama/viewer/">Verdict Studio</a> ·
+    <a href="https://david-engelmann.github.io/telorama/viewer/#sandbox">Live WASM Sandbox</a> ·
     <a href="examples/README.md">Examples</a> ·
     <a href="plugin/README.md">MCP &amp; Plugin</a> ·
     <a href="docs/INVARIANTS.md">Invariants</a> ·
@@ -231,7 +232,7 @@ The workspace publishes five crates on crates.io at version `0.8.0`:
 
 - [Handbook](https://david-engelmann.github.io/telorama/) ([source](book/src/introduction.md)) — full guide to visual families, dialects, honesty rules, MCP Apps, CLI, and privacy
 - [Live Gallery](https://david-engelmann.github.io/telorama/gallery/) ([static page](docs/gallery.html)) — zero-script showcase of every scene family in light and dark themes
-- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([source](web/README.md)) — interactive trace and per-turn session inspector over verified fixtures
+- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([source](web/README.md)) & [Live WASM Sandbox](https://david-engelmann.github.io/telorama/viewer/#sandbox) — interactive trace & session inspector plus zero-server browser drop-zone over your own telemetry files
 - [Worked examples](examples/README.md) — step-by-step walkthroughs for traces, all four session dialects, incidents, and live frames
 - [Invariants](docs/INVARIANTS.md) — one-to-one traceability from every guarantee to the test that enforces it
 - [Roadmap](docs/ROADMAP.md) & [Decision record](DECISIONS.md) — launch perfection roadmap and full historical log
