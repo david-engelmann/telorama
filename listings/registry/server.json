@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.david-engelmann/telorama",
   "title": "telorama: OpenTelemetry visualization & MCP Apps engine",
-  "description": "Deterministic SVG & MCP Apps diagrams with ranked findings for OTLP traces, profiles, and AI agent sessions.",
+  "description": "Deterministic OTel & AI-agent SVG/MCP Apps diagrams with ranked findings.",
   "version": "1.0.1",
   "repository": {
     "source": "github",
