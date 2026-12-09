@@ -7,7 +7,9 @@ Zero-config commands (--out defaults to stdout; use --out - for stdout):
   telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
   telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
   telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]
-  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
+  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--burn] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
+  telorama diff <before> <after> [--theme light|dark] [--html] [--json] [--fail-on-regression] [--out <diff.svg|diff.html|->]
+  telorama share <input> --out <dir> [--dialect auto|...] [--mode auto|...]
   telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]
 
 Discovery & setup:
@@ -44,11 +46,32 @@ telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
 telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
 ```
 
-- **`agent`** — auto-detects OTLP session exports or native Claude Code / Codex JSONL transcripts and writes either an SVG/HTML timeline or (`--frames`) a themed static framebook:
+- **`agent`** — auto-detects OTLP session exports or native Claude Code / Codex JSONL transcripts and writes either an SVG/HTML timeline, (`--burn`) a turn-by-turn token burn & cumulative spend chart, or (`--frames`) a themed static framebook:
 
 ```sh
 telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
+telorama agent tests/fixtures/agents/claude-code-native.jsonl --burn --out burn.svg
 telorama agent tests/fixtures/agents/codex-rollout-native.jsonl --frames --theme dark --out frames.html
+```
+
+- **`diff`** — compares baseline and candidate OTLP traces or agent sessions side by side, highlighting percentile (`p50`/`p95`/`p99`), error rate, cache-hit, tool-error, and spend deltas (`--json`, `--html`, or `--fail-on-regression` exiting `2` on regression):
+
+```sh
+telorama diff tests/fixtures/single-service-api.json tests/fixtures/otel-demo-checkout.json --out diff.svg
+telorama diff baseline-session.jsonl candidate-session.jsonl --fail-on-regression --html --out diff.html
+```
+
+<div class="theme-img-light">
+  <img alt="Before vs. after trace regression diff rendered by telorama diff" src="media/diff.png">
+</div>
+<div class="theme-img-dark">
+  <img alt="Before vs. after trace regression diff in dark theme rendered by telorama diff" src="media/diff-dark.png">
+</div>
+
+- **`share`** — generates a complete PR-ready review bundle inside `--out <dir>`: paired `scene-light.svg`, `scene-dark.svg`, standalone zero-script `scene.html`, and paste-ready GitHub Pull Request Markdown `summary.md` (`<picture>` dark/light switcher, KPI table, and collapsible findings with exemplars):
+
+```sh
+telorama share tests/fixtures/otel-demo-checkout.json --out ./pr-preview
 ```
 
 - **`inspect`** — summarizes span counts, trace counts, time window, and per-service errors.

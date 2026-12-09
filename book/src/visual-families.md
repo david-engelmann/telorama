@@ -15,7 +15,7 @@
 | `agent_state` | Live worker status cards (`ACTIVE` / `WAITING`) | Agent state JSON | Refuses empty `agent`, `doing`, or `why` fields; renders explicit `waiting_on` blockers |
 | `stat` | Single-metric KPI card | OTLP traces | Only `p50`, `p95`, `p99`, `count`, `rate`, `error_ratio`, or `last` — never average duration |
 
-Browse all 16 committed fixture scenes in both themes in the [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), or inspect recorded outputs frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
+Browse all 17 committed fixture scenes in both themes in the [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), or inspect recorded outputs frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
 
 ## Incident composition (`service_map`, `red_row`, `waterfall`, `heatmap`)
 
@@ -37,6 +37,13 @@ Displays each turn's token counts and cost alongside model calls (with TTFT mark
 ## Token burn (`token_burn`)
 
 Renders turn-by-turn stacked token volumes (`cache_read`, `cache_creation`, `input`, and `output`) overlaid with cumulative USD spend via `telorama agent <session> --burn`, MCP renders, or the Sandbox `Token Burn` toggle.
+
+<div class="theme-img-light">
+  <img alt="Turn-by-turn token burn and cumulative USD spend" src="media/token-burn.png">
+</div>
+<div class="theme-img-dark">
+  <img alt="Turn-by-turn token burn and cumulative USD spend in dark theme" src="media/token-burn-dark.png">
+</div>
 
 ## Agent state (`agent_state`)
 
