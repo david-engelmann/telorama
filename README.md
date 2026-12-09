@@ -58,6 +58,7 @@ Observability MCP servers stop at raw JSON and deeplinks to an external UI. Gene
 | `flame` | Folded CPU stacks or spans | Declared sample type, floor, and exact sample count checked against folded input before rendering |
 | `agent_run` | Agent logs / spans | Four dialects normalized; permission-wait lead segments & TTFT ticks; unpriced models disclosed explicitly |
 | `agent_state` | Agent state JSON | Refuses empty `doing` or `why` fields; shows `ACTIVE` / `WAITING` status and explicit blockers |
+| `token_burn` | Agent logs / spans | Turn-by-turn stacked token volumes (`cache_read`, `cache_creation`, `input`, `output`) and cumulative USD burn |
 | `stat` | OTLP trace spans | Percentiles (`p50`/`p95`/`p99`), counts, rates, or error ratios only — averages are rejected (`INV-2`) |
 
 ## Quickstart
@@ -73,6 +74,9 @@ cargo binstall telorama telorama-mcp
 
 # Or compile from source on crates.io
 cargo install telorama telorama-mcp --locked
+
+# Or via the generated Homebrew formula
+brew install --formula packaging/homebrew/telorama.rb
 ```
 
 ### Zero-config one-liners (no hand-written spec needed)
@@ -130,9 +134,19 @@ wrote checkout.svg (18157 bytes, fnv1a64 2730d280cfbb8117)
 
 Open `checkout.svg` to see the ranked findings strip, critical-path waterfall, p95 stat card, and RED summary row. See the [trace walkthrough](examples/trace-investigation.md) for a panel-by-panel breakdown.
 
-### Connect via MCP or AI client plugins
+### Connect via MCP, GitHub Actions, or AI client plugins
 
-Print copy-pasteable config with `telorama mcp-config` (or register `telorama-mcp` in `.mcp.json` / install directly for **Claude Code** `.claude-plugin/`, **Codex** `.codex-plugin/`, or **Cursor** `.cursor-plugin/` using the bundled [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md)):
+Print copy-pasteable config with `telorama mcp-config` (or register `telorama-mcp` in `.mcp.json` / install directly for **Claude Code** `.claude-plugin/`, **Codex** `.codex-plugin/`, or **Cursor** `.cursor-plugin/` using the bundled [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md)). Beyond `validate_scene`, `render_scene`, `incident_scene`, `session_run`, and `session_frames`, MCP agents can autonomously run `discover_sessions`, `inspect_latest_session`, and `diff_telemetry`.
+
+In CI workflows, embed `.github/actions/telorama/action.yml` to generate light/dark SVGs, step summaries, and `--fail-on-regression` gates directly:
+
+```yaml
+- uses: david-engelmann/telorama/.github/actions/telorama@main
+  with:
+    before: traces/baseline.json
+    after: traces/candidate.json
+    fail-on-regression: "true"
+```
 
 ```sh
 telorama mcp-config claude-code

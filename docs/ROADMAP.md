@@ -57,10 +57,11 @@ Four sequential waves taking `telorama` from its `v0.8.0` public release to `v1.
 - Added `telorama share <input> --out <dir>` emitting paired `scene-light.svg`, `scene-dark.svg`, standalone zero-script `scene.html`, and a paste-ready GitHub PR `summary.md` (`<picture>` dark/light switcher, KPI table, and collapsible findings with exemplars).
 - Refreshed all 34 golden SVGs, `docs/gallery.html`, `web/data/record.json`, and 2x Retina showcase PNGs under `docs/media/`.
 
-### Wave 4 (Planned): Autonomous MCP Discovery, Ecosystem CI & `v1.0.0`
+### Wave 4 (Completed): Autonomous MCP Discovery, Ecosystem CI & Launch Kit
 
-- Add `discover_sessions`, `inspect_latest_session`, and regression diff tools in `telorama-mcp`.
-- Ship a drop-in GitHub Action for automated PR trace/diff comments, a Homebrew tap synced from `release.yml`, a crisp launch walkthrough recording, and the `v1.0.0` release.
+- Added `discover_sessions`, `inspect_latest_session`, and `diff_telemetry` to `telorama-mcp`, syncing `skills/telorama/SKILL.md` and `plugin/skills/telorama/SKILL.md` so MCP agents discover local sessions and compare telemetry directly.
+- Added the composite GitHub Action (`.github/actions/telorama/action.yml`) for CI trace/session sharing and `--fail-on-regression` checks, plus the checksummed Homebrew formula generator and formula (`packaging/homebrew/render-formula.sh`, `packaging/homebrew/telorama.rb`).
+- Verified live WebAssembly Playground + Wave 3 editorial SVGs on GitHub Pages; workspace ready for `v1.0.0` release tag upon explicit user sign-off.
 
 ## History
 

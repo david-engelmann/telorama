@@ -29,10 +29,12 @@
 #![deny(missing_docs)]
 
 use serde_json::{Value, json};
+use std::io::Read as _;
 use telorama_scene::{
-    AgentRun, Finding, Panel, Scene, Span, StackSample, StatKind, content_hash, critical_path,
-    flame_from_spans, flame_tree, heatmap_grid, investigate, percentile_nanos, red_by_service,
-    sankey_flow, service_graph, waterfall_rows,
+    AgentRun, Finding, Panel, Scene, Span, StackSample, StatKind, Theme, content_hash,
+    critical_path, diff_sessions, diff_traces, flame_from_spans, flame_tree, heatmap_grid,
+    investigate, percentile_nanos, red_by_service, sankey_flow, service_graph, token_burn_scene,
+    waterfall_rows,
 };
 
 /// The MCP Apps view resource the render tool links to.
@@ -577,6 +579,50 @@ fn tool_definitions() -> Value {
                 "required": ["traces"]
             },
             "_meta": {"ui": {"resourceUri": VIEW_URI}}
+        },
+        {
+            "name": "discover_sessions",
+            "description": "Discover recent local Claude Code and Codex CLI transcripts on disk (bounded scan under ~/.claude/projects and ~/.codex/sessions, or under dir when given).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "dir": {"type": "string", "description": "Optional directory root to scan instead of default user session directories"},
+                    "limit": {"type": "integer", "description": "Maximum number of sessions to return (default 20, 1..=100)"}
+                },
+                "required": []
+            }
+        },
+        {
+            "name": "inspect_latest_session",
+            "description": "Read a local AI agent session file (either explicit path or the newest discovered session), adapt it, rank findings, and render an Agent Run or Token Burn scene with interactive SVG view.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Optional explicit path to a local session transcript; defaults to newest discovered session"},
+                    "dir": {"type": "string", "description": "Optional directory root override for discovery when path is omitted"},
+                    "mode": {"type": "string", "enum": ["agent", "token_burn"], "description": "Scene mode: agent (timeline, default) or token_burn (stacked token/USD burn)"},
+                    "theme": {"type": "string", "enum": ["light", "dark"], "description": "SVG color theme (default light)"}
+                },
+                "required": []
+            },
+            "_meta": {"ui": {"resourceUri": VIEW_URI}}
+        },
+        {
+            "name": "diff_telemetry",
+            "description": "Compare two OTLP trace exports or two AI agent sessions and render an Okabe-Ito regression diff SVG plus structured percentile/cost/error deltas.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "before": {"type": "string", "description": "Baseline OTLP trace JSON or agent session export text"},
+                    "after": {"type": "string", "description": "Candidate OTLP trace JSON or agent session export text"},
+                    "dialect": {"type": "string", "enum": ["auto", "claude_code", "codex", "claude_code_jsonl", "codex_jsonl", "genai", "openinference"], "description": "Optional session dialect override (default auto)"},
+                    "before_label": {"type": "string", "description": "Short label for baseline snapshot (default before)"},
+                    "after_label": {"type": "string", "description": "Short label for candidate snapshot (default after)"},
+                    "theme": {"type": "string", "enum": ["light", "dark"], "description": "SVG color theme (default light)"}
+                },
+                "required": ["before", "after"]
+            },
+            "_meta": {"ui": {"resourceUri": VIEW_URI}}
         }
     ])
 }
@@ -703,6 +749,9 @@ fn call_tool(params: &Value) -> Value {
         "session_frames" => tool_frames(&args),
         "scene_panel_detail" => tool_detail(&args),
         "incident_scene" => tool_incident(&args),
+        "discover_sessions" => tool_discover_sessions(&args),
+        "inspect_latest_session" => tool_inspect_latest_session(&args),
+        "diff_telemetry" => tool_diff_telemetry(&args),
         _ => tool_error(&format!("unknown tool: {name}")),
     }
 }
@@ -1074,6 +1123,350 @@ fn tool_incident(args: &Value) -> Value {
     );
     text.push_str(&findings_text(&findings));
     tool_ok(text, structured, Some(json!({"telorama/svg": svg})))
+}
+
+const MAX_SESSION_FILE_BYTES: u64 = 32 * 1024 * 1024;
+
+fn parse_theme_arg(args: &Value) -> Result<Theme, String> {
+    match arg_str(args, "theme").unwrap_or("light") {
+        "light" => Ok(Theme::Light),
+        "dark" => Ok(Theme::Dark),
+        other => Err(format!("unknown theme {other:?}: expected light or dark")),
+    }
+}
+
+fn probe_session_file_dialect(path: &std::path::Path) -> Option<&'static str> {
+    let mut file = std::fs::File::open(path).ok()?;
+    let mut buf = [0u8; 4096];
+    let n = file.read(&mut buf).ok()?;
+    let sample = std::str::from_utf8(&buf[..n]).ok()?;
+    telorama_ingest::detect_session_dialect(Some(sample), None).ok()
+}
+
+fn discover_sessions_in(
+    dir: Option<&str>,
+    limit: usize,
+) -> Result<Vec<telorama_ingest::LocalSession>, String> {
+    let mut sessions = if let Some(dir_str) = dir {
+        let root = std::path::Path::new(dir_str);
+        if !root.is_dir() {
+            return Err(format!("session directory not found: {dir_str}"));
+        }
+        let mut found = telorama_ingest::discover_local_sessions(&[
+            telorama_ingest::LocalSessionRoot {
+                kind: telorama_ingest::SessionSourceKind::ClaudeCode,
+                path: root.to_path_buf(),
+            },
+            telorama_ingest::LocalSessionRoot {
+                kind: telorama_ingest::SessionSourceKind::Codex,
+                path: root.to_path_buf(),
+            },
+        ]);
+        found.retain_mut(|session| match probe_session_file_dialect(&session.path) {
+            Some("claude_code_jsonl") => {
+                session.dialect = "claude_code_jsonl".to_string();
+                session.source = telorama_ingest::SessionSourceKind::ClaudeCode;
+                true
+            }
+            Some("codex_jsonl") => {
+                session.dialect = "codex_jsonl".to_string();
+                session.source = telorama_ingest::SessionSourceKind::Codex;
+                true
+            }
+            _ => false,
+        });
+        found
+    } else {
+        telorama_ingest::discover_local_sessions(&telorama_ingest::default_session_roots())
+    };
+    if sessions.len() > limit {
+        sessions.truncate(limit);
+    }
+    Ok(sessions)
+}
+
+fn tool_discover_sessions(args: &Value) -> Value {
+    let limit = args
+        .get("limit")
+        .and_then(Value::as_u64)
+        .map(|v| (v as usize).clamp(1, 100))
+        .unwrap_or(20);
+    let sessions = match discover_sessions_in(arg_str(args, "dir"), limit) {
+        Ok(s) => s,
+        Err(m) => return tool_error(&m),
+    };
+    let mut text = if sessions.is_empty() {
+        "No local Claude Code or Codex sessions found.".to_string()
+    } else {
+        let mut lines = vec![format!("Discovered {} local sessions:", sessions.len())];
+        for (i, s) in sessions.iter().enumerate() {
+            lines.push(format!(
+                "{}. [{}] {} ({} bytes) — {}",
+                i + 1,
+                s.source.label(),
+                s.session_id,
+                s.size_bytes,
+                s.path.display()
+            ));
+        }
+        lines.join("\n")
+    };
+    if text.is_empty() {
+        text = "No local sessions found.".to_string();
+    }
+    let items: Vec<Value> = sessions
+        .iter()
+        .map(|s| {
+            json!({
+                "path": s.path.to_string_lossy(),
+                "source": s.source.label(),
+                "dialect": s.dialect,
+                "session_id": s.session_id,
+                "project": s.project,
+                "size_bytes": s.size_bytes,
+                "modified_unix_secs": s.modified_unix_secs
+            })
+        })
+        .collect();
+    tool_ok(text, json!({"count": items.len(), "sessions": items}), None)
+}
+
+fn looks_like_plain_otlp_trace(text: &str) -> bool {
+    text.contains("\"resourceSpans\"")
+        && !text.contains("\"resourceLogs\"")
+        && !text.contains("openinference.span.kind")
+        && !text.contains("llm.model_name")
+        && !text.contains("gen_ai.")
+}
+
+fn parse_session_text(text: &str, dialect: &str) -> Result<AgentRun, String> {
+    if dialect == "auto" {
+        if text.contains("\"resourceSpans\"") && !text.contains("\"resourceLogs\"") {
+            let spans = telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?;
+            telorama_ingest::parse_session_auto(None, Some(text), &spans).map_err(|e| e.to_string())
+        } else {
+            telorama_ingest::parse_session_auto(Some(text), None, &[]).map_err(|e| e.to_string())
+        }
+    } else {
+        match dialect {
+            "genai" | "openinference" => {
+                let spans = telorama_ingest::parse_otlp_traces(text).map_err(|e| e.to_string())?;
+                if dialect == "genai" {
+                    telorama_ingest::parse_genai_session(&spans).map_err(|e| e.to_string())
+                } else {
+                    telorama_ingest::parse_openinference_session(&spans).map_err(|e| e.to_string())
+                }
+            }
+            "claude_code_jsonl" => {
+                telorama_ingest::parse_claude_code_jsonl(text).map_err(|e| e.to_string())
+            }
+            "codex_jsonl" => telorama_ingest::parse_codex_jsonl(text).map_err(|e| e.to_string()),
+            "claude_code" => {
+                telorama_ingest::parse_claude_code_session(text, &[]).map_err(|e| e.to_string())
+            }
+            "codex" => telorama_ingest::parse_codex_session(text, &[]).map_err(|e| e.to_string()),
+            other => Err(format!("unknown dialect {other:?}")),
+        }
+    }
+}
+
+fn tool_inspect_latest_session(args: &Value) -> Value {
+    let mode = arg_str(args, "mode").unwrap_or("agent");
+    if !matches!(mode, "agent" | "token_burn") {
+        return tool_error(&format!(
+            "unknown mode {mode:?}: expected agent or token_burn"
+        ));
+    }
+    let theme = match parse_theme_arg(args) {
+        Ok(t) => t,
+        Err(m) => return tool_error(&m),
+    };
+    let path_str = match arg_str(args, "path") {
+        Some(p) => p.to_string(),
+        None => {
+            let sessions = match discover_sessions_in(arg_str(args, "dir"), 1) {
+                Ok(s) => s,
+                Err(m) => return tool_error(&m),
+            };
+            let Some(latest) = sessions.into_iter().next() else {
+                return tool_error("no local agent sessions found");
+            };
+            latest.path.to_string_lossy().into_owned()
+        }
+    };
+    let meta = match std::fs::metadata(&path_str) {
+        Ok(m) => m,
+        Err(e) => return tool_error(&format!("cannot stat {path_str}: {e}")),
+    };
+    if meta.len() > MAX_SESSION_FILE_BYTES {
+        return tool_error(&format!(
+            "session file {} is {} bytes, above the {} byte MCP limit",
+            path_str,
+            meta.len(),
+            MAX_SESSION_FILE_BYTES
+        ));
+    }
+    let text = match std::fs::read_to_string(&path_str) {
+        Ok(t) => t,
+        Err(e) => return tool_error(&format!("cannot read {path_str}: {e}")),
+    };
+    let run = match parse_session_text(&text, "auto") {
+        Ok(r) => r,
+        Err(m) => return tool_error(&m),
+    };
+    let scene = match if mode == "token_burn" {
+        token_burn_scene(&run, "telorama-mcp", theme)
+    } else {
+        telorama_scene::agent_scene(&run, "telorama-mcp", theme)
+    } {
+        Ok(s) => s,
+        Err(m) => return tool_error(&m),
+    };
+    let findings = investigate(&[], Some(&run), scene.context.range.seconds());
+    let data = telorama_svg::SceneData {
+        spans: &[],
+        stacks: &[],
+        agent_run: Some(&run),
+        agent_state: &[],
+        findings: &findings,
+    };
+    let svg = match telorama_svg::render_scene_with_data(&scene, &data) {
+        Ok(s) => s,
+        Err(e) => return tool_error(&e.to_string()),
+    };
+    let inputs = Inputs {
+        spans: Vec::new(),
+        stacks: Vec::new(),
+        run: Some(run.clone()),
+        state: Vec::new(),
+    };
+    let mut summary = format!(
+        "{} ({}, {} mode). {} SVG {} bytes, fnv1a64 {}.",
+        scene.title,
+        run.dialect,
+        mode,
+        scene.headline,
+        svg.len(),
+        content_hash(svg.as_bytes())
+    );
+    summary.push_str(&findings_text(&findings));
+    let mut structured = scene_summary(&scene, &inputs, &svg);
+    structured["session_path"] = json!(path_str);
+    structured["dialect"] = json!(run.dialect);
+    structured["mode"] = json!(mode);
+    structured["investigation"] = serde_json::to_value(&findings).expect("findings must serialize");
+    tool_ok(summary, structured, Some(json!({"telorama/svg": svg})))
+}
+
+fn tool_diff_telemetry(args: &Value) -> Value {
+    let Some(before) = arg_str(args, "before") else {
+        return tool_error("missing required argument: before");
+    };
+    let Some(after) = arg_str(args, "after") else {
+        return tool_error("missing required argument: after");
+    };
+    let dialect = arg_str(args, "dialect").unwrap_or("auto");
+    let before_label = arg_str(args, "before_label").unwrap_or("before");
+    let after_label = arg_str(args, "after_label").unwrap_or("after");
+    let theme = match parse_theme_arg(args) {
+        Ok(t) => t,
+        Err(m) => return tool_error(&m),
+    };
+
+    let (kind, has_regression, headline, reg_count, diff_val, svg) = if dialect == "auto" {
+        let b_trace = looks_like_plain_otlp_trace(before);
+        let a_trace = looks_like_plain_otlp_trace(after);
+        if b_trace != a_trace {
+            return tool_error(
+                "cannot diff a plain OTLP trace export against an agent session export",
+            );
+        }
+        if b_trace {
+            let b_spans = match telorama_ingest::parse_otlp_traces(before) {
+                Ok(s) => s,
+                Err(e) => return tool_error(&e.to_string()),
+            };
+            let a_spans = match telorama_ingest::parse_otlp_traces(after) {
+                Ok(s) => s,
+                Err(e) => return tool_error(&e.to_string()),
+            };
+            let diff = match diff_traces(&b_spans, &a_spans) {
+                Ok(d) => d,
+                Err(m) => return tool_error(&m),
+            };
+            let svg = telorama_svg::render_trace_diff(&diff, before_label, after_label, theme);
+            (
+                "otlp_traces",
+                diff.has_regression,
+                diff.headline.clone(),
+                diff.regressions.len(),
+                serde_json::to_value(&diff).expect("trace diff must serialize"),
+                svg,
+            )
+        } else {
+            let b_run = match parse_session_text(before, "auto") {
+                Ok(r) => r,
+                Err(m) => return tool_error(&m),
+            };
+            let a_run = match parse_session_text(after, "auto") {
+                Ok(r) => r,
+                Err(m) => return tool_error(&m),
+            };
+            let diff = match diff_sessions(&b_run, &a_run) {
+                Ok(d) => d,
+                Err(m) => return tool_error(&m),
+            };
+            let svg = telorama_svg::render_session_diff(&diff, before_label, after_label, theme);
+            (
+                "agent_sessions",
+                diff.has_regression,
+                diff.headline.clone(),
+                diff.regressions.len(),
+                serde_json::to_value(&diff).expect("session diff must serialize"),
+                svg,
+            )
+        }
+    } else {
+        let b_run = match parse_session_text(before, dialect) {
+            Ok(r) => r,
+            Err(m) => return tool_error(&m),
+        };
+        let a_run = match parse_session_text(after, dialect) {
+            Ok(r) => r,
+            Err(m) => return tool_error(&m),
+        };
+        let diff = match diff_sessions(&b_run, &a_run) {
+            Ok(d) => d,
+            Err(m) => return tool_error(&m),
+        };
+        let svg = telorama_svg::render_session_diff(&diff, before_label, after_label, theme);
+        (
+            "agent_sessions",
+            diff.has_regression,
+            diff.headline.clone(),
+            diff.regressions.len(),
+            serde_json::to_value(&diff).expect("session diff must serialize"),
+            svg,
+        )
+    };
+
+    let svg_hash = content_hash(svg.as_bytes());
+    let summary = format!(
+        "{headline} ({reg_count} regressions, SVG {} bytes, fnv1a64 {svg_hash}).",
+        svg.len()
+    );
+    tool_ok(
+        summary,
+        json!({
+            "kind": kind,
+            "has_regression": has_regression,
+            "headline": headline,
+            "diff": diff_val,
+            "svg_bytes": svg.len(),
+            "svg_fnv1a64": svg_hash
+        }),
+        Some(json!({"telorama/svg": svg})),
+    )
 }
 
 fn tool_detail(args: &Value) -> Value {

@@ -11,12 +11,15 @@ Telorama turns telemetry into deterministic SVG and MCP Apps scenes paired with 
 
 When working directly in a shell without writing a scene spec JSON first:
 
-- `telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark]` — exemplar waterfall + p95 latency stat + RED row
-- `telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark]` — cross-service dependency graph + RED summary
-- `telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark]` — conserved call-depth flow with `other` residual bucket
-- `telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark]` — latency distribution over explicit second buckets
-- `telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type cpu]` — sampled flame graph verified against exact stack total
-- `telorama agent <session-file> [--dialect auto] --out <out.svg|out.html> [--frames]` — canonical run diagram or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
+- `telorama sessions [--limit <N>] [--json]` — discover recent local Claude Code (`~/.claude/projects/*/*.jsonl`) and Codex CLI (`~/.codex/sessions/**/rollout-*.jsonl`) transcripts
+- `telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark]` — exemplar waterfall + p95 latency stat + RED row
+- `telorama map <traces.json> --out <out.svg|out.html|-> [--theme light|dark]` — cross-service dependency graph + RED summary
+- `telorama sankey <traces.json> --out <out.svg|out.html|-> [--theme light|dark]` — conserved call-depth flow with `other` residual bucket
+- `telorama heatmap <traces.json> --out <out.svg|out.html|-> [--theme light|dark]` — latency distribution over explicit second buckets
+- `telorama profile <stacks.txt> --out <out.svg|out.html|-> [--sample-type cpu]` — sampled flame graph verified against exact stack total
+- `telorama agent (<session-file> | --latest) [--dialect auto] --out <out.svg|out.html|-> [--frames | --burn]` — canonical run timeline, `token_burn` chart, or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
+- `telorama diff <before> <after> [--fail-on-regression] --out <diff.svg|diff.html|diff.json|->` — percentile, error, cost, cache, and tool-error regression diff (exit code `2` on regression)
+- `telorama share <input> --out <dir>` — emit paired `scene-light.svg`, `scene-dark.svg`, zero-script `scene.html`, and paste-ready PR `summary.md`
 - `telorama incident --traces <traces.json> --render <out.svg|out.html>` — automated 4-panel incident triage composition
 
 ## MCP tools
@@ -27,6 +30,9 @@ When working directly in a shell without writing a scene spec JSON first:
 - `session_run` adapts an agent session export into the canonical run model and returns it as JSON (`auto` detects OTLP logs, native Claude Code / Codex JSONL transcripts, GenAI spans, and OpenInference spans).
 - `session_frames` builds the turn-by-turn live frame stream (`_meta["telorama/frames"]`), one complete scene per turn boundary where frame *k* is a pure function of turns 1..*k*. The view steps cleanly by replacement.
 - `incident_scene` composes the incident template from a trace export and returns the triple contract plus the composed scene spec.
+- `discover_sessions` scans bounded local AI session roots (`~/.claude/projects`, `~/.codex/sessions`, or an explicit `dir`) and returns paths, session IDs, dialects, sizes, and timestamps.
+- `inspect_latest_session` loads the newest discovered transcript (or explicit `path`) and returns an interactive `agent` or `token_burn` SVG scene + `Look here first` findings.
+- `diff_telemetry` compares two OTLP trace exports or two agent sessions and renders an Okabe-Ito regression diff SVG alongside structured delta tables.
 - `scene_panel_detail` is app-only (`visibility: ["app"]`) for interactive drill-down in MCP Apps views without adding bulk telemetry into model context.
 
 ## When to render what
@@ -36,7 +42,7 @@ When working directly in a shell without writing a scene spec JSON first:
 - **Call-depth conservation**: use `sankey` with an explicit `residual` bucket for missing parents or cycles.
 - **Latency distributions**: use `heatmap` with explicit `le` histogram bucket edges on the data source.
 - **Profiles**: use `flame` with exact declared `sample_count` matching the folded stack input.
-- **Agent sessions**: normalize **Claude Code** (OTLP logs + span fusion or native `.jsonl`), **Codex** (OTLP logs or native rollout `.jsonl`), **GenAI**, and **OpenInference** exports into `agent_run` panels.
+- **Agent sessions**: normalize **Claude Code** (OTLP logs + span fusion or native `.jsonl`), **Codex** (OTLP logs or native rollout `.jsonl`), **GenAI**, and **OpenInference** exports into `agent_run` or `token_burn` panels.
 - **Worker status**: use `agent_state` with non-empty `agent`, `doing`, and `why` (plus optional `waiting_on` / `next`).
 - **Incidents**: call `incident_scene` first rather than hand-authoring under pressure.
 

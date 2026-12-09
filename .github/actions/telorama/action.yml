@@ -1,0 +1,162 @@
+name: "telorama telemetry report"
+description: "Generate deterministic SVG/Markdown trace, agent-session, or regression diff reports in GitHub Actions without a hosted backend."
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  version:
+    description: "telorama release version tag without leading 'v' (e.g. 0.8.0)"
+    required: false
+    default: "0.8.0"
+  input:
+    description: "Path to a single OTLP trace JSON, folded profile, or agent session file (used with telorama share)"
+    required: false
+    default: ""
+  before:
+    description: "Baseline trace or session file path (pair with 'after' for regression diff)"
+    required: false
+    default: ""
+  after:
+    description: "Candidate trace or session file path (pair with 'before' for regression diff)"
+    required: false
+    default: ""
+  mode:
+    description: "Render mode for single input: auto, incident, trace, map, sankey, heatmap, agent, token_burn, profile"
+    required: false
+    default: "auto"
+  dialect:
+    description: "Session dialect override: auto, claude_code, codex, claude_code_jsonl, codex_jsonl, genai, openinference"
+    required: false
+    default: "auto"
+  fail-on-regression:
+    description: "Fail with exit code 2 if diff detects an error, latency, tool-error, cost, or cache regression"
+    required: false
+    default: "false"
+  out-dir:
+    description: "Directory where summary.md and SVG/HTML artifacts are written"
+    required: false
+    default: "telorama-report"
+  base-url:
+    description: "Optional URL prefix for Markdown <picture> dark/light SVG links"
+    required: false
+    default: ""
+
+outputs:
+  summary-path:
+    description: "Path to the generated Markdown summary card"
+    value: ${{ steps.run.outputs.summary_path }}
+  svg-light-path:
+    description: "Path to the light-theme SVG diagram"
+    value: ${{ steps.run.outputs.svg_light_path }}
+  svg-dark-path:
+    description: "Path to the dark-theme SVG diagram"
+    value: ${{ steps.run.outputs.svg_dark_path }}
+  has-regression:
+    description: "'true' when diff mode detected a regression; 'false' otherwise"
+    value: ${{ steps.run.outputs.has_regression }}
+
+runs:
+  using: "composite"
+  steps:
+    - id: run
+      shell: bash
+      env:
+        TELORAMA_VERSION: ${{ inputs.version }}
+        TELORAMA_INPUT: ${{ inputs.input }}
+        TELORAMA_BEFORE: ${{ inputs.before }}
+        TELORAMA_AFTER: ${{ inputs.after }}
+        TELORAMA_MODE: ${{ inputs.mode }}
+        TELORAMA_DIALECT: ${{ inputs.dialect }}
+        TELORAMA_FAIL_ON_REG: ${{ inputs.fail-on-regression }}
+        TELORAMA_OUT_DIR: ${{ inputs.out-dir }}
+        TELORAMA_BASE_URL: ${{ inputs.base-url }}
+      run: |
+        set -euo pipefail
+
+        if [[ -z "$TELORAMA_INPUT" && ( -z "$TELORAMA_BEFORE" || -z "$TELORAMA_AFTER" ) ]]; then
+          echo "error: supply either 'input' or both 'before' and 'after'" >&2
+          exit 1
+        fi
+
+        TAG="v${TELORAMA_VERSION#v}"
+        TARGET="x86_64-unknown-linux-musl"
+        ARCHIVE="telorama-${TAG}-${TARGET}.tar.gz"
+        BASE="https://github.com/david-engelmann/telorama/releases/download/${TAG}"
+        BIN_DIR="${RUNNER_TEMP}/telorama-${TAG}"
+
+        mkdir -p "$BIN_DIR"
+        curl -fsSL "${BASE}/SHA256SUMS" -o "${BIN_DIR}/SHA256SUMS"
+        curl -fsSL "${BASE}/${ARCHIVE}" -o "${BIN_DIR}/${ARCHIVE}"
+        (cd "$BIN_DIR" && sha256sum --ignore-missing -c SHA256SUMS)
+        tar -xzf "${BIN_DIR}/${ARCHIVE}" -C "$BIN_DIR"
+        TELORAMA_BIN="${BIN_DIR}/telorama-${TAG}-${TARGET}/telorama"
+
+        mkdir -p "$TELORAMA_OUT_DIR"
+        HAS_REGRESSION="false"
+
+        if [[ -n "$TELORAMA_BEFORE" && -n "$TELORAMA_AFTER" ]]; then
+          LIGHT_SVG="${TELORAMA_OUT_DIR}/scene-light.svg"
+          DARK_SVG="${TELORAMA_OUT_DIR}/scene-dark.svg"
+          DIFF_JSON="${TELORAMA_OUT_DIR}/diff.json"
+          SUMMARY_MD="${TELORAMA_OUT_DIR}/summary.md"
+
+          "$TELORAMA_BIN" diff "$TELORAMA_BEFORE" "$TELORAMA_AFTER" --dialect "$TELORAMA_DIALECT" --theme light --out "$LIGHT_SVG"
+          "$TELORAMA_BIN" diff "$TELORAMA_BEFORE" "$TELORAMA_AFTER" --dialect "$TELORAMA_DIALECT" --theme dark --out "$DARK_SVG"
+          set +e
+          "$TELORAMA_BIN" diff "$TELORAMA_BEFORE" "$TELORAMA_AFTER" --dialect "$TELORAMA_DIALECT" --json --fail-on-regression --out "$DIFF_JSON"
+          DIFF_CODE=$?
+          set -e
+          if [[ "$DIFF_CODE" -ne 0 && "$DIFF_CODE" -ne 2 ]]; then
+            exit "$DIFF_CODE"
+          fi
+          if [[ "$DIFF_CODE" -eq 2 ]]; then
+            HAS_REGRESSION="true"
+          fi
+
+          HEADLINE=$(sed -n 's/.*"headline": "\(.*\)".*/\1/p' "$DIFF_JSON" | head -1)
+          PREFIX="./"
+          if [[ -n "$TELORAMA_BASE_URL" ]]; then
+            PREFIX="${TELORAMA_BASE_URL%/}/"
+          fi
+          cat > "$SUMMARY_MD" <<EOF
+        ### ${HEADLINE}
+
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="${PREFIX}scene-dark.svg">
+          <img alt="telorama diff" src="${PREFIX}scene-light.svg">
+        </picture>
+
+        _Regression detected: \`${HAS_REGRESSION}\` (\`${TELORAMA_BEFORE}\` -> \`${TELORAMA_AFTER}\`)_
+        EOF
+
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            cat "$SUMMARY_MD" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo "summary_path=${SUMMARY_MD}"
+            echo "svg_light_path=${LIGHT_SVG}"
+            echo "svg_dark_path=${DARK_SVG}"
+            echo "has_regression=${HAS_REGRESSION}"
+          } >> "$GITHUB_OUTPUT"
+
+          if [[ "$TELORAMA_FAIL_ON_REG" == "true" && "$HAS_REGRESSION" == "true" ]]; then
+            exit 2
+          fi
+        else
+          ARGS=(share "$TELORAMA_INPUT" --mode "$TELORAMA_MODE" --dialect "$TELORAMA_DIALECT" --out "$TELORAMA_OUT_DIR")
+          if [[ -n "$TELORAMA_BASE_URL" ]]; then
+            ARGS+=(--base-url "$TELORAMA_BASE_URL")
+          fi
+          "$TELORAMA_BIN" "${ARGS[@]}"
+          SUMMARY_MD="${TELORAMA_OUT_DIR}/summary.md"
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" && -f "$SUMMARY_MD" ]]; then
+            cat "$SUMMARY_MD" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          {
+            echo "summary_path=${SUMMARY_MD}"
+            echo "svg_light_path=${TELORAMA_OUT_DIR}/scene-light.svg"
+            echo "svg_dark_path=${TELORAMA_OUT_DIR}/scene-dark.svg"
+            echo "has_regression=false"
+          } >> "$GITHUB_OUTPUT"
+        fi
