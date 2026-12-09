@@ -1133,9 +1133,11 @@ fn frame_stream_totals_hold_at_five_hundred_turns() {
         total_bytes <= 122_000_000,
         "the rendered stream totals {total_bytes} bytes"
     );
+    // Updated after Insights Engine 2.0 added the cache-miss finding
+    // (this 500-turn uncached run carries 100k input / 0 cache reads).
     assert_eq!(
         telorama_scene::content_hash(last_svg.as_bytes()),
-        "744ba5f35ee6d501"
+        "b7f6cf8e11102871"
     );
 }
 
@@ -1221,7 +1223,8 @@ fn frame_stream_at_five_thousand_turns() {
     let hash = telorama_scene::content_hash(svg.as_bytes());
     eprintln!("long session final frame hash {hash}");
     eprintln!("long session final frame bytes {}", svg.len());
-    assert_eq!(hash, "6c9db06cd93e5bb5");
+    // Updated after Insights Engine 2.0 added the cache-miss finding.
+    assert_eq!(hash, "d7fc70967ec8506b");
     // A mid-stream spot render, so the proof is not only
     // about the stream's two ends.
     let mid = &frames[2_499];
@@ -1236,9 +1239,10 @@ fn frame_stream_at_five_thousand_turns() {
         },
     )
     .expect("the mid-stream frame must render");
+    // Updated after Insights Engine 2.0 added the cache-miss finding.
     assert_eq!(
         telorama_scene::content_hash(mid_svg.as_bytes()),
-        "7fc62776d50bf1bb"
+        "b24c69dda92a5558"
     );
     // The first hosted measurement built the stream in
     // 13.06 seconds. The ceiling is ten times that,
@@ -2121,4 +2125,76 @@ fn waterfall_renders_both_copies_of_a_shared_id() {
     .expect("a shared-id trace must render");
     assert!(svg.contains("client · op-x"), "the client copy is drawn");
     assert!(svg.contains("server · op-x"), "the server copy is drawn");
+}
+
+#[test]
+fn token_burn_and_diff_render_light_dark_with_structural_parity() {
+    let logs = workspace_file("tests/fixtures/agents/claude-code-session-logs.json");
+    let spans = telorama_ingest::parse_otlp_traces(&workspace_file(
+        "tests/fixtures/agents/claude-code-session-spans.json",
+    ))
+    .expect("session spans must parse");
+    let run = telorama_ingest::parse_claude_code_session(&logs, &spans)
+        .expect("session fixture must adapt");
+    let light_scene =
+        telorama_scene::token_burn_scene(&run, "test", telorama_scene::Theme::Light).unwrap();
+    let dark_scene =
+        telorama_scene::token_burn_scene(&run, "test", telorama_scene::Theme::Dark).unwrap();
+    let findings =
+        telorama_scene::investigate(&spans, Some(&run), light_scene.context.range.seconds());
+    let data = telorama_svg::SceneData {
+        spans: &spans,
+        stacks: &[],
+        agent_run: Some(&run),
+        agent_state: &[],
+        findings: &findings,
+    };
+    let burn_light = telorama_svg::render_scene_with_data(&light_scene, &data).unwrap();
+    let burn_dark = telorama_svg::render_scene_with_data(&dark_scene, &data).unwrap();
+    assert!(burn_light.contains("Token &amp; cost burn"));
+    assert!(burn_light.contains("Cumulative USD"));
+    assert_ne!(burn_light, burn_dark);
+    assert_eq!(strip_colors(&burn_light), strip_colors(&burn_dark));
+
+    let before_spans = telorama_ingest::parse_otlp_traces(&workspace_file(
+        "tests/fixtures/single-service-api.json",
+    ))
+    .unwrap();
+    let after_spans = telorama_ingest::parse_otlp_traces(&workspace_file(
+        "tests/fixtures/otel-demo-checkout.json",
+    ))
+    .unwrap();
+    let tdiff = telorama_scene::diff_traces(&before_spans, &after_spans).unwrap();
+    let t_light = telorama_svg::render_trace_diff(
+        &tdiff,
+        "before.json",
+        "after.json",
+        telorama_scene::Theme::Light,
+    );
+    let t_dark = telorama_svg::render_trace_diff(
+        &tdiff,
+        "before.json",
+        "after.json",
+        telorama_scene::Theme::Dark,
+    );
+    assert!(t_light.contains("Service comparison"));
+    assert_ne!(t_light, t_dark);
+    assert_eq!(strip_colors(&t_light), strip_colors(&t_dark));
+
+    let sdiff = telorama_scene::diff_sessions(&run, &run).unwrap();
+    let s_light = telorama_svg::render_session_diff(
+        &sdiff,
+        "a.jsonl",
+        "b.jsonl",
+        telorama_scene::Theme::Light,
+    );
+    let s_dark = telorama_svg::render_session_diff(
+        &sdiff,
+        "a.jsonl",
+        "b.jsonl",
+        telorama_scene::Theme::Dark,
+    );
+    assert!(s_light.contains("Token distribution"));
+    assert_ne!(s_light, s_dark);
+    assert_eq!(strip_colors(&s_light), strip_colors(&s_dark));
 }

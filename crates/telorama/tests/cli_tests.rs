@@ -953,3 +953,72 @@ fn sessions_latest_stdout_and_mcp_config_work() {
 
     let _ = std::fs::remove_dir_all(&base);
 }
+
+#[test]
+fn agent_burn_and_diff_commands_work_and_gate_regressions() {
+    let claude = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let burn = telorama(&[
+        "agent",
+        claude.to_str().unwrap(),
+        "--burn",
+        "--theme",
+        "dark",
+    ]);
+    assert!(
+        burn.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&burn.stderr)
+    );
+    let burn_svg = String::from_utf8(burn.stdout).unwrap();
+    assert!(burn_svg.contains("Token &amp; cost burn"), "{burn_svg}");
+    assert!(burn_svg.contains("Cumulative USD"), "{burn_svg}");
+
+    let tmp = std::env::temp_dir().join(format!("telorama-diff-cli-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+
+    let trace_ok = workspace_file("tests/fixtures/single-service-api.json");
+    let trace_bad = workspace_file("tests/fixtures/otel-demo-checkout.json");
+
+    let diff_svg = telorama(&[
+        "diff",
+        trace_ok.to_str().unwrap(),
+        trace_bad.to_str().unwrap(),
+        "--fail-on-regression",
+    ]);
+    assert_eq!(diff_svg.status.code(), Some(2));
+    let svg_text = String::from_utf8(diff_svg.stdout).unwrap();
+    assert!(svg_text.contains("<svg "), "{svg_text}");
+    assert!(svg_text.contains("Service comparison"), "{svg_text}");
+
+    let diff_clean = telorama(&[
+        "diff",
+        trace_ok.to_str().unwrap(),
+        trace_ok.to_str().unwrap(),
+        "--fail-on-regression",
+        "--json",
+    ]);
+    assert!(diff_clean.status.success());
+    let clean_json: serde_json::Value = serde_json::from_slice(&diff_clean.stdout).unwrap();
+    assert_eq!(clean_json["has_regression"], false);
+
+    let html_out = tmp.join("session-diff.html");
+    let diff_session_html = telorama(&[
+        "diff",
+        claude.to_str().unwrap(),
+        claude.to_str().unwrap(),
+        "--out",
+        html_out.to_str().unwrap(),
+    ]);
+    assert!(
+        diff_session_html.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&diff_session_html.stderr)
+    );
+    let html_text = std::fs::read_to_string(&html_out).unwrap();
+    assert!(html_text.starts_with("<!DOCTYPE html>"));
+    assert!(html_text.contains("Session diff"));
+    assert!(!html_text.contains("<script"));
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}

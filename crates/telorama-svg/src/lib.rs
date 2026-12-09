@@ -57,10 +57,11 @@
 use std::collections::BTreeMap;
 use std::fmt::{self, Write as _};
 use telorama_scene::{
-    AgentRun, AgentStateEntry, AgentStep, Finding, FlameNode, Panel, RedStats, SankeyLink, Scene,
-    ServiceGraph, Span, StackSample, StatKind, Thresholds, Unit, critical_path,
-    dismantle_flame_tree, flame_from_spans, flame_tree, heatmap_grid, percentile_nanos,
-    red_by_service, sankey_flow, service_graph, waterfall_rows,
+    AgentRun, AgentStateEntry, AgentStep, DiffRegression, Finding, FlameNode, Panel, RedStats,
+    SankeyLink, Scene, ServiceGraph, SessionDiff, Span, StackSample, StatKind, Theme, Thresholds,
+    TraceDiff, Unit, add_costs, critical_path, dismantle_flame_tree, flame_from_spans, flame_tree,
+    format_ratio, format_signed_duration_delta, format_signed_pp_delta, heatmap_grid,
+    percentile_nanos, red_by_service, sankey_flow, service_graph, waterfall_rows,
 };
 
 /// Canonical float formatting for emitted geometry. The implementation
@@ -1852,6 +1853,324 @@ fn render_agent_state(
     Ok(())
 }
 
+fn format_compact_tokens(n: u64) -> String {
+    if n >= 1_000_000 {
+        format!("{:.1}M", n as f64 / 1_000_000.0)
+    } else if n >= 1_000 {
+        format!("{:.1}k", n as f64 / 1_000.0)
+    } else {
+        n.to_string()
+    }
+}
+
+fn render_token_burn(
+    scene: &Scene,
+    data: &SceneData,
+    panel: &Panel,
+    prims: &mut Vec<Prim>,
+    palette: &Palette,
+    y: &mut f64,
+) -> Result<(), RenderError> {
+    let Panel::TokenBurn { data: data_id } = panel else {
+        return Err(fail("render_token_burn called on a non-token-burn panel"));
+    };
+    if !scene.data.iter().any(|d| d.id == *data_id) {
+        return Err(fail(format!(
+            "token_burn reads undeclared data id {data_id:?}"
+        )));
+    }
+    let Some(run) = data.agent_run else {
+        return Err(fail(
+            "token_burn panel needs an agent run: supply session logs or spans",
+        ));
+    };
+    if run.turns.is_empty() {
+        return Err(fail(
+            "token_burn panel needs at least one turn in the session",
+        ));
+    }
+
+    let card_x = MARGIN;
+    let card_w = WIDTH - 2.0 * MARGIN;
+    let plot_x0 = card_x + 62.0;
+    let plot_x1 = card_x + card_w - 66.0;
+    let plot_w = (plot_x1 - plot_x0).max(120.0);
+    let plot_h = 156.0;
+
+    let mut total_input: u64 = 0;
+    let mut total_cache_read: u64 = 0;
+    let mut total_cache_creation: u64 = 0;
+    let mut total_output: u64 = 0;
+    let mut cum_costs: Vec<f64> = Vec::with_capacity(run.turns.len());
+    let mut running_cost: f64 = 0.0;
+    let mut max_turn_tokens: u64 = 0;
+
+    for turn in &run.turns {
+        total_input = total_input.saturating_add(turn.input_tokens);
+        total_cache_read = total_cache_read.saturating_add(turn.cache_read_tokens);
+        total_cache_creation = total_cache_creation.saturating_add(turn.cache_creation_tokens);
+        total_output = total_output.saturating_add(turn.output_tokens);
+        running_cost = add_costs(running_cost, turn.cost_usd.max(0.0));
+        cum_costs.push(running_cost);
+        let turn_total = turn
+            .input_tokens
+            .saturating_add(turn.cache_read_tokens)
+            .saturating_add(turn.cache_creation_tokens)
+            .saturating_add(turn.output_tokens);
+        max_turn_tokens = max_turn_tokens.max(turn_total);
+    }
+    let y_max_tokens = max_turn_tokens.max(1) as f64;
+    let total_cost = running_cost;
+
+    let card_top = *y;
+    let card_h = 32.0 + plot_h + 44.0;
+    prims.push(Prim::RoundedRect {
+        x: card_x,
+        y: card_top,
+        w: card_w,
+        h: card_h,
+        rx: 6.0,
+        fill: palette.card.to_string(),
+        opacity: None,
+        stroke: Some((palette.border.to_string(), 1.0)),
+    });
+
+    // Legend row at top of card.
+    let legend_y = card_top + 18.0;
+    let legend_items = [
+        ("Cache read", palette.service[2], false),
+        ("Cache write", palette.service[1], false),
+        ("Uncached in", palette.service[0], false),
+        ("Output", palette.service[5], false),
+        ("Cumulative USD", palette.error, true),
+    ];
+    let mut lx = card_x + 14.0;
+    for (label, color, is_line) in legend_items {
+        if is_line {
+            prims.push(Prim::Line {
+                x1: lx,
+                y1: legend_y - 3.5,
+                x2: lx + 14.0,
+                y2: legend_y - 3.5,
+                stroke: color.to_string(),
+                width: 2.0,
+            });
+            prims.push(Prim::Circle {
+                cx: lx + 7.0,
+                cy: legend_y - 3.5,
+                r: 2.5,
+                fill: color.to_string(),
+                stroke: None,
+            });
+            lx += 18.0;
+        } else {
+            prims.push(Prim::RoundedRect {
+                x: lx,
+                y: legend_y - 8.5,
+                w: 10.0,
+                h: 10.0,
+                rx: 2.0,
+                fill: color.to_string(),
+                opacity: None,
+                stroke: None,
+            });
+            lx += 14.0;
+        }
+        text(
+            prims,
+            lx,
+            legend_y,
+            10.5,
+            palette.muted,
+            false,
+            false,
+            label,
+        );
+        lx += label.len() as f64 * 6.0 + 18.0;
+    }
+
+    let plot_top = card_top + 32.0;
+    let plot_bottom = plot_top + plot_h;
+
+    // Horizontal gridlines at 0%, 50%, 100% of max turn tokens.
+    for (frac, lbl) in [
+        (1.0, format_compact_tokens(max_turn_tokens)),
+        (0.5, format_compact_tokens(max_turn_tokens / 2)),
+        (0.0, "0".to_string()),
+    ] {
+        let gy = plot_bottom - frac * plot_h;
+        prims.push(Prim::Line {
+            x1: plot_x0,
+            y1: gy,
+            x2: plot_x1,
+            y2: gy,
+            stroke: if frac == 0.0 {
+                palette.grid.to_string()
+            } else {
+                palette.grid_subtle.to_string()
+            },
+            width: 1.0,
+        });
+        prims.push(Prim::Text {
+            x: plot_x0 - 8.0,
+            y: gy + 3.5,
+            size: 10.0,
+            fill: palette.muted.to_string(),
+            bold: false,
+            mono: true,
+            anchor: "end",
+            content: lbl,
+        });
+    }
+
+    // Right axis cost labels when cost is present.
+    if total_cost > 0.0 {
+        prims.push(Prim::Text {
+            x: plot_x1 + 8.0,
+            y: plot_top + 3.5,
+            size: 10.0,
+            fill: palette.error.to_string(),
+            bold: true,
+            mono: true,
+            anchor: "start",
+            content: format!("${total_cost:.2}"),
+        });
+        prims.push(Prim::Text {
+            x: plot_x1 + 8.0,
+            y: plot_bottom + 3.5,
+            size: 10.0,
+            fill: palette.muted.to_string(),
+            bold: false,
+            mono: true,
+            anchor: "start",
+            content: "$0".to_string(),
+        });
+    }
+
+    // Stacked bars per turn + cumulative USD polyline.
+    let n = run.turns.len();
+    let slot_w = plot_w / n as f64;
+    let bar_w = (slot_w * 0.68).clamp(4.0, 42.0);
+    let label_stride = if n <= 16 { 1 } else { n.div_ceil(12) };
+    let mut curve_points: Vec<(f64, f64)> = Vec::with_capacity(n);
+
+    for (idx, turn) in run.turns.iter().enumerate() {
+        let cx = plot_x0 + (idx as f64 + 0.5) * slot_w;
+        let bx = cx - bar_w / 2.0;
+        let mut cur_y = plot_bottom;
+
+        let segments = [
+            (turn.cache_read_tokens, palette.service[2]),
+            (turn.cache_creation_tokens, palette.service[1]),
+            (turn.input_tokens, palette.service[0]),
+            (turn.output_tokens, palette.service[5]),
+        ];
+        for (toks, color) in segments {
+            if toks == 0 {
+                continue;
+            }
+            let seg_h = ((toks as f64 / y_max_tokens) * plot_h).max(1.5);
+            let seg_top = (cur_y - seg_h).max(plot_top);
+            let actual_h = (cur_y - seg_top).max(0.5);
+            prims.push(Prim::Rect {
+                x: bx,
+                y: seg_top,
+                w: bar_w,
+                h: actual_h,
+                fill: color.to_string(),
+                opacity: None,
+                stroke: None,
+            });
+            cur_y = seg_top;
+        }
+
+        if idx % label_stride == 0 || idx + 1 == n {
+            prims.push(Prim::Text {
+                x: cx,
+                y: plot_bottom + 14.0,
+                size: 9.5,
+                fill: palette.muted.to_string(),
+                bold: false,
+                mono: true,
+                anchor: "middle",
+                content: format!("T{}", idx + 1),
+            });
+        }
+
+        if total_cost > 0.0 {
+            let cy = plot_bottom - (cum_costs[idx] / total_cost).clamp(0.0, 1.0) * plot_h;
+            curve_points.push((cx, cy));
+        }
+    }
+
+    if total_cost > 0.0 && !curve_points.is_empty() {
+        if curve_points.len() >= 2 {
+            let mut d = String::new();
+            for (i, (px, py)) in curve_points.iter().enumerate() {
+                if i == 0 {
+                    d.push_str(&format!("M {} {}", fmt_num(*px), fmt_num(*py)));
+                } else {
+                    d.push_str(&format!(" L {} {}", fmt_num(*px), fmt_num(*py)));
+                }
+            }
+            prims.push(Prim::Path {
+                d,
+                fill: None,
+                opacity: None,
+                stroke: Some((palette.error.to_string(), 2.0)),
+                dasharray: None,
+            });
+        }
+        if curve_points.len() <= 32 {
+            for (px, py) in curve_points {
+                prims.push(Prim::Circle {
+                    cx: px,
+                    cy: py,
+                    r: 3.0,
+                    fill: palette.error.to_string(),
+                    stroke: Some((palette.card.to_string(), 1.0)),
+                });
+            }
+        }
+    }
+
+    let prompt_tokens = total_input
+        .saturating_add(total_cache_read)
+        .saturating_add(total_cache_creation);
+    let hit_pct = if prompt_tokens > 0 {
+        (total_cache_read as f64 / prompt_tokens as f64) * 100.0
+    } else {
+        0.0
+    };
+    let mut footer = format!(
+        "Totals: {} uncached in · {} cache read ({hit_pct:.1}% hit) · {} cache write · {} out · ${total_cost:.4}",
+        format_compact_tokens(total_input),
+        format_compact_tokens(total_cache_read),
+        format_compact_tokens(total_cache_creation),
+        format_compact_tokens(total_output),
+    );
+    if let Some(p) = &run.pricing {
+        if p.unpriced_models.is_empty() {
+            footer.push_str(&format!(" · estimated (table {})", p.table_as_of));
+        } else {
+            footer.push_str(&format!(" · unpriced: {}", p.unpriced_models.join(", ")));
+        }
+    }
+    text(
+        prims,
+        card_x + 14.0,
+        plot_bottom + 34.0,
+        10.5,
+        palette.muted,
+        false,
+        false,
+        truncate_label(&footer, ((card_w - 28.0) / 5.8) as usize),
+    );
+
+    *y = card_top + card_h + 10.0;
+    Ok(())
+}
+
 fn render_agent_run(
     scene: &Scene,
     data: &SceneData,
@@ -3604,10 +3923,12 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
         let mut fy = strip_top + 38.0;
         for finding in data.findings {
             let dot_color = match finding.kind.as_str() {
-                "errors" => palette.error,
+                "errors" | "thrash" => palette.error,
                 "latency" => palette.service[1],
+                "fanout" => palette.service[4],
                 "wait" => palette.service[0],
                 "cost" => palette.service[2],
+                "cache" => palette.service[5],
                 _ => palette.accent,
             };
             prims.push(Prim::Circle {
@@ -3657,6 +3978,7 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
             Panel::Sankey { .. } => "Sankey",
             Panel::AgentRun { .. } => "Agent run",
             Panel::AgentState { .. } => "Agent state",
+            Panel::TokenBurn { .. } => "Token & cost burn",
         };
         text(
             &mut prims,
@@ -3704,6 +4026,9 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
             }
             Panel::AgentState { .. } => {
                 render_agent_state(scene, data, panel, &mut prims, &palette, &mut y)?
+            }
+            Panel::TokenBurn { .. } => {
+                render_token_burn(scene, data, panel, &mut prims, &palette, &mut y)?
             }
         }
     }
@@ -3784,6 +4109,905 @@ pub fn render_scene_with_data(scene: &Scene, data: &SceneData) -> Result<String,
         prims,
     };
     Ok(list.to_svg())
+}
+
+fn draw_diff_header(
+    prims: &mut Vec<Prim>,
+    palette: &Palette,
+    headline: &str,
+    has_regression: bool,
+    before_label: &str,
+    after_label: &str,
+    y: &mut f64,
+) -> &'static str {
+    let is_improved = !has_regression && headline.starts_with("Improved:");
+    let top_accent = if has_regression {
+        palette.error
+    } else if is_improved {
+        palette.service[2]
+    } else {
+        palette.accent
+    };
+    prims.push(Prim::Rect {
+        x: 0.0,
+        y: 0.0,
+        w: WIDTH,
+        h: 4.0,
+        fill: top_accent.to_string(),
+        opacity: None,
+        stroke: None,
+    });
+    *y = 34.0;
+    text(
+        prims,
+        MARGIN,
+        *y,
+        19.0,
+        palette.ink,
+        true,
+        false,
+        truncate_label(headline, 78),
+    );
+    *y += 20.0;
+    text(
+        prims,
+        MARGIN,
+        *y,
+        12.0,
+        palette.muted,
+        false,
+        false,
+        truncate_label(&format!("Diff · {before_label} → {after_label}"), 110),
+    );
+    *y += 18.0;
+    top_accent
+}
+
+struct KpiDeltaCard {
+    label: String,
+    before_to_after: String,
+    delta: String,
+    delta_color: &'static str,
+}
+
+fn draw_kpi_strip(
+    prims: &mut Vec<Prim>,
+    palette: &Palette,
+    cards: &[KpiDeltaCard; 4],
+    y: &mut f64,
+) {
+    let gap = 12.0;
+    let total_w = WIDTH - 2.0 * MARGIN;
+    let card_w = (total_w - 3.0 * gap) / 4.0;
+    let card_h = 68.0;
+    for (idx, card) in cards.iter().enumerate() {
+        let x = MARGIN + idx as f64 * (card_w + gap);
+        prims.push(Prim::RoundedRect {
+            x,
+            y: *y,
+            w: card_w,
+            h: card_h,
+            rx: 6.0,
+            fill: palette.card.to_string(),
+            opacity: None,
+            stroke: Some((palette.border.to_string(), 1.0)),
+        });
+        text(
+            prims,
+            x + 12.0,
+            *y + 18.0,
+            10.5,
+            palette.muted,
+            true,
+            false,
+            card.label.clone(),
+        );
+        text(
+            prims,
+            x + 12.0,
+            *y + 38.0,
+            13.0,
+            palette.ink,
+            true,
+            true,
+            truncate_label(&card.before_to_after, 24),
+        );
+        text(
+            prims,
+            x + 12.0,
+            *y + 56.0,
+            11.0,
+            card.delta_color,
+            true,
+            true,
+            truncate_label(&card.delta, 26),
+        );
+    }
+    *y += card_h + 14.0;
+}
+
+fn draw_regression_strip(
+    prims: &mut Vec<Prim>,
+    palette: &Palette,
+    top_accent: &'static str,
+    regressions: &[DiffRegression],
+    empty_note: &str,
+    y: &mut f64,
+) {
+    let rows = regressions.len().max(1);
+    let strip_h = 34.0 + rows as f64 * 18.0;
+    let strip_top = *y;
+    prims.push(Prim::RoundedRect {
+        x: MARGIN,
+        y: strip_top,
+        w: WIDTH - 2.0 * MARGIN,
+        h: strip_h,
+        rx: 6.0,
+        fill: palette.finding_bg.to_string(),
+        opacity: None,
+        stroke: Some((palette.border.to_string(), 1.0)),
+    });
+    prims.push(Prim::RoundedRect {
+        x: MARGIN + 1.0,
+        y: strip_top + 1.0,
+        w: 4.0,
+        h: strip_h - 2.0,
+        rx: 2.0,
+        fill: top_accent.to_string(),
+        opacity: None,
+        stroke: None,
+    });
+    text(
+        prims,
+        MARGIN + 14.0,
+        strip_top + 20.0,
+        12.0,
+        palette.ink,
+        true,
+        false,
+        if regressions.is_empty() {
+            "Verdict · No regressions".to_string()
+        } else {
+            format!("Regressions ({})", regressions.len())
+        },
+    );
+    let mut fy = strip_top + 38.0;
+    if regressions.is_empty() {
+        prims.push(Prim::Circle {
+            cx: MARGIN + 18.0,
+            cy: fy - 3.5,
+            r: 3.5,
+            fill: top_accent.to_string(),
+            stroke: None,
+        });
+        text(
+            prims,
+            MARGIN + 28.0,
+            fy,
+            11.0,
+            palette.ink,
+            false,
+            false,
+            empty_note.to_string(),
+        );
+    } else {
+        for reg in regressions {
+            prims.push(Prim::Circle {
+                cx: MARGIN + 18.0,
+                cy: fy - 3.5,
+                r: 3.5,
+                fill: palette.error.to_string(),
+                stroke: None,
+            });
+            text(
+                prims,
+                MARGIN + 28.0,
+                fy,
+                11.0,
+                palette.ink,
+                false,
+                false,
+                truncate_label(&format!("{} · {}", reg.rank, reg.statement), 116),
+            );
+            fy += 18.0;
+        }
+    }
+    *y = strip_top + strip_h + 18.0;
+}
+
+/// Render a deterministic SVG comparing two OpenTelemetry trace exports.
+pub fn render_trace_diff(
+    diff: &TraceDiff,
+    before_label: &str,
+    after_label: &str,
+    theme: Theme,
+) -> String {
+    let palette = palette_for(theme);
+    let mut prims: Vec<Prim> = Vec::new();
+    let mut y = 0.0;
+    let top_accent = draw_diff_header(
+        &mut prims,
+        &palette,
+        &diff.headline,
+        diff.has_regression,
+        before_label,
+        after_label,
+        &mut y,
+    );
+
+    let err_color = if diff.error_ratio_delta >= 0.01 {
+        palette.error
+    } else if diff.error_ratio_delta <= -0.01 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+    let p95_color = if diff.p95_delta_nanos >= 5_000_000 {
+        palette.error
+    } else if diff.p95_delta_nanos <= -5_000_000 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+    let p99_delta = diff.after_p99_nanos.saturating_sub(diff.before_p99_nanos);
+    let p99_color = if p99_delta >= 5_000_000 {
+        palette.error
+    } else if p99_delta <= -5_000_000 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+    let span_delta = diff.after_spans as i64 - diff.before_spans as i64;
+    let kpis = [
+        KpiDeltaCard {
+            label: "Error rate".to_string(),
+            before_to_after: format!(
+                "{} -> {}",
+                format_ratio(diff.before_error_ratio),
+                format_ratio(diff.after_error_ratio)
+            ),
+            delta: format_signed_pp_delta(diff.error_ratio_delta),
+            delta_color: err_color,
+        },
+        KpiDeltaCard {
+            label: "Window p95".to_string(),
+            before_to_after: format!(
+                "{} -> {}",
+                fmt_duration(diff.before_p95_nanos),
+                fmt_duration(diff.after_p95_nanos)
+            ),
+            delta: format_signed_duration_delta(diff.p95_delta_nanos),
+            delta_color: p95_color,
+        },
+        KpiDeltaCard {
+            label: "Window p99".to_string(),
+            before_to_after: format!(
+                "{} -> {}",
+                fmt_duration(diff.before_p99_nanos),
+                fmt_duration(diff.after_p99_nanos)
+            ),
+            delta: format_signed_duration_delta(p99_delta),
+            delta_color: p99_color,
+        },
+        KpiDeltaCard {
+            label: "Span volume".to_string(),
+            before_to_after: format!("{} -> {}", diff.before_spans, diff.after_spans),
+            delta: format!(
+                "{span_delta:+} spans ({} -> {} traces)",
+                diff.before_traces, diff.after_traces
+            ),
+            delta_color: palette.muted,
+        },
+    ];
+    draw_kpi_strip(&mut prims, &palette, &kpis, &mut y);
+    draw_regression_strip(
+        &mut prims,
+        &palette,
+        top_accent,
+        &diff.regressions,
+        "Every service remained within error-ratio (+1.0pp) and p95 latency (+5 ms / +10%) thresholds.",
+        &mut y,
+    );
+
+    text(
+        &mut prims,
+        MARGIN,
+        y,
+        14.0,
+        palette.ink,
+        true,
+        false,
+        "Service comparison (RED & percentiles)",
+    );
+    y += 12.0;
+
+    let card_w = WIDTH - 2.0 * MARGIN;
+    let row_h = 24.0;
+    let header_h = 26.0;
+    let table_h = header_h + diff.services.len().max(1) as f64 * row_h + 6.0;
+    prims.push(Prim::RoundedRect {
+        x: MARGIN,
+        y,
+        w: card_w,
+        h: table_h,
+        rx: 6.0,
+        fill: palette.card.to_string(),
+        opacity: None,
+        stroke: Some((palette.border.to_string(), 1.0)),
+    });
+    let hy = y + 17.0;
+    text(
+        &mut prims,
+        MARGIN + 14.0,
+        hy,
+        10.5,
+        palette.muted,
+        true,
+        false,
+        "Service",
+    );
+    let right_col =
+        |prims: &mut Vec<Prim>, x: f64, y_pos: f64, fill: &str, bold: bool, content: String| {
+            prims.push(Prim::Text {
+                x,
+                y: y_pos,
+                size: 11.0,
+                fill: fill.to_string(),
+                bold,
+                mono: true,
+                anchor: "end",
+                content,
+            });
+        };
+    right_col(
+        &mut prims,
+        330.0,
+        hy,
+        palette.muted,
+        true,
+        "Calls".to_string(),
+    );
+    right_col(
+        &mut prims,
+        485.0,
+        hy,
+        palette.muted,
+        true,
+        "Err %".to_string(),
+    );
+    right_col(
+        &mut prims,
+        585.0,
+        hy,
+        palette.muted,
+        true,
+        "Err Δ".to_string(),
+    );
+    right_col(
+        &mut prims,
+        755.0,
+        hy,
+        palette.muted,
+        true,
+        "p95".to_string(),
+    );
+    right_col(
+        &mut prims,
+        WIDTH - MARGIN - 14.0,
+        hy,
+        palette.muted,
+        true,
+        "p95 Δ".to_string(),
+    );
+    y += header_h;
+
+    for row in &diff.services {
+        prims.push(Prim::Line {
+            x1: MARGIN + 1.0,
+            y1: y,
+            x2: WIDTH - MARGIN - 1.0,
+            y2: y,
+            stroke: palette.grid_subtle.to_string(),
+            width: 1.0,
+        });
+        let status_dot = if row.regressed {
+            palette.error
+        } else if row.error_ratio_delta <= -0.01 || row.p95_delta_nanos <= -5_000_000 {
+            palette.service[2]
+        } else {
+            palette.fallback
+        };
+        prims.push(Prim::Circle {
+            cx: MARGIN + 17.0,
+            cy: y + 12.0,
+            r: 3.5,
+            fill: status_dot.to_string(),
+            stroke: None,
+        });
+        text(
+            &mut prims,
+            MARGIN + 27.0,
+            y + 16.0,
+            11.5,
+            palette.ink,
+            row.regressed,
+            false,
+            truncate_label(&row.service, 22),
+        );
+        right_col(
+            &mut prims,
+            330.0,
+            y + 16.0,
+            palette.ink,
+            false,
+            format!("{}->{}", row.before_calls, row.after_calls),
+        );
+        right_col(
+            &mut prims,
+            485.0,
+            y + 16.0,
+            palette.ink,
+            false,
+            format!(
+                "{}->{}",
+                format_ratio(row.before_error_ratio),
+                format_ratio(row.after_error_ratio)
+            ),
+        );
+        let row_err_c =
+            if row.after_errors > 0 && (row.error_ratio_delta >= 0.01 || row.before_errors == 0) {
+                palette.error
+            } else if row.error_ratio_delta <= -0.01 {
+                palette.service[2]
+            } else {
+                palette.muted
+            };
+        right_col(
+            &mut prims,
+            585.0,
+            y + 16.0,
+            row_err_c,
+            row.error_ratio_delta >= 0.01,
+            format_signed_pp_delta(row.error_ratio_delta),
+        );
+        right_col(
+            &mut prims,
+            755.0,
+            y + 16.0,
+            palette.ink,
+            false,
+            format!(
+                "{}->{}",
+                fmt_duration(row.before_p95_nanos),
+                fmt_duration(row.after_p95_nanos)
+            ),
+        );
+        let row_p95_c = if row.p95_delta_nanos >= 5_000_000
+            && (row.before_p95_nanos <= 0
+                || row.after_p95_nanos as f64 >= row.before_p95_nanos as f64 * 1.10)
+        {
+            palette.error
+        } else if row.p95_delta_nanos <= -5_000_000 {
+            palette.service[2]
+        } else {
+            palette.muted
+        };
+        right_col(
+            &mut prims,
+            WIDTH - MARGIN - 14.0,
+            y + 16.0,
+            row_p95_c,
+            row.regressed,
+            format_signed_duration_delta(row.p95_delta_nanos),
+        );
+        y += row_h;
+    }
+
+    y += 18.0;
+    prims.push(Prim::Line {
+        x1: MARGIN,
+        y1: y,
+        x2: WIDTH - MARGIN,
+        y2: y,
+        stroke: palette.grid.to_string(),
+        width: 1.0,
+    });
+    y += 16.0;
+    text(
+        &mut prims,
+        MARGIN,
+        y,
+        11.0,
+        palette.muted,
+        false,
+        false,
+        "Comparison uses nearest-rank span percentiles and server-basis RED counts, never averages."
+            .to_string(),
+    );
+    y += 16.0;
+
+    DisplayList {
+        width: WIDTH,
+        height: y,
+        title: format!("Trace diff · {before_label} vs {after_label}"),
+        description: diff.headline.clone(),
+        background: palette.background.to_string(),
+        prims,
+    }
+    .to_svg()
+}
+
+/// Render a deterministic SVG comparing two AI agent sessions.
+pub fn render_session_diff(
+    diff: &SessionDiff,
+    before_label: &str,
+    after_label: &str,
+    theme: Theme,
+) -> String {
+    let palette = palette_for(theme);
+    let mut prims: Vec<Prim> = Vec::new();
+    let mut y = 0.0;
+    let top_accent = draw_diff_header(
+        &mut prims,
+        &palette,
+        &diff.headline,
+        diff.has_regression,
+        before_label,
+        after_label,
+        &mut y,
+    );
+
+    let cost_color = if diff.cost_delta_usd >= 0.005 {
+        palette.error
+    } else if diff.cost_delta_usd <= -0.005 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+    let cost_sign = if diff.cost_delta_usd >= 0.0 { "+" } else { "-" };
+    let wall_color = if diff.wall_delta_nanos >= 1_000_000_000 {
+        palette.error
+    } else if diff.wall_delta_nanos <= -1_000_000_000 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+    let cache_delta = diff.after_cache_hit_ratio - diff.before_cache_hit_ratio;
+    let cache_color = if cache_delta <= -0.15 {
+        palette.error
+    } else if cache_delta >= 0.15 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+    let tool_err_delta = diff.after_tool_errors as i64 - diff.before_tool_errors as i64;
+    let err_color = if tool_err_delta > 0 {
+        palette.error
+    } else if tool_err_delta < 0 {
+        palette.service[2]
+    } else {
+        palette.muted
+    };
+
+    let kpis = [
+        KpiDeltaCard {
+            label: "Session cost".to_string(),
+            before_to_after: format!(
+                "${:.3} -> ${:.3}",
+                diff.before_cost_usd, diff.after_cost_usd
+            ),
+            delta: format!("{cost_sign}${:.4}", diff.cost_delta_usd.abs()),
+            delta_color: cost_color,
+        },
+        KpiDeltaCard {
+            label: "Cache hit rate".to_string(),
+            before_to_after: format!(
+                "{} -> {}",
+                format_ratio(diff.before_cache_hit_ratio),
+                format_ratio(diff.after_cache_hit_ratio)
+            ),
+            delta: format_signed_pp_delta(cache_delta),
+            delta_color: cache_color,
+        },
+        KpiDeltaCard {
+            label: "Wall time".to_string(),
+            before_to_after: format!(
+                "{} -> {}",
+                fmt_duration(diff.before_wall_nanos),
+                fmt_duration(diff.after_wall_nanos)
+            ),
+            delta: format!(
+                "{} (wait {})",
+                format_signed_duration_delta(diff.wall_delta_nanos),
+                format_signed_duration_delta(diff.wait_delta_nanos)
+            ),
+            delta_color: wall_color,
+        },
+        KpiDeltaCard {
+            label: "Tool errors".to_string(),
+            before_to_after: format!("{} -> {}", diff.before_tool_errors, diff.after_tool_errors),
+            delta: format!(
+                "{tool_err_delta:+} ({} -> {} turns)",
+                diff.before_turns, diff.after_turns
+            ),
+            delta_color: err_color,
+        },
+    ];
+    draw_kpi_strip(&mut prims, &palette, &kpis, &mut y);
+    draw_regression_strip(
+        &mut prims,
+        &palette,
+        top_accent,
+        &diff.regressions,
+        "Tool errors, spend, prompt-cache hit ratio, and wall time stayed within thresholds.",
+        &mut y,
+    );
+
+    text(
+        &mut prims,
+        MARGIN,
+        y,
+        14.0,
+        palette.ink,
+        true,
+        false,
+        "Token distribution (before vs after)",
+    );
+    y += 12.0;
+    let card_w = WIDTH - 2.0 * MARGIN;
+    let tok_card_h = 84.0;
+    prims.push(Prim::RoundedRect {
+        x: MARGIN,
+        y,
+        w: card_w,
+        h: tok_card_h,
+        rx: 6.0,
+        fill: palette.card.to_string(),
+        opacity: None,
+        stroke: Some((palette.border.to_string(), 1.0)),
+    });
+    let b_tot = diff
+        .before_input_tokens
+        .saturating_add(diff.before_cache_read_tokens)
+        .saturating_add(diff.before_output_tokens);
+    let a_tot = diff
+        .after_input_tokens
+        .saturating_add(diff.after_cache_read_tokens)
+        .saturating_add(diff.after_output_tokens);
+    let max_tot = b_tot.max(a_tot).max(1) as f64;
+    let bar_x0 = MARGIN + 96.0;
+    let bar_max_w = card_w - 250.0;
+    for (row_idx, lbl, cache_r, uncached, out_t, cost_v) in [
+        (
+            0usize,
+            "Before",
+            diff.before_cache_read_tokens,
+            diff.before_input_tokens,
+            diff.before_output_tokens,
+            diff.before_cost_usd,
+        ),
+        (
+            1usize,
+            "After",
+            diff.after_cache_read_tokens,
+            diff.after_input_tokens,
+            diff.after_output_tokens,
+            diff.after_cost_usd,
+        ),
+    ] {
+        let ry = y + 18.0 + row_idx as f64 * 28.0;
+        text(
+            &mut prims,
+            MARGIN + 14.0,
+            ry + 12.0,
+            11.5,
+            palette.ink,
+            true,
+            false,
+            lbl,
+        );
+        let mut bx = bar_x0;
+        for (val, color) in [
+            (cache_r, palette.service[2]),
+            (uncached, palette.service[0]),
+            (out_t, palette.service[5]),
+        ] {
+            if val == 0 {
+                continue;
+            }
+            let w = ((val as f64 / max_tot) * bar_max_w).max(2.0);
+            prims.push(Prim::Rect {
+                x: bx,
+                y: ry + 2.0,
+                w,
+                h: 14.0,
+                fill: color.to_string(),
+                opacity: None,
+                stroke: None,
+            });
+            bx += w;
+        }
+        prims.push(Prim::Text {
+            x: WIDTH - MARGIN - 14.0,
+            y: ry + 12.0,
+            size: 10.5,
+            fill: palette.muted.to_string(),
+            bold: false,
+            mono: true,
+            anchor: "end",
+            content: format!(
+                "{} cr / {} in / {} out (${cost_v:.3})",
+                format_compact_tokens(cache_r),
+                format_compact_tokens(uncached),
+                format_compact_tokens(out_t)
+            ),
+        });
+    }
+    y += tok_card_h + 16.0;
+
+    if !diff.tools.is_empty() {
+        text(
+            &mut prims,
+            MARGIN,
+            y,
+            14.0,
+            palette.ink,
+            true,
+            false,
+            "Tool calls & error delta",
+        );
+        y += 12.0;
+        let row_h = 24.0;
+        let header_h = 26.0;
+        let t_h = header_h + diff.tools.len() as f64 * row_h + 6.0;
+        prims.push(Prim::RoundedRect {
+            x: MARGIN,
+            y,
+            w: card_w,
+            h: t_h,
+            rx: 6.0,
+            fill: palette.card.to_string(),
+            opacity: None,
+            stroke: Some((palette.border.to_string(), 1.0)),
+        });
+        let hy = y + 17.0;
+        text(
+            &mut prims,
+            MARGIN + 14.0,
+            hy,
+            10.5,
+            palette.muted,
+            true,
+            false,
+            "Tool",
+        );
+        let right_col =
+            |prims: &mut Vec<Prim>, x: f64, y_pos: f64, fill: &str, bold: bool, content: String| {
+                prims.push(Prim::Text {
+                    x,
+                    y: y_pos,
+                    size: 11.0,
+                    fill: fill.to_string(),
+                    bold,
+                    mono: true,
+                    anchor: "end",
+                    content,
+                });
+            };
+        right_col(
+            &mut prims,
+            450.0,
+            hy,
+            palette.muted,
+            true,
+            "Calls".to_string(),
+        );
+        right_col(
+            &mut prims,
+            650.0,
+            hy,
+            palette.muted,
+            true,
+            "Errors".to_string(),
+        );
+        right_col(
+            &mut prims,
+            WIDTH - MARGIN - 14.0,
+            hy,
+            palette.muted,
+            true,
+            "Permission wait".to_string(),
+        );
+        y += header_h;
+        for row in &diff.tools {
+            prims.push(Prim::Line {
+                x1: MARGIN + 1.0,
+                y1: y,
+                x2: WIDTH - MARGIN - 1.0,
+                y2: y,
+                stroke: palette.grid_subtle.to_string(),
+                width: 1.0,
+            });
+            text(
+                &mut prims,
+                MARGIN + 14.0,
+                y + 16.0,
+                11.5,
+                palette.ink,
+                row.regressed,
+                false,
+                truncate_label(&row.tool, 30),
+            );
+            right_col(
+                &mut prims,
+                450.0,
+                y + 16.0,
+                palette.ink,
+                false,
+                format!("{}->{}", row.before_calls, row.after_calls),
+            );
+            right_col(
+                &mut prims,
+                650.0,
+                y + 16.0,
+                if row.regressed {
+                    palette.error
+                } else {
+                    palette.muted
+                },
+                row.regressed,
+                format!("{}->{}", row.before_errors, row.after_errors),
+            );
+            right_col(
+                &mut prims,
+                WIDTH - MARGIN - 14.0,
+                y + 16.0,
+                palette.muted,
+                false,
+                format!(
+                    "{}->{}",
+                    fmt_duration(row.before_wait_nanos),
+                    fmt_duration(row.after_wait_nanos)
+                ),
+            );
+            y += row_h;
+        }
+        y += 14.0;
+    }
+
+    prims.push(Prim::Line {
+        x1: MARGIN,
+        y1: y,
+        x2: WIDTH - MARGIN,
+        y2: y,
+        stroke: palette.grid.to_string(),
+        width: 1.0,
+    });
+    y += 16.0;
+    text(
+        &mut prims,
+        MARGIN,
+        y,
+        11.0,
+        palette.muted,
+        false,
+        false,
+        format!(
+            "Baseline {} ({}) vs Candidate {} ({})",
+            diff.before_session_id, diff.before_dialect, diff.after_session_id, diff.after_dialect
+        ),
+    );
+    y += 16.0;
+
+    DisplayList {
+        width: WIDTH,
+        height: y,
+        title: format!("Session diff · {before_label} vs {after_label}"),
+        description: diff.headline.clone(),
+        background: palette.background.to_string(),
+        prims,
+    }
+    .to_svg()
 }
 
 #[cfg(test)]

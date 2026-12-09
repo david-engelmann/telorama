@@ -45,11 +45,11 @@ Four sequential waves taking `telorama` from its `v0.8.0` public release to `v1.
 - Compiled `telorama-ingest`, `telorama-scene`, and `telorama-svg` into a zero-HTTP `wasm32-unknown-unknown` binary (`web/wasm`) embedded in Verdict Studio (`/viewer/#sandbox`).
 - Added browser drag-and-drop, file picker, and paste analysis across all six session dialects, OTLP traces, and folded CPU profiles, plus three one-click failure stories — 100% in browser memory while leaving committed fixture verification (`INV-91`) untouched.
 
-### Wave 2 (Planned): Insights Engine 2.0, `telorama diff` & `token_burn`
+### Wave 2 (Completed): Insights Engine 2.0, `telorama diff` & `token_burn`
 
-- Add `telorama diff <before> <after>` (trace/session comparison with percentile latency, error ratio, wait, and cost deltas rendered in Okabe-Ito regression colors plus `--fail-on-regression` CI exit codes).
-- Expand `investigate()` with exemplar-backed agent efficiency findings: prompt-cache hit rate / waste, repeated failing tool-call retry storms, and downstream N+1 fan-out bursts.
-- Add the `token_burn` panel family showing turn-by-turn cumulative input, cache-read, output tokens, and USD spend rate.
+- Added `telorama diff <before> <after>` (`diff_traces` and `diff_sessions` in `telorama-scene`, `render_trace_diff` and `render_session_diff` in `telorama-svg`, and CLI subcommand with `--json`, `--html`, `--theme`, and `--fail-on-regression` exit code `2`).
+- Expanded `investigate()` in `telorama-scene` with deterministic, exemplar-backed `fanout` (downstream N+1 call bursts), `thrash` (consecutive failing tool retry streaks), and `cache` (prompt-cache miss ratio & uncached input burn) findings.
+- Added the `token_burn` panel family across `telorama-scene`, `telorama-svg`, `telorama-mcp`, CLI (`telorama agent --burn`), and the Verdict Studio WASM sandbox (`Agent Run` | `Token Burn`), visualizing turn-by-turn stacked token consumption and cumulative USD spend.
 
 ### Wave 3 (Planned): Editorial SVG Elevation & `telorama share`
 

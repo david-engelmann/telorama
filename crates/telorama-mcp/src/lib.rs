@@ -1248,6 +1248,33 @@ fn panel_summary(scene: &Scene, inputs: &Inputs, panel: &Panel) -> Value {
             "entries": inputs.state.len(),
             "waiting": inputs.state.iter().filter(|e| e.waiting_on.is_some()).count()
         }),
+        Panel::TokenBurn { .. } => match &inputs.run {
+            Some(run) => {
+                let input: u64 = run.turns.iter().map(|t| t.input_tokens).sum();
+                let cache_read: u64 = run.turns.iter().map(|t| t.cache_read_tokens).sum();
+                let cache_creation: u64 = run.turns.iter().map(|t| t.cache_creation_tokens).sum();
+                let output: u64 = run.turns.iter().map(|t| t.output_tokens).sum();
+                let prompt = input
+                    .saturating_add(cache_read)
+                    .saturating_add(cache_creation);
+                let cache_hit_ratio = if prompt > 0 {
+                    cache_read as f64 / prompt as f64
+                } else {
+                    0.0
+                };
+                json!({
+                    "type": "token_burn",
+                    "turns": run.turns.len(),
+                    "input_tokens": input,
+                    "cache_read_tokens": cache_read,
+                    "cache_creation_tokens": cache_creation,
+                    "output_tokens": output,
+                    "cache_hit_ratio": cache_hit_ratio,
+                    "cost_usd": run.turns.iter().fold(0.0f64, |acc, t| telorama_scene::add_costs(acc, t.cost_usd))
+                })
+            }
+            None => json!({"type": "token_burn", "turns": 0}),
+        },
     }
 }
 
@@ -1445,5 +1472,35 @@ fn panel_detail(scene: &Scene, inputs: &Inputs, panel: &Panel) -> Value {
             "type": "agent_state",
             "state": serde_json::to_value(&inputs.state).expect("the state model must serialize")
         }),
+        Panel::TokenBurn { .. } => {
+            let mut running = 0.0f64;
+            let turns = inputs
+                .run
+                .as_ref()
+                .map(|r| {
+                    r.turns
+                        .iter()
+                        .enumerate()
+                        .map(|(i, t)| {
+                            running = telorama_scene::add_costs(running, t.cost_usd.max(0.0));
+                            json!({
+                                "turn": i + 1,
+                                "prompt_id": t.prompt_id,
+                                "input_tokens": t.input_tokens,
+                                "cache_read_tokens": t.cache_read_tokens,
+                                "cache_creation_tokens": t.cache_creation_tokens,
+                                "output_tokens": t.output_tokens,
+                                "cost_usd": t.cost_usd,
+                                "cumulative_cost_usd": running
+                            })
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            json!({
+                "type": "token_burn",
+                "turns": turns
+            })
+        }
     }
 }
