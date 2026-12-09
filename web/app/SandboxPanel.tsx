@@ -104,7 +104,7 @@ export default function SandboxPanel({ isDark }: { isDark: boolean }) {
           <p className="section-question">
             Drop a Claude Code <code>.jsonl</code>, Codex <code>rollout-*.jsonl</code>,
             OTLP trace/log JSON, or folded CPU profile. Parsing, honesty checks, and
-            SVG layout run strictly inside browser memory — zero bytes ever leave your machine.
+            SVG layout run strictly inside browser memory; zero bytes leave your machine.
           </p>
         </div>
         <div className="privacy-pill">Offline WASM · Zero Uploads</div>

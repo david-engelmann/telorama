@@ -13,7 +13,7 @@
 | `agent_run` | Multi-turn agent execution timeline | Agent logs / spans | TTFT ticks, permission-wait segments, and disclosed pricing with excluded unpriced models |
 | `token_burn` | Turn-by-turn stacked token volumes & cumulative USD spend | Agent logs / spans | Stacked `cache_read`, `cache_creation`, `input`, and `output` volumes with disclosed unpriced models |
 | `agent_state` | Live worker status cards (`ACTIVE` / `WAITING`) | Agent state JSON | Refuses empty `agent`, `doing`, or `why` fields; renders explicit `waiting_on` blockers |
-| `stat` | Single-metric KPI card | OTLP traces | Only `p50`, `p95`, `p99`, `count`, `rate`, `error_ratio`, or `last` — never average duration |
+| `stat` | Single-metric KPI card | OTLP traces | Only `p50`, `p95`, `p99`, `count`, `rate`, `error_ratio`, or `last`; never average duration |
 
 Browse all 17 committed fixture scenes in both themes in the [Static Gallery](https://david-engelmann.github.io/telorama/gallery/), or inspect recorded outputs frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/).
 

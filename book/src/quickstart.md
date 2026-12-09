@@ -12,7 +12,7 @@ cargo install telorama telorama-mcp --locked
 
 ## Zero-config one-liners
 
-Discover your local Claude Code / Codex sessions or render any trace or profile directly — `--out` writes to a file or streams straight to stdout when omitted:
+Discover your local Claude Code / Codex sessions or render any trace or profile directly. `--out` writes to a file or streams straight to stdout when omitted:
 
 ```sh
 telorama sessions

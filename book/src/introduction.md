@@ -1,6 +1,6 @@
 # Introduction
 
-**telorama** is an OpenTelemetry-native, embed-first visualization engine written in Rust.
+**telorama** is an OpenTelemetry visualization engine written in Rust.
 
 An AI agent describes the diagram it wants in a small, versioned JSON document called a **scene spec**. `telorama` validates that spec against machine-enforced honesty rules, computes all derivations and layout deterministically, ranks what an investigator should look at first, and renders finished diagrams for AI chats, pull requests, terminal exports, or standalone HTML pages.
 
@@ -36,7 +36,7 @@ telorama agent --latest --html > session.html
 
 ## Two readers, one truth
 
-Observability MCP servers stop at raw data and deeplinks to a vendor UI. Generic chart MCP servers wrap a JavaScript library and return static images without OpenTelemetry semantics. `telorama` puts one shared truth layer behind both readers:
+Most observability MCP servers stop at raw data and links to a vendor UI, while generic chart MCP servers wrap JavaScript libraries without OpenTelemetry semantics. `telorama` computes one set of derivations and serves both readers from it:
 
 - **Humans** inspect high-contrast, colorblind-safe Okabe-Ito diagrams rendered in light or dark themes.
 - **Agents** read the exact same derived truths (`Look here first` findings ranked `errors → latency → fanout → wait → cost → thrash → cache`, evidence points, and real exemplar IDs) in `structuredContent` or JSON.
