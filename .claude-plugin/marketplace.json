@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "telorama",
-      "source": "./",
+      "source": "./plugin",
       "description": "OpenTelemetry-native visualization engine in Rust: agents author a validated scene spec and get deterministic SVG/MCP Apps diagrams with ranked findings across traces, profiles, and agent sessions."
     }
   ]

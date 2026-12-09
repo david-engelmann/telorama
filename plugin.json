@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "telorama",
+  "description": "OpenTelemetry-native visualization engine and MCP Apps server: deterministic SVG diagrams with ranked findings across traces, CPU profiles, and AI agent sessions.",
+  "version": "1.0.1",
+  "author": { "name": "David Engelmann" },
+  "homepage": "https://david-engelmann.github.io/telorama/",
+  "repository": "https://github.com/david-engelmann/telorama",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["opentelemetry", "otlp", "visualization", "mcp", "mcp-apps", "observability", "agents"]
+}

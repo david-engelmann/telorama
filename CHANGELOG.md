@@ -4,6 +4,15 @@ All notable changes to `telorama` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and all five workspace crates (`telorama`, `telorama-mcp`, `telorama-scene`, `telorama-ingest`, and `telorama-svg`) version in lockstep according to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.0.1 - 2026-12-09
+
+### Added
+
+- **MCP Spec Tool Annotations (`telorama-mcp`)**: Declared `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false` on all ten MCP tools.
+- **Official MCP Registry, Glama, ToolHive & OCI Packaging**: Added `listings/registry/server.json`, `.github/workflows/publish-mcp-registry.yml` (GitHub OIDC), root `glama.json` + SHA256-verified `listings/glama/Dockerfile`, multi-arch `ghcr.io/david-engelmann/telorama-mcp` OCI publishing in `release.yml`, and `listings/toolhive/server.json`.
+- **HOL.org Attested Release Scans & HOL Guard**: Added `.github/workflows/hol-plugin-release.yml` (`plugin_dir: plugin`), embedded `plugin/icon.png` + `mcpServers` in `plugin/.claude-plugin/plugin.json`, and shipped `listings/hol-guard/` read-only policy and extension bindings.
+- **GitHub Copilot CLI & Gemini CLI Manifests**: Added root `plugin.json`, `.github/plugin/marketplace.json`, `gemini-extension.json`, and `gemini-extension.md`.
+
 ## 1.0.0 - 2026-12-09
 
 ### Added

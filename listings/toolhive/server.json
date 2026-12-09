@@ -1,0 +1,22 @@
+{
+  "name": "telorama",
+  "image": "ghcr.io/david-engelmann/telorama-mcp:v1.0.1",
+  "description": "OpenTelemetry-native visualization engine and offline MCP Apps server for traces, CPU profiles, and AI agent sessions.",
+  "tier": "Community",
+  "status": "active",
+  "transport": "stdio",
+  "repository_url": "https://github.com/david-engelmann/telorama",
+  "tools": [
+    "validate_scene",
+    "inspect_traces",
+    "render_scene",
+    "session_run",
+    "session_frames",
+    "scene_panel_detail",
+    "incident_scene",
+    "discover_sessions",
+    "inspect_latest_session",
+    "diff_telemetry"
+  ],
+  "env_vars": []
+}

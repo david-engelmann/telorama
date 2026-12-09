@@ -88,7 +88,7 @@ dependencies = [
 
 [[package]]
 name = "telorama"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde_json",
  "telorama-ingest",
@@ -98,7 +98,7 @@ dependencies = [
 
 [[package]]
 name = "telorama-ingest"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -107,7 +107,7 @@ dependencies = [
 
 [[package]]
 name = "telorama-mcp"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -118,7 +118,7 @@ dependencies = [
 
 [[package]]
 name = "telorama-scene"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -126,7 +126,7 @@ dependencies = [
 
 [[package]]
 name = "telorama-svg"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "telorama-ingest",
  "telorama-scene",

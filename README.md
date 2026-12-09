@@ -254,7 +254,7 @@ telorama schema
 
 ## Crates
 
-The workspace publishes five crates on crates.io at version `1.0.0`:
+The workspace publishes five crates on crates.io at version `1.0.1`:
 
 | Package | Role |
 | --- | --- |

@@ -1,0 +1,14 @@
+{
+  "name": "telorama-plugins",
+  "description": "Telorama visualization engine plugins for GitHub Copilot CLI and AI coding agents.",
+  "owner": {
+    "name": "David Engelmann"
+  },
+  "plugins": [
+    {
+      "name": "telorama",
+      "description": "OpenTelemetry-native visualization engine and read-only MCP Apps server (`telorama-mcp`) for trace waterfalls, service maps, Sankey flows, latency heatmaps, flame graphs, agent runs, and turn-by-turn token burn.",
+      "source": "./plugin"
+    }
+  ]
+}

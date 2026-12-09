@@ -16,7 +16,7 @@ usage() {
 Install prebuilt telorama and telorama-mcp binaries from GitHub Releases.
 
 Options
-  --version <TAG>    Release tag such as v1.0.0 (default latest)
+  --version <TAG>    Release tag such as v1.0.1 (default latest)
   --to <DIR>         Destination directory (default $HOME/.local/bin)
   --target <TRIPLE>  Override target triple detection
   -h, --help         Print this help text

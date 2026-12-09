@@ -1,0 +1,12 @@
+{
+  "name": "telorama",
+  "description": "Telorama MCP server - deterministic OpenTelemetry diagrams and ranked findings across traces, CPU profiles, and six agent dialects.",
+  "version": "1.0.1",
+  "mcpServers": {
+    "telorama": {
+      "command": "telorama-mcp",
+      "args": []
+    }
+  },
+  "contextFileName": "gemini-extension.md"
+}
