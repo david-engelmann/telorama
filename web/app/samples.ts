@@ -182,7 +182,26 @@ export const SANDBOX_SAMPLES: SandboxSample[] = [
         },
       }),
       JSON.stringify({
-        timestamp: "2026-12-09T14:10:06.000Z",
+        timestamp: "2026-12-09T14:10:05.500Z",
+        type: "response_item",
+        payload: {
+          type: "function_call",
+          name: "exec_command",
+          call_id: "call_retry_2b",
+          arguments: "{\"cmd\":\"cargo test --test golden_tests\"}",
+        },
+      }),
+      JSON.stringify({
+        timestamp: "2026-12-09T14:10:06.100Z",
+        type: "response_item",
+        payload: {
+          type: "function_call_output",
+          call_id: "call_retry_2b",
+          output: "Process exited with code 101\nerror: test failed",
+        },
+      }),
+      JSON.stringify({
+        timestamp: "2026-12-09T14:10:06.800Z",
         type: "event_msg",
         payload: {
           type: "token_count",
@@ -190,12 +209,12 @@ export const SANDBOX_SAMPLES: SandboxSample[] = [
         },
       }),
       JSON.stringify({
-        timestamp: "2026-12-09T14:10:06.800Z",
+        timestamp: "2026-12-09T14:10:07.600Z",
         type: "event_msg",
         payload: { type: "user_message", message: "Scope the test run to telorama-svg with --locked." },
       }),
       JSON.stringify({
-        timestamp: "2026-12-09T14:10:07.600Z",
+        timestamp: "2026-12-09T14:10:08.400Z",
         type: "response_item",
         payload: {
           type: "function_call",
@@ -205,7 +224,7 @@ export const SANDBOX_SAMPLES: SandboxSample[] = [
         },
       }),
       JSON.stringify({
-        timestamp: "2026-12-09T14:10:09.200Z",
+        timestamp: "2026-12-09T14:10:10.000Z",
         type: "response_item",
         payload: {
           type: "function_call_output",
@@ -214,7 +233,7 @@ export const SANDBOX_SAMPLES: SandboxSample[] = [
         },
       }),
       JSON.stringify({
-        timestamp: "2026-12-09T14:10:10.000Z",
+        timestamp: "2026-12-09T14:10:10.800Z",
         type: "event_msg",
         payload: {
           type: "token_count",
