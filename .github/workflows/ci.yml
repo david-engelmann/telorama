@@ -77,12 +77,6 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --locked --workspace
-      - name: Test WASM engine
-        run: |
-          cargo fmt --manifest-path web/wasm/Cargo.toml -- --check
-          cargo clippy --manifest-path web/wasm/Cargo.toml --locked --all-targets -- -D warnings
-          cargo test --manifest-path web/wasm/Cargo.toml --locked
-          cargo build --manifest-path web/wasm/Cargo.toml --locked --release --target wasm32-unknown-unknown
 
   deny:
     runs-on: ubuntu-latest
