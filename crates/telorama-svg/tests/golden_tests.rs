@@ -806,9 +806,9 @@ fn scale_trace_renders_pin_by_hash() {
     assert_eq!(
         hashes,
         vec![
-            "9c5b869f99f70821".to_string(),
-            "eab6c0ffee521fee".to_string(),
-            "8524fb363d135c0f".to_string()
+            "573846599cdf4c64".to_string(),
+            "d37248663e4bcfb8".to_string(),
+            "c10797bef41d3f8b".to_string()
         ]
     );
     // The service map hash moved in Round 8, and only that
@@ -941,7 +941,7 @@ fn wide_trace_flame_renders_pin_by_hash() {
     assert!(svg.len() > 1_000, "the render is {} bytes", svg.len());
     assert_eq!(
         telorama_scene::content_hash(svg.as_bytes()),
-        "fae8a8dc096f6c33"
+        "ce1620dbd16c83d0"
     );
 }
 
@@ -1126,18 +1126,17 @@ fn frame_stream_totals_hold_at_five_hundred_turns() {
         started.elapsed()
     );
     eprintln!("scale rendered stream {:?}", started.elapsed());
-    // Measured at 120,585,180 bytes on the Slice 1 visual overhaul
-    // (turn header cards). The ceiling sits just above the measured
-    // figure and any growth fails until re-measured, per INV-71.
+    // Measured at 122,117,387 bytes after Wave 3 Editorial KPI Ribbon
+    // and anchored callout pills. The ceiling sits just above the
+    // measured figure and any growth fails until re-measured, per INV-71.
     assert!(
-        total_bytes <= 122_000_000,
+        total_bytes <= 123_000_000,
         "the rendered stream totals {total_bytes} bytes"
     );
-    // Updated after Insights Engine 2.0 added the cache-miss finding
-    // (this 500-turn uncached run carries 100k input / 0 cache reads).
+    // Updated after Wave 3 Editorial KPI Ribbon & anchored pills.
     assert_eq!(
         telorama_scene::content_hash(last_svg.as_bytes()),
-        "b7f6cf8e11102871"
+        "6d550185d3d944e9"
     );
 }
 
@@ -1223,8 +1222,8 @@ fn frame_stream_at_five_thousand_turns() {
     let hash = telorama_scene::content_hash(svg.as_bytes());
     eprintln!("long session final frame hash {hash}");
     eprintln!("long session final frame bytes {}", svg.len());
-    // Updated after Insights Engine 2.0 added the cache-miss finding.
-    assert_eq!(hash, "d7fc70967ec8506b");
+    // Updated after Wave 3 Editorial KPI Ribbon & anchored pills.
+    assert_eq!(hash, "62f177213b9eb611");
     // A mid-stream spot render, so the proof is not only
     // about the stream's two ends.
     let mid = &frames[2_499];
@@ -1239,10 +1238,10 @@ fn frame_stream_at_five_thousand_turns() {
         },
     )
     .expect("the mid-stream frame must render");
-    // Updated after Insights Engine 2.0 added the cache-miss finding.
+    // Updated after Wave 3 Editorial KPI Ribbon & anchored pills.
     assert_eq!(
         telorama_scene::content_hash(mid_svg.as_bytes()),
-        "b24c69dda92a5558"
+        "20a2a611557b59ef"
     );
     // The first hosted measurement built the stream in
     // 13.06 seconds. The ceiling is ten times that,
@@ -1287,7 +1286,7 @@ fn many_trace_sankey_renders_pin_by_hash() {
     assert!(svg.len() > 1_000, "the render is {} bytes", svg.len());
     assert_eq!(
         telorama_scene::content_hash(svg.as_bytes()),
-        "e7568cb48655849d"
+        "86399abd337071bb"
     );
 }
 

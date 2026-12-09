@@ -25,6 +25,7 @@ fn usage() -> &'static str {
         "  telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]\n",
         "  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames | --burn]\n",
         "  telorama diff <before> <after> [--dialect <dialect>] [--out <out.svg|out.html|out.json|->] [--theme light|dark] [--html] [--json] [--fail-on-regression]\n",
+        "  telorama share <input> [--spans <spans.json>] [--dialect <dialect>] [--mode auto|incident|trace|map|sankey|heatmap|agent|token_burn|profile] --out <dir> [--base-url <url>]\n",
         "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]\n\n",
         "Discovery & setup:\n",
         "  telorama sessions [--limit <N>] [--dir <path>] [--json]\n",
@@ -1003,6 +1004,335 @@ fn cmd_diff(args: &[String]) -> Result<(String, ExitCode), String> {
     Ok((output, code))
 }
 
+fn looks_like_profile_text(text: &str) -> bool {
+    let trimmed = text.trim_start();
+    !trimmed.is_empty() && !trimmed.starts_with('{') && !trimmed.starts_with('[')
+}
+
+fn with_scene_theme(
+    mut scene: telorama_scene::Scene,
+    theme: telorama_scene::Theme,
+) -> telorama_scene::Scene {
+    scene.theme = theme;
+    scene
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_share_markdown(
+    scene: &telorama_scene::Scene,
+    spans: &[telorama_scene::Span],
+    stacks: &[telorama_scene::StackSample],
+    run: Option<&telorama_scene::AgentRun>,
+    findings: &[telorama_scene::Finding],
+    prefix: &str,
+    light_hash: &str,
+    dark_hash: &str,
+) -> String {
+    let mut md = String::new();
+    md.push_str(&format!("### {}\n\n", scene.headline));
+    md.push_str(&format!("_{}_\n\n", scene.title));
+    md.push_str("<picture>\n");
+    md.push_str(&format!(
+        "  <source media=\"(prefers-color-scheme: dark)\" srcset=\"{prefix}scene-dark.svg\">\n"
+    ));
+    md.push_str(&format!(
+        "  <img alt=\"{}\" src=\"{prefix}scene-light.svg\">\n",
+        escape_html(&scene.title)
+    ));
+    md.push_str("</picture>\n\n");
+
+    if !spans.is_empty() {
+        let traces: std::collections::BTreeSet<&str> =
+            spans.iter().map(|s| s.trace_id.as_str()).collect();
+        let errors = spans.iter().filter(|s| s.is_error).count();
+        let err_ratio = errors as f64 / spans.len().max(1) as f64;
+        let durs: Vec<i64> = spans
+            .iter()
+            .map(telorama_scene::Span::duration_nanos)
+            .collect();
+        let p50 = telorama_scene::percentile_nanos(&durs, 50).unwrap_or(0);
+        let p95 = telorama_scene::percentile_nanos(&durs, 95).unwrap_or(0);
+        let p99 = telorama_scene::percentile_nanos(&durs, 99).unwrap_or(0);
+        md.push_str("| Spans | Traces | Error rate | p50 | p95 | p99 |\n");
+        md.push_str("|---:|---:|---:|---:|---:|---:|\n");
+        md.push_str(&format!(
+            "| {} | {} | {} | {} | {} | {} |\n\n",
+            spans.len(),
+            traces.len(),
+            telorama_scene::format_ratio(err_ratio),
+            telorama_svg::fmt_duration(p50),
+            telorama_svg::fmt_duration(p95),
+            telorama_svg::fmt_duration(p99),
+        ));
+    } else if let Some(run) = run {
+        let cost = run.turns.iter().fold(0.0f64, |acc, t| {
+            telorama_scene::add_costs(acc, t.cost_usd.max(0.0))
+        });
+        let input: u64 = run.turns.iter().map(|t| t.input_tokens).sum();
+        let cache_read: u64 = run.turns.iter().map(|t| t.cache_read_tokens).sum();
+        let cache_write: u64 = run.turns.iter().map(|t| t.cache_creation_tokens).sum();
+        let prompt = input.saturating_add(cache_read).saturating_add(cache_write);
+        let hit_ratio = if prompt > 0 {
+            cache_read as f64 / prompt as f64
+        } else {
+            0.0
+        };
+        let min_s = run
+            .turns
+            .iter()
+            .map(|t| t.start_unix_nano)
+            .min()
+            .unwrap_or(0);
+        let max_e = run.turns.iter().map(|t| t.end_unix_nano).max().unwrap_or(0);
+        let wall = max_e.saturating_sub(min_s).max(0);
+        let mut tool_errors = 0u64;
+        for turn in &run.turns {
+            telorama_scene::AgentStep::walk(&turn.steps, &mut |s| {
+                if let telorama_scene::AgentStep::ToolCall(tc) = s
+                    && tc.is_error
+                {
+                    tool_errors += 1;
+                }
+            });
+        }
+        md.push_str("| Dialect | Turns | Spend | Cache hit | Wall time | Tool errors |\n");
+        md.push_str("|:---|---:|---:|---:|---:|---:|\n");
+        md.push_str(&format!(
+            "| `{}` | {} | ${cost:.4} | {} | {} | {} |\n\n",
+            run.dialect,
+            run.turns.len(),
+            telorama_scene::format_ratio(hit_ratio),
+            telorama_svg::fmt_duration(wall),
+            tool_errors,
+        ));
+    } else if !stacks.is_empty() {
+        let total_samples: u64 = stacks.iter().map(|s| s.count).sum();
+        md.push_str("| Sample type | Stacks | Total samples |\n");
+        md.push_str("|:---|---:|---:|\n");
+        md.push_str(&format!(
+            "| `cpu` | {} | {} |\n\n",
+            stacks.len(),
+            total_samples
+        ));
+    }
+
+    md.push_str(&format!(
+        "<details open>\n<summary>Look here first ({} {})</summary>\n\n",
+        findings.len(),
+        if findings.len() == 1 {
+            "finding"
+        } else {
+            "findings"
+        }
+    ));
+    if findings.is_empty() {
+        md.push_str("No anomalies or regressions crossed standing verdict thresholds.\n");
+    } else {
+        for f in findings {
+            let exemplars = f
+                .exemplars
+                .iter()
+                .map(|ex| format!("`{ex}`"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            if exemplars.is_empty() {
+                md.push_str(&format!(
+                    "- **#{} (`{}`)**: {}\n",
+                    f.rank, f.kind, f.statement
+                ));
+            } else {
+                md.push_str(&format!(
+                    "- **#{} (`{}`)**: {} — exemplars: {exemplars}\n",
+                    f.rank, f.kind, f.statement
+                ));
+            }
+        }
+    }
+    md.push_str("\n</details>\n\n");
+    md.push_str(&format!(
+        "_Generated by `telorama {}` · `scene-light.svg` fnv1a64 `{light_hash}` · `scene-dark.svg` fnv1a64 `{dark_hash}`_\n",
+        env!("CARGO_PKG_VERSION")
+    ));
+    md
+}
+
+fn cmd_share(args: &[String]) -> Result<String, String> {
+    let Some(input_path) = args.first().filter(|a| !a.starts_with('-')) else {
+        return Err(format!("missing input file path\n{}", usage()));
+    };
+    let rest = &args[1..];
+    check_allowed_flags(
+        rest,
+        "share",
+        &["--spans", "--dialect", "--mode", "--out", "--base-url"],
+        &[],
+    )?;
+    let out_dir =
+        flag(rest, "--out")?.ok_or_else(|| format!("share needs --out <dir>\n{}", usage()))?;
+    let dialect = flag(rest, "--dialect")?.unwrap_or("auto");
+    let spans_flag = flag(rest, "--spans")?;
+    let mode = flag(rest, "--mode")?.unwrap_or("auto");
+    let prefix = match flag(rest, "--base-url")? {
+        Some(url) if !url.is_empty() => {
+            if url.ends_with('/') {
+                url.to_string()
+            } else {
+                format!("{url}/")
+            }
+        }
+        _ => "./".to_string(),
+    };
+
+    let input_text = read_file(input_path)?;
+
+    let mut owned_spans: Vec<telorama_scene::Span> = Vec::new();
+    let mut owned_stacks: Vec<telorama_scene::StackSample> = Vec::new();
+    let mut owned_run: Option<telorama_scene::AgentRun> = None;
+
+    let is_profile = mode == "profile"
+        || (mode == "auto"
+            && spans_flag.is_none()
+            && dialect == "auto"
+            && looks_like_profile_text(&input_text));
+    let is_trace = !is_profile
+        && dialect == "auto"
+        && spans_flag.is_none()
+        && looks_like_plain_otlp_trace(&input_text)
+        && matches!(
+            mode,
+            "auto" | "incident" | "trace" | "map" | "sankey" | "heatmap"
+        );
+
+    let light_scene = if is_profile {
+        if !matches!(mode, "auto" | "profile") {
+            return Err(format!("mode {mode:?} does not apply to folded profiles"));
+        }
+        owned_stacks =
+            telorama_ingest::parse_folded_stacks(&input_text).map_err(|e| e.to_string())?;
+        telorama_scene::profile_scene(
+            &owned_stacks,
+            "cpu",
+            "telorama-cli",
+            telorama_scene::Theme::Light,
+        )?
+    } else if is_trace {
+        owned_spans = telorama_ingest::parse_otlp_traces(&input_text).map_err(|e| e.to_string())?;
+        match mode {
+            "auto" | "incident" => telorama_scene::incident_scene_with_theme(
+                &owned_spans,
+                None,
+                "telorama-cli",
+                telorama_scene::Theme::Light,
+            )?,
+            "trace" => telorama_scene::trace_scene(
+                &owned_spans,
+                "telorama-cli",
+                telorama_scene::Theme::Light,
+            )?,
+            "map" => telorama_scene::service_map_scene(
+                &owned_spans,
+                "telorama-cli",
+                telorama_scene::Theme::Light,
+            )?,
+            "sankey" => telorama_scene::sankey_scene(
+                &owned_spans,
+                "telorama-cli",
+                telorama_scene::Theme::Light,
+            )?,
+            "heatmap" => telorama_scene::heatmap_scene(
+                &owned_spans,
+                "telorama-cli",
+                telorama_scene::Theme::Light,
+            )?,
+            other => return Err(format!("unknown trace mode {other:?}")),
+        }
+    } else {
+        if !matches!(mode, "auto" | "agent" | "token_burn") {
+            return Err(format!(
+                "mode {mode:?} does not apply to agent sessions (choose auto, agent, or token_burn)"
+            ));
+        }
+        let is_span_only = matches!(dialect, "genai" | "openinference")
+            || (dialect == "auto"
+                && spans_flag.is_none()
+                && input_text.contains("\"resourceSpans\"")
+                && !input_text.contains("\"resourceLogs\""));
+        let (run, _) = if is_span_only {
+            parse_session(None, Some(input_path), dialect)?
+        } else {
+            parse_session(Some(input_path), spans_flag, dialect)?
+        };
+        let scene = if mode == "token_burn" {
+            telorama_scene::token_burn_scene(&run, "telorama-cli", telorama_scene::Theme::Light)?
+        } else {
+            telorama_scene::agent_scene(&run, "telorama-cli", telorama_scene::Theme::Light)?
+        };
+        owned_run = Some(run);
+        scene
+    };
+
+    let dark_scene = with_scene_theme(light_scene.clone(), telorama_scene::Theme::Dark);
+    let findings = telorama_scene::investigate(
+        &owned_spans,
+        owned_run.as_ref(),
+        light_scene.context.range.seconds(),
+    );
+
+    let data = telorama_svg::SceneData {
+        spans: &owned_spans,
+        stacks: &owned_stacks,
+        agent_run: owned_run.as_ref(),
+        agent_state: &[],
+        findings: &findings,
+    };
+    let svg_light =
+        telorama_svg::render_scene_with_data(&light_scene, &data).map_err(|e| e.to_string())?;
+    let svg_dark =
+        telorama_svg::render_scene_with_data(&dark_scene, &data).map_err(|e| e.to_string())?;
+    let html_doc = telorama_svg::standalone_html_themed(
+        &light_scene.title,
+        &svg_light,
+        &telorama_svg::palette_for(telorama_scene::Theme::Light),
+    );
+
+    let light_hash = telorama_scene::content_hash(svg_light.as_bytes());
+    let dark_hash = telorama_scene::content_hash(svg_dark.as_bytes());
+    let summary_md = build_share_markdown(
+        &light_scene,
+        &owned_spans,
+        &owned_stacks,
+        owned_run.as_ref(),
+        &findings,
+        &prefix,
+        &light_hash,
+        &dark_hash,
+    );
+
+    let dir = Path::new(out_dir);
+    std::fs::create_dir_all(dir)
+        .map_err(|e| format!("cannot create output directory {}: {e}", dir.display()))?;
+
+    let artifacts = [
+        ("scene-light.svg", &svg_light),
+        ("scene-dark.svg", &svg_dark),
+        ("scene.html", &html_doc),
+        ("summary.md", &summary_md),
+    ];
+    let mut manifest = String::new();
+    for (name, content) in artifacts {
+        let dest = dir.join(name);
+        std::fs::write(&dest, content)
+            .map_err(|e| format!("cannot write {}: {e}", dest.display()))?;
+        manifest.push_str(&format!(
+            "wrote {} ({} bytes, fnv1a64 {})\n",
+            dest.display(),
+            content.len(),
+            telorama_scene::content_hash(content.as_bytes())
+        ));
+    }
+    Ok(manifest)
+}
+
 fn run() -> Result<(String, ExitCode), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
@@ -1038,6 +1368,7 @@ fn run() -> Result<(String, ExitCode), String> {
         Some("profile") => cmd_profile(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("agent") => cmd_agent(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("diff") => cmd_diff(&args[1..]),
+        Some("share") => cmd_share(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("sessions") => cmd_sessions(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("mcp-config") => cmd_mcp_config(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("schema") if args.len() == 1 => {

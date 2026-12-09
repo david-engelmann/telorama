@@ -1,49 +1,65 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="355" viewBox="0 0 960 355" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="423" viewBox="0 0 960 423" role="img">
 <title>OpenInference session run</title>
 <desc>One agent and a tool call, mapped from spans alone</desc>
-<rect x="0" y="0" width="960" height="355" fill="#121212"/>
+<rect x="0" y="0" width="960" height="423" fill="#121212"/>
 <rect x="0" y="0" width="960" height="4" fill="#4DA3D8"/>
 <text x="24" y="34" font-family="system-ui, sans-serif" font-size="20" fill="#EDEDED" text-anchor="start" font-weight="700">One agent and a tool call, mapped from spans alone</text>
 <text x="24" y="54" font-family="system-ui, sans-serif" font-size="12" fill="#A3A3A3" text-anchor="start">OpenInference session run</text>
-<text x="24" y="86" font-family="system-ui, sans-serif" font-size="14" fill="#EDEDED" text-anchor="start" font-weight="700">Agent run</text>
-<rect x="24" y="94" width="10" height="10" rx="2" fill="#4DA3D8"/>
-<text x="38" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Model</text>
-<rect x="83" y="94" width="10" height="10" rx="2" fill="#2FBF8F"/>
-<text x="97" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Tool</text>
-<rect x="135.8" y="94" width="10" height="10" rx="2" fill="#767676"/>
-<text x="149.8" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Permission wait</text>
-<rect x="256.8" y="94" width="10" height="10" rx="2" fill="#E69F00"/>
-<text x="270.8" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Subagent</text>
-<rect x="334.4" y="94" width="10" height="10" rx="2" fill="#EE8434"/>
-<text x="348.4" y="103" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Error</text>
-<line x1="200" y1="124" x2="746" y2="124" stroke="#3A3A3A" stroke-width="1"/>
-<line x1="200" y1="124" x2="200" y2="128" stroke="#3A3A3A" stroke-width="1"/>
-<text x="200" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">0</text>
-<line x1="336.5" y1="124" x2="336.5" y2="128" stroke="#3A3A3A" stroke-width="1"/>
-<text x="336.5" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">3 s</text>
-<line x1="473" y1="124" x2="473" y2="128" stroke="#3A3A3A" stroke-width="1"/>
-<text x="473" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">6 s</text>
-<line x1="609.5" y1="124" x2="609.5" y2="128" stroke="#3A3A3A" stroke-width="1"/>
-<text x="609.5" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">9 s</text>
-<line x1="746" y1="124" x2="746" y2="128" stroke="#3A3A3A" stroke-width="1"/>
-<text x="746" y="120" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">12 s</text>
-<rect x="24" y="142" width="912" height="20" rx="4" fill="#1A1D21" stroke="#30353D" stroke-width="0.75"/>
-<text x="32" y="156" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">Turn 1 · 2900 in · 570 out · 600 cache read · $0.0094</text>
-<text x="24" y="178.5" font-family="system-ui, sans-serif" font-size="11" fill="#EDEDED" text-anchor="start">model gpt-5.1</text>
-<rect x="209.1" y="167" width="127.4" height="13" rx="3" fill="#4DA3D8"/>
-<text x="342.5" y="178.5" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">2.8 s</text>
-<text x="24" y="198.5" font-family="system-ui, sans-serif" font-size="11" fill="#EDEDED" text-anchor="start">tool calculator</text>
-<rect x="345.6" y="187" width="36.4" height="13" rx="3" fill="#2FBF8F"/>
-<text x="388" y="198.5" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">800 ms</text>
-<text x="24" y="218.5" font-family="system-ui, sans-serif" font-size="11" fill="#EDEDED" text-anchor="start">model gpt-5.1</text>
-<rect x="427.5" y="207" width="136.5" height="13" rx="3" fill="#4DA3D8"/>
-<text x="570" y="218.5" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">3 s</text>
-<text x="24" y="245" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Session sess-oi-demo · 1 turn · 2900 in · 570 out · 600 cache read · $0.0094</text>
-<text x="24" y="260" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Coverage · 0 log events · 5 spans read · 5 spans merged · tokens and structure come from span attributes in this dialect</text>
-<text x="24" y="275" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Cost is an estimate priced by telorama from tokens at the price table dated 2026-11-25</text>
-<line x1="24" y1="295" x2="936" y2="295" stroke="#3A3A3A" stroke-width="1"/>
-<text x="24" y="311" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Window 2026-11-16T19:00:00Z to 2026-11-16T19:00:12Z</text>
-<text x="24" y="326" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Data session · openinference_session · query openinference session sess-oi-demo otlp traces export · unsampled</text>
-<text x="24" y="341" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Generated by agent · Question: What did the agent do in this session, and what did it cost?</text>
+<rect x="24" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="36" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">WINDOW P95</text>
+<text x="36" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EDEDED" text-anchor="start" font-weight="700">9 s</text>
+<text x="36" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">p50 3 s · p99 9 s</text>
+<rect x="255" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="267" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">ERROR RATE</text>
+<text x="267" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#2FBF8F" text-anchor="start" font-weight="700">0.0%</text>
+<text x="267" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">0 / 5 spans</text>
+<rect x="486" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="498" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">TOPOLOGY</text>
+<text x="498" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EDEDED" text-anchor="start" font-weight="700">1 service</text>
+<text x="498" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 trace</text>
+<rect x="717" y="74" width="219" height="56" rx="6" fill="#1A1D21" stroke="#30353D" stroke-width="1"/>
+<text x="729" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#A3A3A3" text-anchor="start" font-weight="700">AGENT SPEND</text>
+<text x="729" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#EDEDED" text-anchor="start" font-weight="700">$0.0094</text>
+<text x="729" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">1 turn</text>
+<text x="24" y="154" font-family="system-ui, sans-serif" font-size="14" fill="#EDEDED" text-anchor="start" font-weight="700">Agent run</text>
+<rect x="24" y="162" width="10" height="10" rx="2" fill="#4DA3D8"/>
+<text x="38" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Model</text>
+<rect x="83" y="162" width="10" height="10" rx="2" fill="#2FBF8F"/>
+<text x="97" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Tool</text>
+<rect x="135.8" y="162" width="10" height="10" rx="2" fill="#767676"/>
+<text x="149.8" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Permission wait</text>
+<rect x="256.8" y="162" width="10" height="10" rx="2" fill="#E69F00"/>
+<text x="270.8" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Subagent</text>
+<rect x="334.4" y="162" width="10" height="10" rx="2" fill="#EE8434"/>
+<text x="348.4" y="171" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="start">Error</text>
+<line x1="200" y1="192" x2="746" y2="192" stroke="#3A3A3A" stroke-width="1"/>
+<line x1="200" y1="192" x2="200" y2="196" stroke="#3A3A3A" stroke-width="1"/>
+<text x="200" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">0</text>
+<line x1="336.5" y1="192" x2="336.5" y2="196" stroke="#3A3A3A" stroke-width="1"/>
+<text x="336.5" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">3 s</text>
+<line x1="473" y1="192" x2="473" y2="196" stroke="#3A3A3A" stroke-width="1"/>
+<text x="473" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">6 s</text>
+<line x1="609.5" y1="192" x2="609.5" y2="196" stroke="#3A3A3A" stroke-width="1"/>
+<text x="609.5" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">9 s</text>
+<line x1="746" y1="192" x2="746" y2="196" stroke="#3A3A3A" stroke-width="1"/>
+<text x="746" y="188" font-family="system-ui, sans-serif" font-size="10" fill="#A3A3A3" text-anchor="middle">12 s</text>
+<rect x="24" y="210" width="912" height="20" rx="4" fill="#1A1D21" stroke="#30353D" stroke-width="0.75"/>
+<text x="32" y="224" font-family="system-ui, sans-serif" font-size="11.5" fill="#EDEDED" text-anchor="start" font-weight="700">Turn 1 · 2900 in · 570 out · 600 cache read · $0.0094</text>
+<text x="24" y="246.5" font-family="system-ui, sans-serif" font-size="11" fill="#EDEDED" text-anchor="start">model gpt-5.1</text>
+<rect x="209.1" y="235" width="127.4" height="13" rx="3" fill="#4DA3D8"/>
+<text x="342.5" y="246.5" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">2.8 s</text>
+<text x="24" y="266.5" font-family="system-ui, sans-serif" font-size="11" fill="#EDEDED" text-anchor="start">tool calculator</text>
+<rect x="345.6" y="255" width="36.4" height="13" rx="3" fill="#2FBF8F"/>
+<text x="388" y="266.5" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">800 ms</text>
+<text x="24" y="286.5" font-family="system-ui, sans-serif" font-size="11" fill="#EDEDED" text-anchor="start">model gpt-5.1</text>
+<rect x="427.5" y="275" width="136.5" height="13" rx="3" fill="#4DA3D8"/>
+<text x="570" y="286.5" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">3 s</text>
+<text x="24" y="313" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Session sess-oi-demo · 1 turn · 2900 in · 570 out · 600 cache read · $0.0094</text>
+<text x="24" y="328" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Coverage · 0 log events · 5 spans read · 5 spans merged · tokens and structure come from span attributes in this dialect</text>
+<text x="24" y="343" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Cost is an estimate priced by telorama from tokens at the price table dated 2026-11-25</text>
+<line x1="24" y1="363" x2="936" y2="363" stroke="#3A3A3A" stroke-width="1"/>
+<text x="24" y="379" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Window 2026-11-16T19:00:00Z to 2026-11-16T19:00:12Z</text>
+<text x="24" y="394" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Data session · openinference_session · query openinference session sess-oi-demo otlp traces export · unsampled</text>
+<text x="24" y="409" font-family="system-ui, sans-serif" font-size="11" fill="#A3A3A3" text-anchor="start">Generated by agent · Question: What did the agent do in this session, and what did it cost?</text>
 </svg>

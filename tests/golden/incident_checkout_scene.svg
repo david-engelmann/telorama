@@ -1,452 +1,468 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1559" viewBox="0 0 960 1559" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1627" viewBox="0 0 960 1627" role="img">
 <title>Incident: email errors</title>
 <desc>email is failing at 100.0% errors across 1 call in the window</desc>
-<rect x="0" y="0" width="960" height="1559" fill="#FFFFFF"/>
+<rect x="0" y="0" width="960" height="1627" fill="#FFFFFF"/>
 <rect x="0" y="0" width="960" height="4" fill="#0072B2"/>
 <text x="24" y="34" font-family="system-ui, sans-serif" font-size="20" fill="#1A1A1A" text-anchor="start" font-weight="700">email is failing at 100.0% errors across 1 call in the window</text>
 <text x="24" y="54" font-family="system-ui, sans-serif" font-size="12" fill="#5A5A5A" text-anchor="start">Incident: email errors</text>
-<text x="24" y="86" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Service map</text>
-<path d="M 568 119 C 661.5 119, 661.5 119, 755 119" fill="none" stroke="#888888" stroke-width="4"/>
-<polygon points="760,119 754,115.5 754,122.5" fill="#888888"/>
-<path d="M 568 119 C 661.5 119, 661.5 173, 755 173" fill="none" stroke="#D55E00" stroke-width="4"/>
-<polygon points="760,173 754,169.5 754,176.5" fill="#D55E00"/>
-<path d="M 568 119 C 661.5 119, 661.5 227, 755 227" fill="none" stroke="#888888" stroke-width="4"/>
-<polygon points="760,227 754,223.5 754,230.5" fill="#888888"/>
-<path d="M 568 119 C 661.5 119, 661.5 281, 755 281" fill="none" stroke="#888888" stroke-width="4"/>
-<polygon points="760,281 754,277.5 754,284.5" fill="#888888"/>
-<path d="M 568 119 C 661.5 119, 661.5 335, 755 335" fill="none" stroke="#888888" stroke-width="4"/>
-<polygon points="760,335 754,331.5 754,338.5" fill="#888888"/>
-<path d="M 568 119 C 661.5 119, 661.5 389, 755 389" fill="none" stroke="#888888" stroke-width="4"/>
-<polygon points="760,389 754,385.5 754,392.5" fill="#888888"/>
-<path d="M 200 119 C 293.5 119, 293.5 119, 387 119" fill="none" stroke="#888888" stroke-width="4"/>
-<polygon points="392,119 386,115.5 386,122.5" fill="#888888"/>
-<rect x="392" y="100" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="393" y="101" width="5" height="36" rx="2.5" fill="#0072B2"/>
-<text x="404" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">checkout</text>
-<text x="404" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="100" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="761" y="101" width="5" height="36" rx="2.5" fill="#E69F00"/>
-<text x="772" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">currency</text>
-<text x="772" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="154" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#D55E00" stroke-width="1.5"/>
-<rect x="761" y="155" width="5" height="36" rx="2.5" fill="#009E73"/>
-<text x="772" y="170" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">email</text>
-<text x="772" y="184" font-family="system-ui, sans-serif" font-size="10" fill="#D55E00" text-anchor="start" font-weight="700">1 call · 1 error</text>
-<rect x="24" y="100" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="25" y="101" width="5" height="36" rx="2.5" fill="#D55E00"/>
-<text x="36" y="116" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">frontend</text>
-<text x="36" y="130" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="208" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="761" y="209" width="5" height="36" rx="2.5" fill="#56B4E9"/>
-<text x="772" y="224" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">inventory</text>
-<text x="772" y="238" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="262" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="761" y="263" width="5" height="36" rx="2.5" fill="#CC79A7"/>
-<text x="772" y="278" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">payment</text>
-<text x="772" y="292" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="316" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="761" y="317" width="5" height="36" rx="2.5" fill="#F0E442"/>
-<text x="772" y="332" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">product-catalog</text>
-<text x="772" y="346" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="760" y="370" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<rect x="761" y="371" width="5" height="36" rx="2.5" fill="#000000"/>
-<text x="772" y="386" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">shipping</text>
-<text x="772" y="400" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
-<rect x="269.05" y="111" width="114.6" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
-<text x="326.35" y="122.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 390 ms</text>
-<rect x="639.75" y="111" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
-<text x="694.35" y="122.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 20 ms</text>
-<rect x="639.75" y="154.67" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#D55E00" stroke-width="0.85"/>
-<text x="694.35" y="166.17" font-family="system-ui, sans-serif" font-size="9.5" fill="#D55E00" text-anchor="middle" font-weight="700">1 call · p99 13 ms</text>
-<rect x="639.75" y="198.34" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
-<text x="694.35" y="209.84" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 80 ms</text>
-<rect x="637.05" y="242.01" width="114.6" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
-<text x="694.35" y="253.51" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 170 ms</text>
-<rect x="639.75" y="285.68" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
-<text x="694.35" y="297.18" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 40 ms</text>
-<rect x="637.05" y="329.35" width="114.6" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
-<text x="694.35" y="340.85" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 110 ms</text>
-<circle cx="28" cy="436.5" r="3.5" fill="#0072B2"/>
-<text x="37" y="440" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">checkout · 1 call · 0 errors (0.0%) · p50 390 ms · p99 390 ms</text>
-<circle cx="28" cy="452.5" r="3.5" fill="#E69F00"/>
-<text x="37" y="456" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">currency · 1 call · 0 errors (0.0%) · p50 20 ms · p99 20 ms</text>
-<circle cx="28" cy="468.5" r="3.5" fill="#009E73"/>
-<text x="37" y="472" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">email · 1 call · 1 error (100.0%) · p50 13 ms · p99 13 ms</text>
-<circle cx="28" cy="484.5" r="3.5" fill="#D55E00"/>
-<text x="37" y="488" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">frontend · 1 call · 0 errors (0.0%) · p50 420 ms · p99 420 ms</text>
-<circle cx="28" cy="500.5" r="3.5" fill="#56B4E9"/>
-<text x="37" y="504" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">inventory · 1 call · 0 errors (0.0%) · p50 80 ms · p99 80 ms</text>
-<circle cx="28" cy="516.5" r="3.5" fill="#CC79A7"/>
-<text x="37" y="520" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">payment · 1 call · 0 errors (0.0%) · p50 170 ms · p99 170 ms</text>
-<circle cx="28" cy="532.5" r="3.5" fill="#F0E442"/>
-<text x="37" y="536" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">product-catalog · 1 call · 0 errors (0.0%) · p50 40 ms · p99 40 ms</text>
-<circle cx="28" cy="548.5" r="3.5" fill="#000000"/>
-<text x="37" y="552" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">shipping · 1 call · 0 errors (0.0%) · p50 110 ms · p99 110 ms</text>
-<line x1="24" y1="573" x2="936" y2="573" stroke="#DCE1E8" stroke-width="1"/>
-<text x="24" y="593" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Rate, errors, duration by service</text>
-<rect x="24" y="603" width="912" height="206" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
-<text x="38" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start" font-weight="700">service</text>
-<text x="360" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">calls</text>
-<text x="450" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">rate/s</text>
-<text x="550" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">errors</text>
-<text x="670" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">p50</text>
-<text x="795" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">p95</text>
-<text x="920" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">p99</text>
-<line x1="25" y1="628" x2="935" y2="628" stroke="#DCE1E8" stroke-width="1"/>
-<circle cx="41.5" cy="640.5" r="3.5" fill="#0072B2"/>
-<text x="51" y="644" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">checkout</text>
-<text x="360" y="644" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="644" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="644" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="644" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">390 ms</text>
-<text x="795" y="644" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">390 ms</text>
-<text x="920" y="644" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">390 ms</text>
-<line x1="34" y1="651" x2="926" y2="651" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="662.5" r="3.5" fill="#E69F00"/>
-<text x="51" y="666" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">currency</text>
-<text x="360" y="666" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="666" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="666" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="666" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">20 ms</text>
-<text x="795" y="666" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">20 ms</text>
-<text x="920" y="666" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">20 ms</text>
-<line x1="34" y1="673" x2="926" y2="673" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="684.5" r="3.5" fill="#009E73"/>
-<text x="51" y="688" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">email</text>
-<text x="360" y="688" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="688" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="688" font-family="ui-monospace, monospace" font-size="12" fill="#D55E00" text-anchor="end" font-weight="700">100.0%</text>
-<text x="670" y="688" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">13 ms</text>
-<text x="795" y="688" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">13 ms</text>
-<text x="920" y="688" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">13 ms</text>
-<line x1="34" y1="695" x2="926" y2="695" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="706.5" r="3.5" fill="#D55E00"/>
-<text x="51" y="710" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">frontend</text>
-<text x="360" y="710" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="710" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="710" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="710" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">420 ms</text>
-<text x="795" y="710" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">420 ms</text>
-<text x="920" y="710" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">420 ms</text>
-<line x1="34" y1="717" x2="926" y2="717" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="728.5" r="3.5" fill="#56B4E9"/>
-<text x="51" y="732" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">inventory</text>
-<text x="360" y="732" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="732" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="732" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="732" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">80 ms</text>
-<text x="795" y="732" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">80 ms</text>
-<text x="920" y="732" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">80 ms</text>
-<line x1="34" y1="739" x2="926" y2="739" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="750.5" r="3.5" fill="#CC79A7"/>
-<text x="51" y="754" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">payment</text>
-<text x="360" y="754" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="754" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="754" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="754" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">170 ms</text>
-<text x="795" y="754" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">170 ms</text>
-<text x="920" y="754" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">170 ms</text>
-<line x1="34" y1="761" x2="926" y2="761" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="772.5" r="3.5" fill="#F0E442"/>
-<text x="51" y="776" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">product-catalog</text>
-<text x="360" y="776" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="776" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="776" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="776" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">40 ms</text>
-<text x="795" y="776" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">40 ms</text>
-<text x="920" y="776" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">40 ms</text>
-<line x1="34" y1="783" x2="926" y2="783" stroke="#ECEFF4" stroke-width="1"/>
-<circle cx="41.5" cy="794.5" r="3.5" fill="#000000"/>
-<text x="51" y="798" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">shipping</text>
-<text x="360" y="798" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
-<text x="450" y="798" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
-<text x="550" y="798" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
-<text x="670" y="798" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">110 ms</text>
-<text x="795" y="798" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">110 ms</text>
-<text x="920" y="798" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">110 ms</text>
-<text x="24" y="827" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Counted on server spans over a 0.42 s window. Duration is percentiles of span duration.</text>
-<line x1="24" y1="845" x2="936" y2="845" stroke="#DCE1E8" stroke-width="1"/>
-<text x="24" y="865" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Waterfall</text>
-<line x1="285" y1="881" x2="821" y2="881" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="285" y1="881" x2="285" y2="885" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="285" y1="899" x2="285" y2="1097" stroke="#ECEFF4" stroke-width="1"/>
-<text x="285" y="877" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
-<line x1="419" y1="881" x2="419" y2="885" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="419" y1="899" x2="419" y2="1097" stroke="#ECEFF4" stroke-width="1"/>
-<text x="419" y="877" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">105 ms</text>
-<line x1="553" y1="881" x2="553" y2="885" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="553" y1="899" x2="553" y2="1097" stroke="#ECEFF4" stroke-width="1"/>
-<text x="553" y="877" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">210 ms</text>
-<line x1="687" y1="881" x2="687" y2="885" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="687" y1="899" x2="687" y2="1097" stroke="#ECEFF4" stroke-width="1"/>
-<text x="687" y="877" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">315 ms</text>
-<line x1="821" y1="881" x2="821" y2="885" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="821" y1="899" x2="821" y2="1097" stroke="#ECEFF4" stroke-width="1"/>
-<text x="821" y="877" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">420 ms</text>
-<rect x="24" y="900" width="912" height="20" rx="3" fill="#F7F8FA"/>
-<text x="24" y="913.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">frontend · GET /checkout</text>
-<rect x="285" y="903.5" width="536" height="12" rx="3" fill="#D55E00" stroke="#111111" stroke-width="1.5"/>
-<rect x="285" y="912.5" width="536" height="3" fill="#111111" fill-opacity="0.45"/>
-<text x="827" y="913.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">420 ms</text>
-<text x="38" y="935.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">checkout · checkout.PlaceOrder</text>
-<rect x="297.76" y="925.5" width="497.71" height="12" rx="3" fill="#0072B2" stroke="#111111" stroke-width="1.5"/>
-<rect x="297.76" y="934.5" width="497.71" height="3" fill="#111111" fill-opacity="0.45"/>
-<text x="801.48" y="935.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">390 ms</text>
-<rect x="24" y="944" width="912" height="20" rx="3" fill="#F7F8FA"/>
-<text x="52" y="957.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">product-catalog · ProductCatalog.G…</text>
-<rect x="310.52" y="947.5" width="51.05" height="12" rx="3" fill="#F0E442"/>
-<text x="367.57" y="957.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">40 ms</text>
-<text x="52" y="979.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">currency · Currency.Convert</text>
-<rect x="367.95" y="969.5" width="25.52" height="12" rx="3" fill="#E69F00"/>
-<text x="399.48" y="979.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">20 ms</text>
-<rect x="24" y="988" width="912" height="20" rx="3" fill="#F7F8FA"/>
-<text x="52" y="1001.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">checkout · payment.Charge</text>
-<rect x="397.3" y="991.5" width="222.06" height="12" rx="3" fill="#0072B2"/>
-<text x="625.36" y="1001.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">174 ms</text>
-<text x="66" y="1023.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">payment · Payment.Charge</text>
-<rect x="399.86" y="1013.5" width="216.95" height="12" rx="3" fill="#CC79A7"/>
-<text x="622.81" y="1023.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">170 ms</text>
-<rect x="24" y="1032" width="912" height="20" rx="3" fill="#F7F8FA"/>
-<text x="52" y="1045.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">inventory · Inventory.Reserve</text>
-<rect x="412.62" y="1035.5" width="102.1" height="12" rx="3" fill="#56B4E9"/>
-<text x="520.71" y="1045.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">80 ms</text>
-<text x="52" y="1067.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">shipping · Shipping.ShipOrder</text>
-<rect x="629.57" y="1057.5" width="140.38" height="12" rx="3" fill="#000000"/>
-<text x="775.95" y="1067.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">110 ms</text>
-<rect x="24" y="1076" width="912" height="20" rx="3" fill="#F7F8FA"/>
-<text x="52" y="1089.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">email · Email.SendConfirmation</text>
-<rect x="776.33" y="1079.5" width="16.59" height="12" rx="3" fill="#D55E00" stroke="#111111" stroke-width="1.5"/>
-<rect x="776.33" y="1088.5" width="16.59" height="3" fill="#111111" fill-opacity="0.45"/>
-<text x="798.92" y="1089.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">13 ms</text>
-<text x="834.92" y="1089.5" font-family="system-ui, sans-serif" font-size="11" fill="#D55E00" text-anchor="start" font-weight="700">· error</text>
-<text x="24" y="1111" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">9 spans, 3 on the critical path. Self time is computed per span in the scene data.</text>
-<line x1="24" y1="1129" x2="936" y2="1129" stroke="#DCE1E8" stroke-width="1"/>
-<text x="24" y="1149" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Latency heatmap</text>
-<line x1="96" y1="1165" x2="936" y2="1165" stroke="#CCCCCC" stroke-width="1"/>
-<line x1="96" y1="1165" x2="96" y2="1169" stroke="#CCCCCC" stroke-width="1"/>
-<text x="96" y="1161" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
-<line x1="306" y1="1165" x2="306" y2="1169" stroke="#CCCCCC" stroke-width="1"/>
-<text x="306" y="1161" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">105 ms</text>
-<line x1="516" y1="1165" x2="516" y2="1169" stroke="#CCCCCC" stroke-width="1"/>
-<text x="516" y="1161" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">210 ms</text>
-<line x1="726" y1="1165" x2="726" y2="1169" stroke="#CCCCCC" stroke-width="1"/>
-<text x="726" y="1161" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">315 ms</text>
-<line x1="936" y1="1165" x2="936" y2="1169" stroke="#CCCCCC" stroke-width="1"/>
-<text x="936" y="1161" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">420 ms</text>
-<text x="86" y="1194.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">+Inf</text>
-<rect x="96.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="306.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1183" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1210.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">2.5 s</text>
-<rect x="96.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="306.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1199" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1226.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">1 s</text>
-<rect x="96.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="306.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1215" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1242.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">500 ms</text>
-<rect x="96.75" y="1231" width="33.5" height="14" rx="2" fill="#56B4E9"/>
-<rect x="131.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="306.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1231" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1258.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">250 ms</text>
-<rect x="96.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1247" width="33.5" height="14" rx="2" fill="#56B4E9" stroke="#D55E00" stroke-width="2"/>
-<rect x="306.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1247" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
-<rect x="656.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1247" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1274.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">100 ms</text>
-<rect x="96.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1263" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
-<rect x="306.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1263" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1290.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">50 ms</text>
-<rect x="96.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1279" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
-<rect x="166.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1279" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
-<rect x="236.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="306.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1279" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
-<rect x="901.75" y="1279" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="86" y="1306.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">10 ms</text>
-<rect x="96.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="131.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="166.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="201.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="236.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="271.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="306.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="341.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="376.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="411.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="446.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="481.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="516.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="551.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="586.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="621.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="656.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="691.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="726.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="761.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="796.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="831.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="866.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<rect x="901.75" y="1295" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
-<text x="24" y="1329" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">over 2.5 s · 0 spans</text>
-<text x="24" y="1344" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1 s to 2.5 s · 0 spans</text>
-<text x="24" y="1359" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">500 ms to 1 s · 0 spans</text>
-<text x="24" y="1374" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">250 ms to 500 ms · 2 spans</text>
-<text x="24" y="1389" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">100 ms to 250 ms · 3 spans</text>
-<text x="24" y="1404" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">50 ms to 100 ms · 1 span</text>
-<text x="24" y="1419" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">10 ms to 50 ms · 3 spans</text>
-<text x="24" y="1434" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">up to 10 ms · 0 spans</text>
-<text x="24" y="1449" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Cell shading is the span count in the cell, in four steps up to the busiest cell at 2.</text>
-<text x="24" y="1464" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Exemplar trace 4bf92f3577b34da6a3ce929d0e0e4736 · checkout payment.Charge · 174 ms · the longest span in the busiest cell, outlined in the grid.</text>
-<line x1="24" y1="1484" x2="936" y2="1484" stroke="#CCCCCC" stroke-width="1"/>
-<text x="24" y="1500" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Window 2026-11-16T14:30:00Z to 2026-11-16T14:30:00Z</text>
-<text x="24" y="1515" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data spans · otlp_file · query all spans in the incident window · unsampled</text>
-<text x="24" y="1530" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data exemplar · otlp_file · query trace 4bf92f3577b34da6a3ce929d0e0e4736 · unsampled</text>
-<text x="24" y="1545" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Generated by agent · Question: What is failing, where, and how badly in this window?</text>
+<rect x="24" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="36" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">WINDOW P95</text>
+<text x="36" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#1A1A1A" text-anchor="start" font-weight="700">420 ms</text>
+<text x="36" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">p50 110 ms · p99 420 ms</text>
+<rect x="255" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="267" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">ERROR RATE</text>
+<text x="267" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#D55E00" text-anchor="start" font-weight="700">11.1%</text>
+<text x="267" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 / 9 spans</text>
+<rect x="486" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="498" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">TOPOLOGY</text>
+<text x="498" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#1A1A1A" text-anchor="start" font-weight="700">8 services</text>
+<text x="498" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 trace</text>
+<rect x="717" y="74" width="219" height="56" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="729" y="90" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="start" font-weight="700">LONGEST SPAN</text>
+<text x="729" y="109" font-family="ui-monospace, monospace" font-size="14.5" fill="#1A1A1A" text-anchor="start" font-weight="700">420 ms</text>
+<text x="729" y="123" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">across 9 spans</text>
+<text x="24" y="154" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Service map</text>
+<path d="M 568 187 C 661.5 187, 661.5 187, 755 187" fill="none" stroke="#888888" stroke-width="4"/>
+<polygon points="760,187 754,183.5 754,190.5" fill="#888888"/>
+<path d="M 568 187 C 661.5 187, 661.5 241, 755 241" fill="none" stroke="#D55E00" stroke-width="4"/>
+<polygon points="760,241 754,237.5 754,244.5" fill="#D55E00"/>
+<path d="M 568 187 C 661.5 187, 661.5 295, 755 295" fill="none" stroke="#888888" stroke-width="4"/>
+<polygon points="760,295 754,291.5 754,298.5" fill="#888888"/>
+<path d="M 568 187 C 661.5 187, 661.5 349, 755 349" fill="none" stroke="#888888" stroke-width="4"/>
+<polygon points="760,349 754,345.5 754,352.5" fill="#888888"/>
+<path d="M 568 187 C 661.5 187, 661.5 403, 755 403" fill="none" stroke="#888888" stroke-width="4"/>
+<polygon points="760,403 754,399.5 754,406.5" fill="#888888"/>
+<path d="M 568 187 C 661.5 187, 661.5 457, 755 457" fill="none" stroke="#888888" stroke-width="4"/>
+<polygon points="760,457 754,453.5 754,460.5" fill="#888888"/>
+<path d="M 200 187 C 293.5 187, 293.5 187, 387 187" fill="none" stroke="#888888" stroke-width="4"/>
+<polygon points="392,187 386,183.5 386,190.5" fill="#888888"/>
+<rect x="392" y="168" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="393" y="169" width="5" height="36" rx="2.5" fill="#0072B2"/>
+<text x="404" y="184" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">checkout</text>
+<text x="404" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="168" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="761" y="169" width="5" height="36" rx="2.5" fill="#E69F00"/>
+<text x="772" y="184" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">currency</text>
+<text x="772" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="222" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#D55E00" stroke-width="1.5"/>
+<rect x="761" y="223" width="5" height="36" rx="2.5" fill="#009E73"/>
+<text x="772" y="238" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">email</text>
+<text x="772" y="252" font-family="system-ui, sans-serif" font-size="10" fill="#D55E00" text-anchor="start" font-weight="700">1 call · 1 error</text>
+<rect x="24" y="168" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="25" y="169" width="5" height="36" rx="2.5" fill="#D55E00"/>
+<text x="36" y="184" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">frontend</text>
+<text x="36" y="198" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="276" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="761" y="277" width="5" height="36" rx="2.5" fill="#56B4E9"/>
+<text x="772" y="292" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">inventory</text>
+<text x="772" y="306" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="330" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="761" y="331" width="5" height="36" rx="2.5" fill="#CC79A7"/>
+<text x="772" y="346" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">payment</text>
+<text x="772" y="360" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="384" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="761" y="385" width="5" height="36" rx="2.5" fill="#F0E442"/>
+<text x="772" y="400" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">product-catalog</text>
+<text x="772" y="414" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="760" y="438" width="176" height="38" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<rect x="761" y="439" width="5" height="36" rx="2.5" fill="#000000"/>
+<text x="772" y="454" font-family="system-ui, sans-serif" font-size="11.5" fill="#1A1A1A" text-anchor="start" font-weight="700">shipping</text>
+<text x="772" y="468" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="start">1 call · 0 errors</text>
+<rect x="269.05" y="179" width="114.6" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
+<text x="326.35" y="190.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 390 ms</text>
+<rect x="639.75" y="179" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
+<text x="694.35" y="190.5" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 20 ms</text>
+<rect x="639.75" y="222.67" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#D55E00" stroke-width="0.85"/>
+<text x="694.35" y="234.17" font-family="system-ui, sans-serif" font-size="9.5" fill="#D55E00" text-anchor="middle" font-weight="700">1 call · p99 13 ms</text>
+<rect x="639.75" y="266.34" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
+<text x="694.35" y="277.84" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 80 ms</text>
+<rect x="637.05" y="310.01" width="114.6" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
+<text x="694.35" y="321.51" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 170 ms</text>
+<rect x="639.75" y="353.68" width="109.2" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
+<text x="694.35" y="365.18" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 40 ms</text>
+<rect x="637.05" y="397.35" width="114.6" height="16" rx="4" fill="#FFFFFF" stroke="#DCE1E8" stroke-width="0.85"/>
+<text x="694.35" y="408.85" font-family="system-ui, sans-serif" font-size="9.5" fill="#5A5A5A" text-anchor="middle">1 call · p99 110 ms</text>
+<circle cx="28" cy="504.5" r="3.5" fill="#0072B2"/>
+<text x="37" y="508" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">checkout · 1 call · 0 errors (0.0%) · p50 390 ms · p99 390 ms</text>
+<circle cx="28" cy="520.5" r="3.5" fill="#E69F00"/>
+<text x="37" y="524" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">currency · 1 call · 0 errors (0.0%) · p50 20 ms · p99 20 ms</text>
+<circle cx="28" cy="536.5" r="3.5" fill="#009E73"/>
+<text x="37" y="540" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">email · 1 call · 1 error (100.0%) · p50 13 ms · p99 13 ms</text>
+<circle cx="28" cy="552.5" r="3.5" fill="#D55E00"/>
+<text x="37" y="556" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">frontend · 1 call · 0 errors (0.0%) · p50 420 ms · p99 420 ms</text>
+<circle cx="28" cy="568.5" r="3.5" fill="#56B4E9"/>
+<text x="37" y="572" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">inventory · 1 call · 0 errors (0.0%) · p50 80 ms · p99 80 ms</text>
+<circle cx="28" cy="584.5" r="3.5" fill="#CC79A7"/>
+<text x="37" y="588" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">payment · 1 call · 0 errors (0.0%) · p50 170 ms · p99 170 ms</text>
+<circle cx="28" cy="600.5" r="3.5" fill="#F0E442"/>
+<text x="37" y="604" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">product-catalog · 1 call · 0 errors (0.0%) · p50 40 ms · p99 40 ms</text>
+<circle cx="28" cy="616.5" r="3.5" fill="#000000"/>
+<text x="37" y="620" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">shipping · 1 call · 0 errors (0.0%) · p50 110 ms · p99 110 ms</text>
+<line x1="24" y1="641" x2="936" y2="641" stroke="#DCE1E8" stroke-width="1"/>
+<text x="24" y="661" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Rate, errors, duration by service</text>
+<rect x="24" y="671" width="912" height="206" rx="6" fill="#F7F8FA" stroke="#DCE1E8" stroke-width="1"/>
+<text x="38" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start" font-weight="700">service</text>
+<text x="360" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">calls</text>
+<text x="450" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">rate/s</text>
+<text x="550" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">errors</text>
+<text x="670" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">p50</text>
+<text x="795" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">p95</text>
+<text x="920" y="688" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end" font-weight="700">p99</text>
+<line x1="25" y1="696" x2="935" y2="696" stroke="#DCE1E8" stroke-width="1"/>
+<circle cx="41.5" cy="708.5" r="3.5" fill="#0072B2"/>
+<text x="51" y="712" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">checkout</text>
+<text x="360" y="712" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="712" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="712" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="712" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">390 ms</text>
+<text x="795" y="712" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">390 ms</text>
+<text x="920" y="712" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">390 ms</text>
+<line x1="34" y1="719" x2="926" y2="719" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="730.5" r="3.5" fill="#E69F00"/>
+<text x="51" y="734" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">currency</text>
+<text x="360" y="734" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="734" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="734" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="734" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">20 ms</text>
+<text x="795" y="734" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">20 ms</text>
+<text x="920" y="734" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">20 ms</text>
+<line x1="34" y1="741" x2="926" y2="741" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="752.5" r="3.5" fill="#009E73"/>
+<text x="51" y="756" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">email</text>
+<text x="360" y="756" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="756" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="756" font-family="ui-monospace, monospace" font-size="12" fill="#D55E00" text-anchor="end" font-weight="700">100.0%</text>
+<text x="670" y="756" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">13 ms</text>
+<text x="795" y="756" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">13 ms</text>
+<text x="920" y="756" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">13 ms</text>
+<line x1="34" y1="763" x2="926" y2="763" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="774.5" r="3.5" fill="#D55E00"/>
+<text x="51" y="778" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">frontend</text>
+<text x="360" y="778" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="778" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="778" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="778" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">420 ms</text>
+<text x="795" y="778" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">420 ms</text>
+<text x="920" y="778" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">420 ms</text>
+<line x1="34" y1="785" x2="926" y2="785" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="796.5" r="3.5" fill="#56B4E9"/>
+<text x="51" y="800" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">inventory</text>
+<text x="360" y="800" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="800" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="800" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="800" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">80 ms</text>
+<text x="795" y="800" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">80 ms</text>
+<text x="920" y="800" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">80 ms</text>
+<line x1="34" y1="807" x2="926" y2="807" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="818.5" r="3.5" fill="#CC79A7"/>
+<text x="51" y="822" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">payment</text>
+<text x="360" y="822" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="822" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="822" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="822" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">170 ms</text>
+<text x="795" y="822" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">170 ms</text>
+<text x="920" y="822" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">170 ms</text>
+<line x1="34" y1="829" x2="926" y2="829" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="840.5" r="3.5" fill="#F0E442"/>
+<text x="51" y="844" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">product-catalog</text>
+<text x="360" y="844" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="844" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="844" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="844" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">40 ms</text>
+<text x="795" y="844" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">40 ms</text>
+<text x="920" y="844" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">40 ms</text>
+<line x1="34" y1="851" x2="926" y2="851" stroke="#ECEFF4" stroke-width="1"/>
+<circle cx="41.5" cy="862.5" r="3.5" fill="#000000"/>
+<text x="51" y="866" font-family="system-ui, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="start">shipping</text>
+<text x="360" y="866" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">1</text>
+<text x="450" y="866" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">2.38</text>
+<text x="550" y="866" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">0.0%</text>
+<text x="670" y="866" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">110 ms</text>
+<text x="795" y="866" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">110 ms</text>
+<text x="920" y="866" font-family="ui-monospace, monospace" font-size="12" fill="#1A1A1A" text-anchor="end">110 ms</text>
+<text x="24" y="895" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Counted on server spans over a 0.42 s window. Duration is percentiles of span duration.</text>
+<line x1="24" y1="913" x2="936" y2="913" stroke="#DCE1E8" stroke-width="1"/>
+<text x="24" y="933" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Waterfall</text>
+<line x1="285" y1="949" x2="821" y2="949" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="285" y1="949" x2="285" y2="953" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="285" y1="967" x2="285" y2="1165" stroke="#ECEFF4" stroke-width="1"/>
+<text x="285" y="945" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
+<line x1="419" y1="949" x2="419" y2="953" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="419" y1="967" x2="419" y2="1165" stroke="#ECEFF4" stroke-width="1"/>
+<text x="419" y="945" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">105 ms</text>
+<line x1="553" y1="949" x2="553" y2="953" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="553" y1="967" x2="553" y2="1165" stroke="#ECEFF4" stroke-width="1"/>
+<text x="553" y="945" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">210 ms</text>
+<line x1="687" y1="949" x2="687" y2="953" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="687" y1="967" x2="687" y2="1165" stroke="#ECEFF4" stroke-width="1"/>
+<text x="687" y="945" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">315 ms</text>
+<line x1="821" y1="949" x2="821" y2="953" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="821" y1="967" x2="821" y2="1165" stroke="#ECEFF4" stroke-width="1"/>
+<text x="821" y="945" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">420 ms</text>
+<rect x="24" y="968" width="912" height="20" rx="3" fill="#F7F8FA"/>
+<text x="24" y="981.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">frontend · GET /checkout</text>
+<rect x="285" y="971.5" width="536" height="12" rx="3" fill="#D55E00" stroke="#111111" stroke-width="1.5"/>
+<rect x="285" y="980.5" width="536" height="3" fill="#111111" fill-opacity="0.45"/>
+<text x="827" y="981.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">420 ms</text>
+<text x="38" y="1003.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">checkout · checkout.PlaceOrder</text>
+<rect x="297.76" y="993.5" width="497.71" height="12" rx="3" fill="#0072B2" stroke="#111111" stroke-width="1.5"/>
+<rect x="297.76" y="1002.5" width="497.71" height="3" fill="#111111" fill-opacity="0.45"/>
+<text x="801.48" y="1003.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">390 ms</text>
+<rect x="24" y="1012" width="912" height="20" rx="3" fill="#F7F8FA"/>
+<text x="52" y="1025.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">product-catalog · ProductCatalog.G…</text>
+<rect x="310.52" y="1015.5" width="51.05" height="12" rx="3" fill="#F0E442"/>
+<text x="367.57" y="1025.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">40 ms</text>
+<text x="52" y="1047.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">currency · Currency.Convert</text>
+<rect x="367.95" y="1037.5" width="25.52" height="12" rx="3" fill="#E69F00"/>
+<text x="399.48" y="1047.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">20 ms</text>
+<rect x="24" y="1056" width="912" height="20" rx="3" fill="#F7F8FA"/>
+<text x="52" y="1069.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">checkout · payment.Charge</text>
+<rect x="397.3" y="1059.5" width="222.06" height="12" rx="3" fill="#0072B2"/>
+<text x="625.36" y="1069.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">174 ms</text>
+<text x="66" y="1091.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">payment · Payment.Charge</text>
+<rect x="399.86" y="1081.5" width="216.95" height="12" rx="3" fill="#CC79A7"/>
+<text x="622.81" y="1091.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">170 ms</text>
+<rect x="24" y="1100" width="912" height="20" rx="3" fill="#F7F8FA"/>
+<text x="52" y="1113.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">inventory · Inventory.Reserve</text>
+<rect x="412.62" y="1103.5" width="102.1" height="12" rx="3" fill="#56B4E9"/>
+<text x="520.71" y="1113.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">80 ms</text>
+<text x="52" y="1135.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">shipping · Shipping.ShipOrder</text>
+<rect x="629.57" y="1125.5" width="140.38" height="12" rx="3" fill="#000000"/>
+<text x="775.95" y="1135.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">110 ms</text>
+<rect x="24" y="1144" width="912" height="20" rx="3" fill="#F7F8FA"/>
+<text x="52" y="1157.5" font-family="system-ui, sans-serif" font-size="11" fill="#1A1A1A" text-anchor="start">email · Email.SendConfirmation</text>
+<rect x="776.33" y="1147.5" width="16.59" height="12" rx="3" fill="#D55E00" stroke="#111111" stroke-width="1.5"/>
+<rect x="776.33" y="1156.5" width="16.59" height="3" fill="#111111" fill-opacity="0.45"/>
+<text x="798.92" y="1157.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">13 ms</text>
+<text x="834.92" y="1157.5" font-family="system-ui, sans-serif" font-size="11" fill="#D55E00" text-anchor="start" font-weight="700">· error</text>
+<text x="24" y="1179" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">9 spans, 3 on the critical path. Self time is computed per span in the scene data.</text>
+<line x1="24" y1="1197" x2="936" y2="1197" stroke="#DCE1E8" stroke-width="1"/>
+<text x="24" y="1217" font-family="system-ui, sans-serif" font-size="14" fill="#1A1A1A" text-anchor="start" font-weight="700">Latency heatmap</text>
+<line x1="96" y1="1233" x2="936" y2="1233" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="96" y1="1233" x2="96" y2="1237" stroke="#CCCCCC" stroke-width="1"/>
+<text x="96" y="1229" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">0</text>
+<line x1="306" y1="1233" x2="306" y2="1237" stroke="#CCCCCC" stroke-width="1"/>
+<text x="306" y="1229" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">105 ms</text>
+<line x1="516" y1="1233" x2="516" y2="1237" stroke="#CCCCCC" stroke-width="1"/>
+<text x="516" y="1229" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">210 ms</text>
+<line x1="726" y1="1233" x2="726" y2="1237" stroke="#CCCCCC" stroke-width="1"/>
+<text x="726" y="1229" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">315 ms</text>
+<line x1="936" y1="1233" x2="936" y2="1237" stroke="#CCCCCC" stroke-width="1"/>
+<text x="936" y="1229" font-family="system-ui, sans-serif" font-size="10" fill="#5A5A5A" text-anchor="middle">420 ms</text>
+<text x="86" y="1262.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">+Inf</text>
+<rect x="96.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="306.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1251" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1278.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">2.5 s</text>
+<rect x="96.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="306.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1267" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1294.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">1 s</text>
+<rect x="96.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="306.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1283" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1310.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">500 ms</text>
+<rect x="96.75" y="1299" width="33.5" height="14" rx="2" fill="#56B4E9"/>
+<rect x="131.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="306.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1299" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1326.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">250 ms</text>
+<rect x="96.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1315" width="33.5" height="14" rx="2" fill="#56B4E9" stroke="#D55E00" stroke-width="2"/>
+<rect x="306.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1315" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+<rect x="656.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1315" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1342.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">100 ms</text>
+<rect x="96.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1331" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+<rect x="306.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1331" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1358.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">50 ms</text>
+<rect x="96.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1347" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+<rect x="166.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1347" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+<rect x="236.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="306.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1347" width="33.5" height="14" rx="2" fill="#56B4E9" fill-opacity="0.55"/>
+<rect x="901.75" y="1347" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="86" y="1374.5" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="end">10 ms</text>
+<rect x="96.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="131.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="166.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="201.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="236.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="271.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="306.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="341.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="376.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="411.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="446.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="481.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="516.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="551.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="586.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="621.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="656.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="691.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="726.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="761.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="796.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="831.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="866.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<rect x="901.75" y="1363" width="33.5" height="14" rx="2" fill="#F2F2F2"/>
+<text x="24" y="1397" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">over 2.5 s · 0 spans</text>
+<text x="24" y="1412" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">1 s to 2.5 s · 0 spans</text>
+<text x="24" y="1427" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">500 ms to 1 s · 0 spans</text>
+<text x="24" y="1442" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">250 ms to 500 ms · 2 spans</text>
+<text x="24" y="1457" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">100 ms to 250 ms · 3 spans</text>
+<text x="24" y="1472" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">50 ms to 100 ms · 1 span</text>
+<text x="24" y="1487" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">10 ms to 50 ms · 3 spans</text>
+<text x="24" y="1502" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">up to 10 ms · 0 spans</text>
+<text x="24" y="1517" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Cell shading is the span count in the cell, in four steps up to the busiest cell at 2.</text>
+<text x="24" y="1532" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Exemplar trace 4bf92f3577b34da6a3ce929d0e0e4736 · checkout payment.Charge · 174 ms · the longest span in the busiest cell, outlined in the grid.</text>
+<line x1="24" y1="1552" x2="936" y2="1552" stroke="#CCCCCC" stroke-width="1"/>
+<text x="24" y="1568" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Window 2026-11-16T14:30:00Z to 2026-11-16T14:30:00Z</text>
+<text x="24" y="1583" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data spans · otlp_file · query all spans in the incident window · unsampled</text>
+<text x="24" y="1598" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Data exemplar · otlp_file · query trace 4bf92f3577b34da6a3ce929d0e0e4736 · unsampled</text>
+<text x="24" y="1613" font-family="system-ui, sans-serif" font-size="11" fill="#5A5A5A" text-anchor="start">Generated by agent · Question: What is failing, where, and how badly in this window?</text>
 </svg>
