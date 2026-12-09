@@ -72,7 +72,10 @@ fn tools_list_links_the_view_and_hides_the_drilldown() {
             "session_run",
             "session_frames",
             "scene_panel_detail",
-            "incident_scene"
+            "incident_scene",
+            "discover_sessions",
+            "inspect_latest_session",
+            "diff_telemetry"
         ]
     );
     let render = tools.iter().find(|t| t["name"] == "render_scene").unwrap();
@@ -820,5 +823,101 @@ fn session_tools_autodetect_native_claude_and_codex_jsonl() {
             .unwrap()
             .len(),
         2
+    );
+}
+
+#[test]
+fn discover_sessions_and_inspect_latest_session_work_on_temp_root() {
+    let base = std::env::temp_dir().join(format!("telorama-mcp-disc-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(&base).unwrap();
+
+    let cc_src = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let cx_src = workspace_file("tests/fixtures/agents/codex-rollout-native.jsonl");
+    std::fs::write(base.join("claude-demo.jsonl"), &cc_src).unwrap();
+    std::fs::write(base.join("rollout-codex-demo.jsonl"), &cx_src).unwrap();
+
+    let disc = call_tool(
+        60,
+        "discover_sessions",
+        json!({"dir": base.to_str().unwrap(), "limit": 5}),
+    );
+    assert_eq!(disc["isError"], false, "{disc}");
+    assert_eq!(disc["structuredContent"]["count"], 2);
+
+    let agent = call_tool(
+        61,
+        "inspect_latest_session",
+        json!({"dir": base.to_str().unwrap(), "mode": "agent"}),
+    );
+    assert_eq!(agent["isError"], false, "{agent}");
+    assert_eq!(agent["structuredContent"]["mode"], "agent");
+    assert!(
+        agent["_meta"]["telorama/svg"]
+            .as_str()
+            .unwrap()
+            .contains("<svg ")
+    );
+
+    let burn = call_tool(
+        62,
+        "inspect_latest_session",
+        json!({
+            "path": base.join("claude-demo.jsonl").to_str().unwrap(),
+            "mode": "token_burn",
+            "theme": "dark"
+        }),
+    );
+    assert_eq!(burn["isError"], false, "{burn}");
+    assert_eq!(burn["structuredContent"]["mode"], "token_burn");
+    assert_eq!(burn["structuredContent"]["panels"][0]["type"], "token_burn");
+    assert!(
+        burn["_meta"]["telorama/svg"]
+            .as_str()
+            .unwrap()
+            .contains("Cumulative USD")
+    );
+
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn diff_telemetry_compares_traces_and_sessions_and_emits_svg() {
+    let t_before = workspace_file("tests/fixtures/single-service-api.json");
+    let t_after = workspace_file("tests/fixtures/otel-demo-checkout.json");
+    let t_res = call_tool(
+        70,
+        "diff_telemetry",
+        json!({
+            "before": t_before,
+            "after": t_after,
+            "before_label": "baseline.json",
+            "after_label": "checkout.json"
+        }),
+    );
+    assert_eq!(t_res["isError"], false, "{t_res}");
+    assert_eq!(t_res["structuredContent"]["kind"], "otlp_traces");
+    assert_eq!(t_res["structuredContent"]["has_regression"], true);
+    assert!(
+        t_res["_meta"]["telorama/svg"]
+            .as_str()
+            .unwrap()
+            .contains("Service comparison")
+    );
+
+    let cc = workspace_file("tests/fixtures/agents/claude-code-native.jsonl");
+    let s_res = call_tool(
+        71,
+        "diff_telemetry",
+        json!({"before": cc, "after": cc, "theme": "dark"}),
+    );
+    assert_eq!(s_res["isError"], false, "{s_res}");
+    assert_eq!(s_res["structuredContent"]["kind"], "agent_sessions");
+    assert_eq!(s_res["structuredContent"]["has_regression"], false);
+    assert!(
+        s_res["_meta"]["telorama/svg"]
+            .as_str()
+            .unwrap()
+            .contains("Token distribution")
     );
 }

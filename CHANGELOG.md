@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+### Added
+
+- **Zero-Server WASM Playground (`/viewer/#sandbox`)**: Browser-resident `wasm32-unknown-unknown` build of `telorama-ingest`, `telorama-scene`, and `telorama-svg` with drag-and-drop, file picker, paste drawer, 3 one-click failure stories, mode switching, and frame scrubbing strictly in browser memory.
+- **Insights Engine 2.0**: Exemplar-backed `fanout` (downstream N+1 bursts), `thrash` (consecutive failing tool retry streaks), and `cache` (prompt cache miss ratio & uncached input burn) findings in `investigate()`.
+- **`token_burn` panel family**: Turn-by-turn stacked token consumption (`cache_read`, `cache_creation`, `input`, `output`) and cumulative USD trendline across `telorama-scene`, `telorama-svg`, `telorama agent --burn`, `telorama-mcp`, and the WASM sandbox.
+- **`telorama diff` & `telorama share`**: Percentile/RED trace and agent-session regression diffing (`--fail-on-regression` exit code `2`), plus `telorama share` generating paired `scene-light.svg`, `scene-dark.svg`, zero-script `scene.html`, and paste-ready PR `summary.md`.
+- **Editorial SVG elevation**: 4-card executive KPI header ribbon and numbered `#1` / `#2` callout pills anchored directly onto offending waterfall spans, service-map cards, and turn headers (`INV-75` / `INV-76` preserved), with refreshed 2x Retina showcase PNGs.
+- **Autonomous MCP tools & Ecosystem CI**: `discover_sessions`, `inspect_latest_session`, and `diff_telemetry` in `telorama-mcp`; composite GitHub Action (`.github/actions/telorama/action.yml`); and checksummed Homebrew formula (`packaging/homebrew/telorama.rb`).
+
 ## 0.8.0 - 2026-12-09
 
 ### Added
