@@ -98,7 +98,7 @@ fn validate_thresholds(panel: &Value, base: &str, errors: &mut Vec<ValidationErr
     }
 }
 
-const PANEL_TYPES: [&str; 9] = [
+const PANEL_TYPES: [&str; 10] = [
     "waterfall",
     "stat",
     "red_row",
@@ -108,6 +108,7 @@ const PANEL_TYPES: [&str; 9] = [
     "service_map",
     "agent_run",
     "agent_state",
+    "token_burn",
 ];
 const UNITS: [&str; 5] = ["duration", "count", "ratio", "requests_per_second", "bytes"];
 const STATS: [&str; 7] = ["p50", "p95", "p99", "count", "rate", "error_ratio", "last"];

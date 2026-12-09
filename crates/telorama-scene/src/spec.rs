@@ -270,6 +270,12 @@ pub enum Panel {
         /// The `id` of the data entry holding the agent state.
         data: String,
     },
+    /// A turn-by-turn token and cumulative USD spend panel for an agent
+    /// session.
+    TokenBurn {
+        /// The `id` of the data entry holding the agent session.
+        data: String,
+    },
 }
 
 impl Panel {
@@ -284,7 +290,8 @@ impl Panel {
             | Panel::Heatmap { data, .. }
             | Panel::ServiceMap { data, .. }
             | Panel::AgentRun { data, .. }
-            | Panel::AgentState { data, .. } => data,
+            | Panel::AgentState { data, .. }
+            | Panel::TokenBurn { data, .. } => data,
         }
     }
 
@@ -300,6 +307,7 @@ impl Panel {
             Panel::ServiceMap { .. } => "service_map",
             Panel::AgentRun { .. } => "agent_run",
             Panel::AgentState { .. } => "agent_state",
+            Panel::TokenBurn { .. } => "token_burn",
         }
     }
 }

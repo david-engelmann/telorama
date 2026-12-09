@@ -277,3 +277,14 @@ fn theme_rejects_any_other_value_with_a_named_error() {
         messages(&errors)
     );
 }
+
+#[test]
+fn token_burn_panel_validates() {
+    let mut scene = valid_scene();
+    scene["panels"] = json!([{"type": "token_burn", "data": "trace"}]);
+    let errors = validate_scene_json(&scene);
+    assert!(errors.is_empty(), "{}", messages(&errors));
+    let parsed =
+        parse_scene(&serde_json::to_string(&scene).unwrap()).expect("token_burn scene must parse");
+    assert_eq!(parsed.panels[0].type_name(), "token_burn");
+}

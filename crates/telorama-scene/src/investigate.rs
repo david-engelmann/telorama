@@ -7,14 +7,15 @@
 //! finding carries at least one exemplar that exists in the input
 //! data, and a candidate with no exemplar is not emitted. At most one
 //! finding per kind is emitted, in the fixed kind order errors,
-//! latency, wait, cost, so the list is short enough to act on.
+//! latency, fanout, wait, cost, thrash, cache, so the list is short
+//! enough to act on.
 
 use crate::agent::{AgentRun, AgentStep};
 use crate::derive::{critical_path, red_by_service, waterfall_rows};
 use crate::field::{Thresholds, format_duration_nanos};
 use crate::trace::{Span, SpanKind};
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// One evidence number behind a finding's statement, carried as
 /// data so the agent reader consumes the same evidence the human
@@ -39,7 +40,8 @@ fn ev(label: &str, value: String) -> EvidencePoint {
 pub struct Finding {
     /// One-based position in the ranked list.
     pub rank: usize,
-    /// One of `errors`, `latency`, `wait`, `cost`.
+    /// One of `errors`, `latency`, `fanout`, `wait`, `cost`, `thrash`,
+    /// `cache`.
     pub kind: String,
     /// What the finding is about. A service, a span, a turn, or the
     /// session, depending on the kind.
@@ -185,6 +187,102 @@ fn latency_finding(spans: &[Span]) -> Option<Finding> {
     })
 }
 
+fn fanout_finding(spans: &[Span]) -> Option<Finding> {
+    if spans.len() < 5 {
+        return None;
+    }
+    let mut sorted: Vec<&Span> = spans.iter().collect();
+    sorted.sort_by(|a, b| {
+        a.start_unix_nano
+            .cmp(&b.start_unix_nano)
+            .then_with(|| a.span_id.cmp(&b.span_id))
+            .then_with(|| a.end_unix_nano.cmp(&b.end_unix_nano))
+            .then_with(|| a.service.cmp(&b.service))
+            .then_with(|| a.name.cmp(&b.name))
+    });
+    let mut parents: BTreeMap<(&str, &str), &Span> = BTreeMap::new();
+    for s in &sorted {
+        parents
+            .entry((s.trace_id.as_str(), s.span_id.as_str()))
+            .or_insert(*s);
+    }
+
+    struct Group<'a> {
+        parent: &'a Span,
+        count: usize,
+        cumulative_nanos: i64,
+        min_start: i64,
+        max_end: i64,
+    }
+
+    let mut groups: BTreeMap<(&str, &str, &str), Group<'_>> = BTreeMap::new();
+    for child in &sorted {
+        let Some(parent_id) = child.parent_span_id.as_deref() else {
+            continue;
+        };
+        let Some(parent) = parents.get(&(child.trace_id.as_str(), parent_id)).copied() else {
+            continue;
+        };
+        if parent.service == child.service {
+            continue;
+        }
+        let key = (child.trace_id.as_str(), parent_id, child.service.as_str());
+        let dur = child.duration_nanos().max(0);
+        groups
+            .entry(key)
+            .and_modify(|g| {
+                g.count += 1;
+                g.cumulative_nanos = g.cumulative_nanos.saturating_add(dur);
+                g.min_start = g.min_start.min(child.start_unix_nano);
+                g.max_end = g.max_end.max(child.end_unix_nano);
+            })
+            .or_insert_with(|| Group {
+                parent,
+                count: 1,
+                cumulative_nanos: dur,
+                min_start: child.start_unix_nano,
+                max_end: child.end_unix_nano,
+            });
+    }
+
+    let ((trace_id, parent_id, child_service), leader) = groups
+        .into_iter()
+        .filter(|(_, g)| g.count >= 4)
+        .max_by(|(ka, ga), (kb, gb)| {
+            ga.count
+                .cmp(&gb.count)
+                .then_with(|| ga.cumulative_nanos.cmp(&gb.cumulative_nanos))
+                .then_with(|| kb.cmp(ka))
+        })?;
+
+    let elapsed_nanos = leader.max_end.saturating_sub(leader.min_start).max(0);
+    Some(Finding {
+        rank: 0,
+        kind: "fanout".to_string(),
+        subject: child_service.to_string(),
+        statement: format!(
+            "{} in {} issued {} calls to {} in one trace ({} cumulative across {} elapsed)",
+            leader.parent.name,
+            leader.parent.service,
+            leader.count,
+            child_service,
+            format_duration_nanos(leader.cumulative_nanos),
+            format_duration_nanos(elapsed_nanos),
+        ),
+        evidence: vec![
+            ev("calls", leader.count.to_string()),
+            ev("parent_service", leader.parent.service.clone()),
+            ev("parent_span", parent_id.to_string()),
+            ev(
+                "cumulative_duration",
+                format_duration_nanos(leader.cumulative_nanos),
+            ),
+            ev("elapsed_duration", format_duration_nanos(elapsed_nanos)),
+        ],
+        exemplars: vec![parent_id.to_string(), trace_id.to_string()],
+    })
+}
+
 /// Every tool call in a run, subagents included, with the prompt id of
 /// the turn it belongs to.
 fn tool_calls(run: &AgentRun) -> Vec<(String, String, i64)> {
@@ -326,6 +424,155 @@ fn cost_finding(run: &AgentRun) -> Option<Finding> {
     })
 }
 
+fn thrash_finding(run: &AgentRun) -> Option<Finding> {
+    let mut events: Vec<(String, String, bool)> = Vec::new();
+    for turn in &run.turns {
+        AgentStep::walk(&turn.steps, &mut |step| {
+            if let AgentStep::ToolCall(tool) = step {
+                events.push((turn.prompt_id.clone(), tool.name.clone(), tool.is_error));
+            }
+        });
+    }
+    let total_tool_errors = events.iter().filter(|(_, _, err)| *err).count();
+    if total_tool_errors < 3 {
+        return None;
+    }
+
+    struct Streak {
+        tool: String,
+        len: usize,
+        prompts: Vec<String>,
+    }
+
+    let mut best: Option<Streak> = None;
+    let mut current: Option<Streak> = None;
+
+    let flush = |cand: Option<Streak>, best: &mut Option<Streak>| {
+        let Some(c) = cand else {
+            return;
+        };
+        if c.len < 3 {
+            return;
+        }
+        let better = match best {
+            None => true,
+            Some(b) => {
+                c.len > b.len
+                    || (c.len == b.len
+                        && (
+                            c.tool.as_str(),
+                            c.prompts.first().map(String::as_str).unwrap_or(""),
+                        ) < (
+                            b.tool.as_str(),
+                            b.prompts.first().map(String::as_str).unwrap_or(""),
+                        ))
+            }
+        };
+        if better {
+            *best = Some(c);
+        }
+    };
+
+    for (prompt_id, tool_name, is_error) in events {
+        if !is_error {
+            flush(current.take(), &mut best);
+            continue;
+        }
+        match &mut current {
+            Some(s) if s.tool == tool_name => {
+                s.len += 1;
+                if !s.prompts.contains(&prompt_id) {
+                    s.prompts.push(prompt_id);
+                }
+            }
+            _ => {
+                flush(current.take(), &mut best);
+                current = Some(Streak {
+                    tool: tool_name,
+                    len: 1,
+                    prompts: vec![prompt_id],
+                });
+            }
+        }
+    }
+    flush(current.take(), &mut best);
+
+    let winner = best?;
+    let turns_n = winner.prompts.len();
+    let turn_word = if turns_n == 1 { "turn" } else { "turns" };
+    Some(Finding {
+        rank: 0,
+        kind: "thrash".to_string(),
+        subject: winner.tool.clone(),
+        statement: format!(
+            "{} failed {} consecutive times across {} {} ({} total tool errors in session)",
+            winner.tool, winner.len, turns_n, turn_word, total_tool_errors,
+        ),
+        evidence: vec![
+            ev("consecutive_failures", winner.len.to_string()),
+            ev("tool", winner.tool),
+            ev("total_tool_errors", total_tool_errors.to_string()),
+            ev("turns_affected", turns_n.to_string()),
+        ],
+        exemplars: winner.prompts,
+    })
+}
+
+fn cache_finding(run: &AgentRun) -> Option<Finding> {
+    if run.turns.len() < 2 {
+        return None;
+    }
+    let mut total_input: u64 = 0;
+    let mut total_cache_read: u64 = 0;
+    let mut total_cache_write: u64 = 0;
+    for turn in &run.turns {
+        total_input = total_input.saturating_add(turn.input_tokens);
+        total_cache_read = total_cache_read.saturating_add(turn.cache_read_tokens);
+        total_cache_write = total_cache_write.saturating_add(turn.cache_creation_tokens);
+    }
+    let total_prompt = total_input
+        .saturating_add(total_cache_read)
+        .saturating_add(total_cache_write);
+    if total_input < 10_000 || total_prompt == 0 {
+        return None;
+    }
+    let hit_ratio = total_cache_read as f64 / total_prompt as f64;
+    if hit_ratio >= 0.25 {
+        return None;
+    }
+    let leader = run
+        .turns
+        .iter()
+        .max_by(|a, b| {
+            a.input_tokens
+                .cmp(&b.input_tokens)
+                .then_with(|| b.prompt_id.cmp(&a.prompt_id))
+        })
+        .expect("a multi-turn run has a peak uncached turn");
+    Some(Finding {
+        rank: 0,
+        kind: "cache".to_string(),
+        subject: leader.prompt_id.clone(),
+        statement: format!(
+            "Prompt cache hit rate is {} ({} cache read vs {} uncached input across {} turns); peak miss in {} ({} uncached)",
+            pct(hit_ratio),
+            total_cache_read,
+            total_input,
+            run.turns.len(),
+            leader.prompt_id,
+            leader.input_tokens,
+        ),
+        evidence: vec![
+            ev("cache_hit_ratio", pct(hit_ratio)),
+            ev("uncached_input_tokens", total_input.to_string()),
+            ev("cache_read_tokens", total_cache_read.to_string()),
+            ev("cache_creation_tokens", total_cache_write.to_string()),
+            ev("peak_turn_uncached", leader.input_tokens.to_string()),
+        ],
+        exemplars: vec![leader.prompt_id.clone()],
+    })
+}
+
 /// Rank where an investigator should look first over a span set and
 /// an optional attached run. Pure and deterministic. Empty input
 /// yields an empty list, never an error.
@@ -337,11 +584,20 @@ pub fn investigate(spans: &[Span], run: Option<&AgentRun>, window_seconds: f64) 
     if let Some(f) = latency_finding(spans) {
         out.push(f);
     }
+    if let Some(f) = fanout_finding(spans) {
+        out.push(f);
+    }
     if let Some(run) = run {
         if let Some(f) = wait_finding(run) {
             out.push(f);
         }
         if let Some(f) = cost_finding(run) {
+            out.push(f);
+        }
+        if let Some(f) = thrash_finding(run) {
+            out.push(f);
+        }
+        if let Some(f) = cache_finding(run) {
             out.push(f);
         }
     }

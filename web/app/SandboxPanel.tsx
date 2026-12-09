@@ -12,6 +12,7 @@ const MODE_LABELS: Record<string, string> = {
   sankey: "Sankey",
   heatmap: "Heatmap",
   agent: "Agent Run",
+  token_burn: "Token Burn",
   profile: "Flame Graph",
 };
 

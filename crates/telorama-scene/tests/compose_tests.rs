@@ -1,6 +1,7 @@
 use telorama_scene::{
     AgentRun, AgentTurn, Coverage, Span, SpanKind, StackSample, Theme, agent_scene, heatmap_scene,
-    incident_scene, parse_scene, profile_scene, sankey_scene, service_map_scene, trace_scene,
+    incident_scene, parse_scene, profile_scene, sankey_scene, service_map_scene, token_burn_scene,
+    trace_scene,
 };
 
 fn span(
@@ -140,4 +141,9 @@ fn zero_config_profile_and_agent_composers_validate() {
     let a_scene = agent_scene(&run, "test", Theme::Light).unwrap();
     let a_text = serde_json::to_string(&a_scene).unwrap();
     parse_scene(&a_text).expect("agent scene must validate");
+
+    let burn_scene = token_burn_scene(&run, "test", Theme::Dark).unwrap();
+    let burn_text = serde_json::to_string(&burn_scene).unwrap();
+    let parsed_burn = parse_scene(&burn_text).expect("token_burn scene must validate");
+    assert_eq!(parsed_burn.panels[0].type_name(), "token_burn");
 }

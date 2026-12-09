@@ -682,3 +682,102 @@ pub fn agent_scene(run: &AgentRun, generated_by: &str, theme: Theme) -> Result<S
         theme,
     })
 }
+
+/// Compose a token-and-cost burn scene from a parsed [`AgentRun`].
+pub fn token_burn_scene(run: &AgentRun, generated_by: &str, theme: Theme) -> Result<Scene, String> {
+    if run.turns.is_empty() {
+        return Err("agent session has no turns: nothing to compose".to_string());
+    }
+    let from_ms = run
+        .turns
+        .iter()
+        .map(|t| t.start_unix_nano)
+        .min()
+        .unwrap_or(0)
+        / 1_000_000;
+    let max_end = run.turns.iter().map(|t| t.end_unix_nano).max().unwrap_or(0);
+    let to_ms = ((max_end.saturating_add(999_999)) / 1_000_000).max(from_ms + 1);
+
+    let input: u64 = run
+        .turns
+        .iter()
+        .fold(0u64, |acc, t| acc.saturating_add(t.input_tokens));
+    let cache_read: u64 = run
+        .turns
+        .iter()
+        .fold(0u64, |acc, t| acc.saturating_add(t.cache_read_tokens));
+    let cache_creation: u64 = run
+        .turns
+        .iter()
+        .fold(0u64, |acc, t| acc.saturating_add(t.cache_creation_tokens));
+    let output: u64 = run
+        .turns
+        .iter()
+        .fold(0u64, |acc, t| acc.saturating_add(t.output_tokens));
+    let total_tokens = input
+        .saturating_add(cache_read)
+        .saturating_add(cache_creation)
+        .saturating_add(output);
+    let prompt_tokens = input
+        .saturating_add(cache_read)
+        .saturating_add(cache_creation);
+    let hit_pct = if prompt_tokens > 0 {
+        format!("{:.1}%", (cache_read as f64 / prompt_tokens as f64) * 100.0)
+    } else {
+        "0.0%".to_string()
+    };
+    let cost: f64 = run
+        .turns
+        .iter()
+        .fold(0.0f64, |acc, t| add_costs(acc, t.cost_usd));
+    let headline = format!(
+        "{}: {} tokens ({} cache hit), ${:.4} across {} {}",
+        run.session_id,
+        total_tokens,
+        hit_pct,
+        cost,
+        run.turns.len(),
+        plural(run.turns.len() as u64, "turn", "turns"),
+    );
+
+    Ok(Scene {
+        scene: SCENE_VERSION.to_string(),
+        title: format!("Token burn · {}", run.session_id),
+        headline,
+        context: build_context(
+            TimeRange {
+                from_unix_ms: from_ms,
+                to_unix_ms: to_ms,
+            },
+            generated_by,
+            "How did token volume, cache reuse, and USD cost evolve turn by turn?",
+        ),
+        data: vec![DataRef {
+            id: "session".to_string(),
+            source: Source {
+                kind: format!("{}_session", run.dialect),
+                query: Some(format!("{} session {}", run.dialect, run.session_id)),
+                dialect: None,
+                trace_id: None,
+                buckets: None,
+            },
+            sampled: Sampling::Unsampled,
+        }],
+        panels: vec![Panel::TokenBurn {
+            data: "session".to_string(),
+        }],
+        narrative: vec![NarrativeItem {
+            panel: 0,
+            text: format!(
+                "{} uncached in, {} cache read, {} cache write, {} out across {} turns ({} log events).",
+                input,
+                cache_read,
+                cache_creation,
+                output,
+                run.turns.len(),
+                run.coverage.log_events
+            ),
+        }],
+        theme,
+    })
+}

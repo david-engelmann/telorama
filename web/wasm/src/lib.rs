@@ -106,6 +106,7 @@ fn panel_type_names(scene: &Scene) -> Vec<String> {
             Panel::Flame { .. } => "flame",
             Panel::AgentRun { .. } => "agent_run",
             Panel::AgentState { .. } => "agent_state",
+            Panel::TokenBurn { .. } => "token_burn",
         })
         .map(ToOwned::to_owned)
         .collect()
@@ -131,10 +132,18 @@ fn anchor_panel(scene: &Scene, finding: &Finding) -> Option<usize> {
             }
             _ => false,
         }),
-        "wait" | "cost" => scene
+        "fanout" => scene
+            .panels
+            .iter()
+            .position(|panel| matches!(panel, Panel::ServiceMap { .. } | Panel::Waterfall { .. })),
+        "wait" | "thrash" => scene
             .panels
             .iter()
             .position(|panel| matches!(panel, Panel::AgentRun { .. })),
+        "cost" | "cache" => scene
+            .panels
+            .iter()
+            .position(|panel| matches!(panel, Panel::TokenBurn { .. } | Panel::AgentRun { .. })),
         _ => None,
     }
 }
@@ -261,12 +270,20 @@ fn analyze_session(
     spans: Vec<telorama_scene::Span>,
     requested_mode: &str,
 ) -> Result<String, String> {
-    if !matches!(requested_mode, "auto" | "agent") {
-        return Err(format!(
-            "mode {requested_mode:?} does not apply to agent sessions"
-        ));
-    }
-    let light_scene = telorama_scene::agent_scene(&run, "telorama-wasm", Theme::Light)?;
+    let resolved_mode = match requested_mode {
+        "auto" | "agent" => "agent",
+        "token_burn" => "token_burn",
+        other => {
+            return Err(format!(
+                "mode {other:?} does not apply to agent sessions (choose agent or token_burn)"
+            ));
+        }
+    };
+    let light_scene = if resolved_mode == "token_burn" {
+        telorama_scene::token_burn_scene(&run, "telorama-wasm", Theme::Light)?
+    } else {
+        telorama_scene::agent_scene(&run, "telorama-wasm", Theme::Light)?
+    };
     let dark_scene = with_theme(light_scene.clone(), Theme::Dark);
     let findings =
         telorama_scene::investigate(&spans, Some(&run), light_scene.context.range.seconds());
@@ -290,46 +307,51 @@ fn analyze_session(
     let svg_dark =
         telorama_svg::render_scene_with_data(&dark_scene, &dark_data).map_err(|e| e.to_string())?;
 
-    let light_frames =
-        telorama_scene::session_frames_with_theme(&run, "telorama-wasm", Theme::Light);
-    let total_frames = light_frames.len();
-    let skip_leading = total_frames.saturating_sub(MAX_FRAMES);
+    let (frames_out, total_frames) = if resolved_mode == "token_burn" {
+        (Vec::new(), None)
+    } else {
+        let light_frames =
+            telorama_scene::session_frames_with_theme(&run, "telorama-wasm", Theme::Light);
+        let total = light_frames.len();
+        let skip_leading = total.saturating_sub(MAX_FRAMES);
 
-    let mut frames_out = Vec::with_capacity(light_frames.len().min(MAX_FRAMES));
-    for frame in light_frames.into_iter().skip(skip_leading) {
-        let dark_frame_scene = with_theme(frame.scene.clone(), Theme::Dark);
-        let f_light_data = telorama_svg::SceneData {
-            spans: &[],
-            stacks: &[],
-            agent_run: Some(&frame.run),
-            agent_state: &[],
-            findings: &frame.findings,
-        };
-        let f_dark_data = telorama_svg::SceneData {
-            spans: &[],
-            stacks: &[],
-            agent_run: Some(&frame.run),
-            agent_state: &[],
-            findings: &frame.findings,
-        };
-        let f_svg = telorama_svg::render_scene_with_data(&frame.scene, &f_light_data)
-            .map_err(|e| e.to_string())?;
-        let f_svg_dark = telorama_svg::render_scene_with_data(&dark_frame_scene, &f_dark_data)
-            .map_err(|e| e.to_string())?;
-        let anchors = finding_anchors(&frame.scene, &frame.findings);
-        let panels = panel_type_names(&frame.scene);
-        frames_out.push(FrameOut {
-            frame: frame.index + 1,
-            turns: frame.turns,
-            findings: frame.findings,
-            anchors,
-            panels,
-            svg_fnv1a64: telorama_scene::content_hash(f_svg.as_bytes()),
-            svg_dark_fnv1a64: telorama_scene::content_hash(f_svg_dark.as_bytes()),
-            svg: f_svg,
-            svg_dark: f_svg_dark,
-        });
-    }
+        let mut out = Vec::with_capacity(total.min(MAX_FRAMES));
+        for frame in light_frames.into_iter().skip(skip_leading) {
+            let dark_frame_scene = with_theme(frame.scene.clone(), Theme::Dark);
+            let f_light_data = telorama_svg::SceneData {
+                spans: &[],
+                stacks: &[],
+                agent_run: Some(&frame.run),
+                agent_state: &[],
+                findings: &frame.findings,
+            };
+            let f_dark_data = telorama_svg::SceneData {
+                spans: &[],
+                stacks: &[],
+                agent_run: Some(&frame.run),
+                agent_state: &[],
+                findings: &frame.findings,
+            };
+            let f_svg = telorama_svg::render_scene_with_data(&frame.scene, &f_light_data)
+                .map_err(|e| e.to_string())?;
+            let f_svg_dark = telorama_svg::render_scene_with_data(&dark_frame_scene, &f_dark_data)
+                .map_err(|e| e.to_string())?;
+            let anchors = finding_anchors(&frame.scene, &frame.findings);
+            let panels = panel_type_names(&frame.scene);
+            out.push(FrameOut {
+                frame: frame.index + 1,
+                turns: frame.turns,
+                findings: frame.findings,
+                anchors,
+                panels,
+                svg_fnv1a64: telorama_scene::content_hash(f_svg.as_bytes()),
+                svg_dark_fnv1a64: telorama_scene::content_hash(f_svg_dark.as_bytes()),
+                svg: f_svg,
+                svg_dark: f_svg_dark,
+            });
+        }
+        (out, Some(total))
+    };
 
     let anchors = finding_anchors(&light_scene, &findings);
     let panels = panel_type_names(&light_scene);
@@ -341,8 +363,8 @@ fn analyze_session(
         error: None,
         kind: Some("agent_session".to_string()),
         dialect: Some(run.dialect),
-        mode: Some("agent".to_string()),
-        available_modes: vec!["agent".to_string()],
+        mode: Some(resolved_mode.to_string()),
+        available_modes: vec!["agent".to_string(), "token_burn".to_string()],
         title: Some(light_scene.title),
         headline: Some(light_scene.headline),
         svg_light: Some(svg_light),
@@ -353,7 +375,7 @@ fn analyze_session(
         anchors,
         panels,
         frames: frames_out,
-        total_frames: Some(total_frames),
+        total_frames,
     })
     .map_err(|e| e.to_string())
 }
@@ -530,6 +552,15 @@ mod tests {
             serde_json::from_str(&analyze_json(&json!({"text": codex}).to_string())).unwrap();
         assert_eq!(resp2["ok"], true);
         assert_eq!(resp2["dialect"], "codex_jsonl");
+
+        let burn: Value = serde_json::from_str(
+            &analyze_json(&json!({"text": claude, "mode": "token_burn"}).to_string()),
+        )
+        .unwrap();
+        assert_eq!(burn["ok"], true);
+        assert_eq!(burn["mode"], "token_burn");
+        assert_eq!(burn["panels"], json!(["token_burn"]));
+        assert!(burn["svg_light"].as_str().unwrap().contains("Cumulative USD"));
     }
 
     #[test]

@@ -296,3 +296,185 @@ fn investigate_latency_names_the_occurrence_that_owns_the_self_time() {
         latency.statement
     );
 }
+
+#[test]
+fn investigate_fanout_requires_four_calls_and_is_order_independent() {
+    let three_calls = vec![
+        span("t1", "root", None, "api", 0, 100, false),
+        span("t1", "c1", Some("root"), "db", 10, 20, false),
+        span("t1", "c2", Some("root"), "db", 20, 30, false),
+        span("t1", "c3", Some("root"), "db", 30, 40, false),
+    ];
+    let f3 = investigate(&three_calls, None, 1.0);
+    assert!(
+        f3.iter().all(|f| f.kind != "fanout"),
+        "three child calls must not trigger fanout: {f3:?}"
+    );
+
+    let mut four_calls = three_calls;
+    four_calls.push(span("t1", "c4", Some("root"), "db", 40, 55, false));
+    let f4 = investigate(&four_calls, None, 1.0);
+    let fanout = f4
+        .iter()
+        .find(|f| f.kind == "fanout")
+        .expect("four child calls to db must trigger fanout");
+    assert_eq!(fanout.subject, "db");
+    assert!(
+        fanout.statement.contains("issued 4 calls to db"),
+        "{}",
+        fanout.statement
+    );
+    assert_eq!(fanout.exemplars, vec!["root".to_string(), "t1".to_string()]);
+
+    let mut reversed = four_calls.clone();
+    reversed.reverse();
+    assert_eq!(f4, investigate(&reversed, None, 1.0));
+}
+
+#[test]
+fn investigate_thrash_detects_consecutive_tool_failures() {
+    fn tool_err(name: &str, is_error: bool) -> AgentStep {
+        AgentStep::ToolCall(ToolCall {
+            name: name.to_string(),
+            start_unix_nano: 0,
+            end_unix_nano: 1_000_000,
+            wait_nanos: 0,
+            is_error,
+            decision: None,
+        })
+    }
+    let two_err_run = AgentRun {
+        session_id: "s-thrash".to_string(),
+        dialect: "claude_code".to_string(),
+        turns: vec![AgentTurn {
+            prompt_id: "p1".to_string(),
+            start_unix_nano: 0,
+            end_unix_nano: 10_000_000,
+            steps: vec![
+                tool_err("bash", true),
+                model_call(0.01),
+                tool_err("bash", true),
+                tool_err("bash", false),
+                tool_err("bash", true),
+            ],
+            input_tokens: 100,
+            output_tokens: 10,
+            cache_read_tokens: 0,
+            cache_creation_tokens: 0,
+            cost_usd: 0.01,
+            coverage: Coverage::default(),
+        }],
+        coverage: Coverage::default(),
+        pricing: None,
+    };
+    assert!(
+        investigate(&[], Some(&two_err_run), 1.0)
+            .iter()
+            .all(|f| f.kind != "thrash")
+    );
+
+    let three_err_run = AgentRun {
+        session_id: "s-thrash".to_string(),
+        dialect: "claude_code".to_string(),
+        turns: vec![
+            AgentTurn {
+                prompt_id: "p1".to_string(),
+                start_unix_nano: 0,
+                end_unix_nano: 10_000_000,
+                steps: vec![
+                    tool_err("bash", true),
+                    model_call(0.01),
+                    tool_err("bash", true),
+                ],
+                input_tokens: 100,
+                output_tokens: 10,
+                cache_read_tokens: 0,
+                cache_creation_tokens: 0,
+                cost_usd: 0.01,
+                coverage: Coverage::default(),
+            },
+            AgentTurn {
+                prompt_id: "p2".to_string(),
+                start_unix_nano: 10_000_000,
+                end_unix_nano: 20_000_000,
+                steps: vec![tool_err("bash", true)],
+                input_tokens: 100,
+                output_tokens: 10,
+                cache_read_tokens: 0,
+                cache_creation_tokens: 0,
+                cost_usd: 0.01,
+                coverage: Coverage::default(),
+            },
+        ],
+        coverage: Coverage::default(),
+        pricing: None,
+    };
+    let findings = investigate(&[], Some(&three_err_run), 1.0);
+    let thrash = findings
+        .iter()
+        .find(|f| f.kind == "thrash")
+        .expect("three consecutive failing bash calls must trigger thrash");
+    assert_eq!(thrash.subject, "bash");
+    assert!(
+        thrash
+            .statement
+            .contains("bash failed 3 consecutive times across 2 turns")
+    );
+    assert_eq!(thrash.exemplars, vec!["p1".to_string(), "p2".to_string()]);
+}
+
+#[test]
+fn investigate_cache_checks_multi_turn_threshold_and_hit_ratio() {
+    let mut single_turn = AgentRun {
+        session_id: "s-cache".to_string(),
+        dialect: "claude_code".to_string(),
+        turns: vec![AgentTurn {
+            prompt_id: "p1".to_string(),
+            start_unix_nano: 0,
+            end_unix_nano: 1_000_000,
+            steps: vec![model_call(0.1)],
+            input_tokens: 15_000,
+            output_tokens: 100,
+            cache_read_tokens: 0,
+            cache_creation_tokens: 0,
+            cost_usd: 0.1,
+            coverage: Coverage::default(),
+        }],
+        coverage: Coverage::default(),
+        pricing: None,
+    };
+    assert!(
+        investigate(&[], Some(&single_turn), 1.0)
+            .iter()
+            .all(|f| f.kind != "cache")
+    );
+
+    single_turn.turns.push(AgentTurn {
+        prompt_id: "p2".to_string(),
+        start_unix_nano: 1_000_000,
+        end_unix_nano: 2_000_000,
+        steps: vec![model_call(0.1)],
+        input_tokens: 5_000,
+        output_tokens: 100,
+        cache_read_tokens: 2_000,
+        cache_creation_tokens: 0,
+        cost_usd: 0.1,
+        coverage: Coverage::default(),
+    });
+    let findings = investigate(&[], Some(&single_turn), 1.0);
+    let cache = findings
+        .iter()
+        .find(|f| f.kind == "cache")
+        .expect("low cache hit across >=2 turns with >=10k uncached input must trigger cache");
+    assert_eq!(cache.subject, "p1");
+    assert!(cache.statement.contains("9.1%"), "{}", cache.statement);
+    assert_eq!(cache.exemplars, vec!["p1".to_string()]);
+
+    // Healthy cache hit >= 25% must not fire.
+    single_turn.turns[1].cache_read_tokens = 20_000;
+    assert!(
+        investigate(&[], Some(&single_turn), 1.0)
+            .iter()
+            .all(|f| f.kind != "cache")
+    );
+}

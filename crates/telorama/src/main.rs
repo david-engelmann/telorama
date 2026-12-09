@@ -23,7 +23,8 @@ fn usage() -> &'static str {
         "  telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
         "  telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
         "  telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]\n",
-        "  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]\n",
+        "  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames | --burn]\n",
+        "  telorama diff <before> <after> [--dialect <dialect>] [--out <out.svg|out.html|out.json|->] [--theme light|dark] [--html] [--json] [--fail-on-regression]\n",
         "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]\n\n",
         "Discovery & setup:\n",
         "  telorama sessions [--limit <N>] [--dir <path>] [--json]\n",
@@ -236,22 +237,7 @@ fn parse_session(
     Ok((run, spans))
 }
 
-fn write_rendered_scene(
-    scene: &telorama_scene::Scene,
-    data: &telorama_svg::SceneData<'_>,
-    out_path: Option<&str>,
-    html: bool,
-) -> Result<String, String> {
-    let svg = telorama_svg::render_scene_with_data(scene, data).map_err(|e| e.to_string())?;
-    let mut out_text = if html {
-        telorama_svg::standalone_html_themed(
-            &scene.title,
-            &svg,
-            &telorama_svg::palette_for(scene.theme),
-        )
-    } else {
-        svg
-    };
+fn write_text_output(mut out_text: String, out_path: Option<&str>) -> Result<String, String> {
     match out_path {
         None | Some("-") => {
             if !out_text.ends_with('\n') {
@@ -269,6 +255,25 @@ fn write_rendered_scene(
             ))
         }
     }
+}
+
+fn write_rendered_scene(
+    scene: &telorama_scene::Scene,
+    data: &telorama_svg::SceneData<'_>,
+    out_path: Option<&str>,
+    html: bool,
+) -> Result<String, String> {
+    let svg = telorama_svg::render_scene_with_data(scene, data).map_err(|e| e.to_string())?;
+    let out_text = if html {
+        telorama_svg::standalone_html_themed(
+            &scene.title,
+            &svg,
+            &telorama_svg::palette_for(scene.theme),
+        )
+    } else {
+        svg
+    };
+    write_text_output(out_text, out_path)
 }
 
 const RENDER_FLAGS: [&str; 9] = [
@@ -747,8 +752,11 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
         rest,
         "agent",
         &["--spans", "--dialect", "--out", "--theme", "--dir"],
-        &["--html", "--frames", "--latest"],
+        &["--html", "--frames", "--burn", "--latest"],
     )?;
+    if has_bool_flag(rest, "--frames") && has_bool_flag(rest, "--burn") {
+        return Err("pass either --frames or --burn, not both".to_string());
+    }
     let use_latest = has_bool_flag(rest, "--latest");
     if positional_path.is_some() && use_latest {
         return Err(format!(
@@ -832,7 +840,11 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
             }
         };
     }
-    let scene = telorama_scene::agent_scene(&run, "telorama-cli", theme)?;
+    let scene = if has_bool_flag(rest, "--burn") {
+        telorama_scene::token_burn_scene(&run, "telorama-cli", theme)?
+    } else {
+        telorama_scene::agent_scene(&run, "telorama-cli", theme)?
+    };
     let findings = telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
     let data = telorama_svg::SceneData {
         spans: &[],
@@ -849,41 +861,197 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
     )
 }
 
-fn run() -> Result<String, String> {
+fn looks_like_plain_otlp_trace(text: &str) -> bool {
+    text.contains("\"resourceSpans\"")
+        && !text.contains("\"resourceLogs\"")
+        && !text.contains("openinference.span.kind")
+        && !text.contains("llm.model_name")
+        && !text.contains("gen_ai.")
+}
+
+fn file_label(path: &str) -> &str {
+    Path::new(path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or(path)
+}
+
+fn parse_session_for_diff(
+    path: &str,
+    text: &str,
+    dialect: &str,
+) -> Result<telorama_scene::AgentRun, String> {
+    let is_span_only = matches!(dialect, "genai" | "openinference")
+        || (dialect == "auto"
+            && text.contains("\"resourceSpans\"")
+            && !text.contains("\"resourceLogs\""));
+    let (run, _) = if is_span_only {
+        parse_session(None, Some(path), dialect)?
+    } else {
+        parse_session(Some(path), None, dialect)?
+    };
+    Ok(run)
+}
+
+fn cmd_diff(args: &[String]) -> Result<(String, ExitCode), String> {
+    let Some(before_path) = args.first().filter(|a| !a.starts_with('-')) else {
+        return Err(format!("missing baseline file path\n{}", usage()));
+    };
+    let Some(after_path) = args.get(1).filter(|a| !a.starts_with('-')) else {
+        return Err(format!("missing candidate file path\n{}", usage()));
+    };
+    let rest = &args[2..];
+    check_allowed_flags(
+        rest,
+        "diff",
+        &["--dialect", "--out", "--theme"],
+        &["--html", "--json", "--fail-on-regression"],
+    )?;
+    let out_path = flag(rest, "--out")?;
+    let wants_json =
+        has_bool_flag(rest, "--json") || out_path.is_some_and(|p| p != "-" && p.ends_with(".json"));
+    let wants_html_out = wants_html(out_path, has_bool_flag(rest, "--html"));
+    if wants_json && wants_html_out {
+        return Err("choose either --json or --html, not both".to_string());
+    }
+    let theme = match flag(rest, "--theme")? {
+        Some(raw) => parse_theme_str(raw)?,
+        None => telorama_scene::Theme::Light,
+    };
+    let dialect = flag(rest, "--dialect")?.unwrap_or("auto");
+    let fail_on_reg = has_bool_flag(rest, "--fail-on-regression");
+
+    let before_text = read_file(before_path)?;
+    let after_text = read_file(after_path)?;
+    let before_lbl = file_label(before_path);
+    let after_lbl = file_label(after_path);
+
+    let (has_regression, title, rendered_svg, json_text) = if dialect == "auto" {
+        let b_trace = looks_like_plain_otlp_trace(&before_text);
+        let a_trace = looks_like_plain_otlp_trace(&after_text);
+        if b_trace != a_trace {
+            return Err(
+                "cannot diff a plain OTLP trace export against an agent session export".to_string(),
+            );
+        }
+        if b_trace {
+            let b_spans =
+                telorama_ingest::parse_otlp_traces(&before_text).map_err(|e| e.to_string())?;
+            let a_spans =
+                telorama_ingest::parse_otlp_traces(&after_text).map_err(|e| e.to_string())?;
+            let diff = telorama_scene::diff_traces(&b_spans, &a_spans)?;
+            let reg = diff.has_regression;
+            let svg = (!wants_json)
+                .then(|| telorama_svg::render_trace_diff(&diff, before_lbl, after_lbl, theme));
+            let json = wants_json
+                .then(|| serde_json::to_string_pretty(&diff).expect("trace diff must serialize"));
+            (
+                reg,
+                format!("Trace diff · {before_lbl} vs {after_lbl}"),
+                svg,
+                json,
+            )
+        } else {
+            let b_run = parse_session_for_diff(before_path, &before_text, "auto")?;
+            let a_run = parse_session_for_diff(after_path, &after_text, "auto")?;
+            let diff = telorama_scene::diff_sessions(&b_run, &a_run)?;
+            let reg = diff.has_regression;
+            let svg = (!wants_json)
+                .then(|| telorama_svg::render_session_diff(&diff, before_lbl, after_lbl, theme));
+            let json = wants_json
+                .then(|| serde_json::to_string_pretty(&diff).expect("session diff must serialize"));
+            (
+                reg,
+                format!("Session diff · {before_lbl} vs {after_lbl}"),
+                svg,
+                json,
+            )
+        }
+    } else {
+        let b_run = parse_session_for_diff(before_path, &before_text, dialect)?;
+        let a_run = parse_session_for_diff(after_path, &after_text, dialect)?;
+        let diff = telorama_scene::diff_sessions(&b_run, &a_run)?;
+        let reg = diff.has_regression;
+        let svg = (!wants_json)
+            .then(|| telorama_svg::render_session_diff(&diff, before_lbl, after_lbl, theme));
+        let json = wants_json
+            .then(|| serde_json::to_string_pretty(&diff).expect("session diff must serialize"));
+        (
+            reg,
+            format!("Session diff · {before_lbl} vs {after_lbl}"),
+            svg,
+            json,
+        )
+    };
+
+    let body = if let Some(json) = json_text {
+        json
+    } else {
+        let svg = rendered_svg.expect("svg rendered when not json");
+        if wants_html_out {
+            telorama_svg::standalone_html_themed(&title, &svg, &telorama_svg::palette_for(theme))
+        } else {
+            svg
+        }
+    };
+    let output = write_text_output(body, out_path)?;
+    let code = if fail_on_reg && has_regression {
+        ExitCode::from(2)
+    } else {
+        ExitCode::SUCCESS
+    };
+    Ok((output, code))
+}
+
+fn run() -> Result<(String, ExitCode), String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(|s| s.as_str()) {
-        Some("--version" | "-V") if args.len() == 1 => {
-            Ok(format!("telorama {}\n", env!("CARGO_PKG_VERSION")))
-        }
-        Some("--help" | "-h" | "help") => Ok(format!("{}\n", usage())),
+        Some("--version" | "-V") if args.len() == 1 => Ok((
+            format!("telorama {}\n", env!("CARGO_PKG_VERSION")),
+            ExitCode::SUCCESS,
+        )),
+        Some("--help" | "-h" | "help") => Ok((format!("{}\n", usage()), ExitCode::SUCCESS)),
         Some(_) if args.iter().skip(1).any(|a| a == "--help" || a == "-h") => {
-            Ok(format!("{}\n", usage()))
+            Ok((format!("{}\n", usage()), ExitCode::SUCCESS))
         }
-        Some("inspect") if args.len() == 2 => cmd_inspect(&args[1]),
-        Some("validate") if args.len() == 2 => cmd_validate(&args[1]),
-        Some("render") => cmd_render(&args[1..]),
-        Some("render-html") => cmd_render_html(&args[1..]),
-        Some("session") => cmd_session(&args[1..]),
-        Some("frames") => cmd_frames(&args[1..]),
-        Some("incident") => cmd_incident(&args[1..]),
-        Some("trace") => cmd_trace_oneliner(TraceKind::Trace, &args[1..]),
-        Some("map") => cmd_trace_oneliner(TraceKind::Map, &args[1..]),
-        Some("sankey") => cmd_trace_oneliner(TraceKind::Sankey, &args[1..]),
-        Some("heatmap") => cmd_trace_oneliner(TraceKind::Heatmap, &args[1..]),
-        Some("profile") => cmd_profile(&args[1..]),
-        Some("agent") => cmd_agent(&args[1..]),
-        Some("sessions") => cmd_sessions(&args[1..]),
-        Some("mcp-config") => cmd_mcp_config(&args[1..]),
-        Some("schema") if args.len() == 1 => Ok(telorama_scene::scene_schema_text()),
+        Some("inspect") if args.len() == 2 => cmd_inspect(&args[1]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("validate") if args.len() == 2 => {
+            cmd_validate(&args[1]).map(|s| (s, ExitCode::SUCCESS))
+        }
+        Some("render") => cmd_render(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("render-html") => cmd_render_html(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("session") => cmd_session(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("frames") => cmd_frames(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("incident") => cmd_incident(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("trace") => {
+            cmd_trace_oneliner(TraceKind::Trace, &args[1..]).map(|s| (s, ExitCode::SUCCESS))
+        }
+        Some("map") => {
+            cmd_trace_oneliner(TraceKind::Map, &args[1..]).map(|s| (s, ExitCode::SUCCESS))
+        }
+        Some("sankey") => {
+            cmd_trace_oneliner(TraceKind::Sankey, &args[1..]).map(|s| (s, ExitCode::SUCCESS))
+        }
+        Some("heatmap") => {
+            cmd_trace_oneliner(TraceKind::Heatmap, &args[1..]).map(|s| (s, ExitCode::SUCCESS))
+        }
+        Some("profile") => cmd_profile(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("agent") => cmd_agent(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("diff") => cmd_diff(&args[1..]),
+        Some("sessions") => cmd_sessions(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("mcp-config") => cmd_mcp_config(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("schema") if args.len() == 1 => {
+            Ok((telorama_scene::scene_schema_text(), ExitCode::SUCCESS))
+        }
         _ => Err(usage().to_string()),
     }
 }
 
 fn main() -> ExitCode {
     match run() {
-        Ok(out) => {
+        Ok((out, code)) => {
             print!("{out}");
-            ExitCode::SUCCESS
+            code
         }
         Err(message) => {
             eprintln!("{message}");

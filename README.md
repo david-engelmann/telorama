@@ -91,6 +91,8 @@ telorama sankey tests/fixtures/otel-demo-checkout.json --out sankey.svg
 telorama heatmap tests/fixtures/otel-demo-checkout.json --out heatmap.svg
 telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
 telorama agent tests/fixtures/agents/claude-code-native.jsonl > run.svg
+telorama agent tests/fixtures/agents/claude-code-native.jsonl --burn --out burn.svg
+telorama diff before.json after.json --fail-on-regression --out diff.svg
 ```
 
 `--dialect auto` automatically detects all six session formats: OTLP `claude_code` logs, OTLP `codex` logs, native `claude_code_jsonl` (`~/.claude/projects/*/*.jsonl`), native `codex_jsonl` (`~/.codex/sessions/**/rollout-*.jsonl`), `genai` spans, and `openinference` spans.
