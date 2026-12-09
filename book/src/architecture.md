@@ -16,7 +16,7 @@ SceneSpec (JSON) ─▶ validate ─▶ derive (pure) ─▶ layout ─▶ Displ
 | Crate | Responsibility | API docs |
 | --- | --- | --- |
 | `telorama-scene` | Spec types, JSON Schema, honesty validator, CRISP critical path, RED stats, conserved Sankey flow, heatmap bucketing, flame folding, incident composition, frame streams, ranked investigation | [docs.rs/telorama-scene](https://docs.rs/telorama-scene) |
-| `telorama-ingest` | OTLP JSON/JSONL trace and log readers, folded stack parser, four agent dialect adapters, renderer-side token pricing, agent state parser | [docs.rs/telorama-ingest](https://docs.rs/telorama-ingest) |
+| `telorama-ingest` | OTLP JSON/JSONL trace and log readers, folded stack parser, six agent session adapters, renderer-side token pricing, agent state parser | [docs.rs/telorama-ingest](https://docs.rs/telorama-ingest) |
 | `telorama-svg` | Character-class Unicode text width tables (`INV-92`), deterministic layout, light & dark Okabe-Ito palettes, `DisplayList`, canonical SVG and standalone HTML emitters | [docs.rs/telorama-svg](https://docs.rs/telorama-svg) |
 | `telorama` | CLI front end (`sessions`, `agent`, `trace`, `map`, `sankey`, `heatmap`, `profile`, `diff`, `share`, `incident`, `mcp-config`, `inspect`, `validate`, `render`, `render-html`, `session`, `frames`, `schema`) | [CLI Reference](cli.md) |
 | `telorama-mcp` | JSON-RPC 2.0 stdio MCP server (legacy + modern envelopes) and self-contained `ui://telorama/scene` MCP Apps view | [MCP Server & Plugin](mcp-and-plugin.md) |

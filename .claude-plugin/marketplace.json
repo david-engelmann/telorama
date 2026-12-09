@@ -5,7 +5,7 @@
     "url": "https://github.com/david-engelmann"
   },
   "metadata": {
-    "description": "The telorama plugin, listed from the repository that builds it."
+    "description": "OpenTelemetry-native visualization engine and read-only MCP Apps server for AI coding agents."
   },
   "plugins": [
     {
