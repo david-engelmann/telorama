@@ -1,6 +1,6 @@
 # The telorama roadmap
 
-telorama is an OpenTelemetry-native, embed-first visualization engine across five crates (`telorama-scene`, `telorama-ingest`, `telorama-svg`, `telorama`, and `telorama-mcp`, now at `0.8.0`). It validates agent-authored scene specs (and zero-config CLI compositions) against honesty rules, derives critical paths, RED summaries, heatmaps, conserved Sankey flows, flame graphs, and ranked findings deterministically, and renders bespoke SVG and MCP Apps views across six agent telemetry formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, and `openinference`).
+telorama is an OpenTelemetry-native, embed-first visualization engine across five crates (`telorama-scene`, `telorama-ingest`, `telorama-svg`, `telorama`, and `telorama-mcp`, now at `1.0.0`). It validates agent-authored scene specs (and zero-config CLI compositions) against honesty rules, derives critical paths, RED summaries, heatmaps, conserved Sankey flows, flame graphs, and ranked findings deterministically, and renders bespoke SVG and MCP Apps views across six agent telemetry formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, and `openinference`).
 
 This page records the six-slice launch-readiness programme taking `telorama` to `0.8.0` without violating any scope fence: no datastore, no query language, no dashboard editor, no alerting, and no hosted renderer.
 
@@ -61,7 +61,7 @@ Four sequential waves taking `telorama` from its `v0.8.0` public release to `v1.
 
 - Added `discover_sessions`, `inspect_latest_session`, and `diff_telemetry` to `telorama-mcp`, syncing `skills/telorama/SKILL.md` and `plugin/skills/telorama/SKILL.md` so MCP agents discover local sessions and compare telemetry directly.
 - Added the composite GitHub Action (`.github/actions/telorama/action.yml`) for CI trace/session sharing and `--fail-on-regression` checks, plus the checksummed Homebrew formula generator and formula (`packaging/homebrew/render-formula.sh`, `packaging/homebrew/telorama.rb`).
-- Verified live WebAssembly Playground + Wave 3 editorial SVGs on GitHub Pages; workspace ready for `v1.0.0` release tag upon explicit user sign-off.
+- Verified live WebAssembly Playground + Wave 3 editorial SVGs on GitHub Pages, polished launch surfaces, and released `v1.0.0` across GitHub Releases and all five `crates.io` crates via Trusted Publishing.
 
 ## History
 

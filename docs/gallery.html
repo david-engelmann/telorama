@@ -288,7 +288,7 @@
     </div>
     <p class="lede">Every scene family the engine renders, generated straight from the committed test fixtures through the same validation, investigation, and layout pipeline the CLI and MCP server run. Static HTML only: zero scripts, zero network requests, and byte-identical output.</p>
     <div class="hero-badges">
-      <span class="hero-badge">9 panel families</span>
+      <span class="hero-badge">10 panel families</span>
       <span class="hero-badge">4 agent dialects</span>
       <span class="hero-badge">16 scenes × 2 themes</span>
       <span class="hero-badge">Ranked findings strip</span>
@@ -315,7 +315,12 @@
   <div class="showcase" id="showcase">
     <h2 id="architecture">How telorama works</h2>
     <p>An agent authors a small semantic scene spec. telorama validates it against honesty rules, derives ranked findings and geometry deterministically, and emits the exact same truth for human viewers and AI models.</p>
-    <img src="media/how-it-works.svg" alt="How telorama works: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams">
+    <div class="theme-light">
+      <img src="media/how-it-works-light.svg" alt="How telorama works: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams">
+    </div>
+    <div class="theme-dark">
+      <img src="media/how-it-works-dark.svg" alt="How telorama works in dark theme: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams">
+    </div>
 
     <h2>A session, frame by frame</h2>
     <p>A live agent session stepping through its frames. The whole picture is replaced at each turn boundary, the way the MCP Apps view works, and each frame is a complete deterministic render of the turns that exist at that moment.</p>

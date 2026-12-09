@@ -11,3 +11,4 @@ preferred-dark-theme = "coal"
 git-repository-url = "https://github.com/david-engelmann/telorama"
 edit-url-template = "https://github.com/david-engelmann/telorama/edit/main/book/{path}"
 site-url = "/telorama/"
+additional-css = ["theme/custom.css"]

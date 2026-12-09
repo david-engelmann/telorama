@@ -7,7 +7,7 @@
   <p>
     <a href="https://david-engelmann.github.io/telorama/"><img src="https://img.shields.io/badge/docs-handbook-0072B2.svg" alt="Handbook"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/v/telorama.svg" alt="crates.io version"></a>
-    <a href="https://docs.rs/telorama"><img src="https://docs.rs/telorama/badge.svg" alt="docs.rs"></a>
+    <a href="https://docs.rs/telorama-scene"><img src="https://docs.rs/telorama-scene/badge.svg" alt="docs.rs"></a>
     <a href="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/l/telorama.svg" alt="licence"></a>
     <a href="https://hol.org/registry/plugins/david-engelmann%2Ftelorama"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Ddavid-engelmann%252Ftelorama%26metric%3Drelease" alt="HOL Registry"></a>
@@ -42,7 +42,7 @@ An AI agent describes the diagram it wants in a small structured document called
 Observability MCP servers stop at raw JSON and deeplinks to an external UI. Generic chart servers wrap a JavaScript library and return static pictures without OpenTelemetry semantics. `telorama` puts **one shared truth layer** behind both readers:
 
 - **Humans get publication-grade diagrams** — incident compositions, critical-path waterfalls, service maps with de-conflicted Bezier edges, conserved Sankey flows, real-bucket latency heatmaps, flame graphs, agent run timelines, and live agent state cards, in both light and dark themes.
-- **Agents get ranked, structured evidence** — every render derives a `Look here first` investigation list ordered `errors` → `latency` → `wait` → `cost`, backed by exact figures and real exemplar IDs from the data.
+- **Agents get ranked, structured evidence** — every render derives a `Look here first` investigation list ordered `errors` → `latency` → `fanout` → `wait` → `cost` → `thrash` → `cache`, backed by exact figures and real exemplar IDs from the data.
 - **Honesty is enforced by the validator, not by prompt discipline** — durations are percentiles and never averages, Sankey flows name an explicit residual bucket, heatmaps use real histogram edges, unpriced models are excluded and named in the open, and every panel carries its source, query, window, and sampling state.
 - **Zero network, zero drift** — no HTTP client sits in the render path; identical spec + data + engine version always produce byte-identical SVG (`fnv1a64`), verified across 94 tracked invariants.
 
@@ -129,7 +129,7 @@ service payment: 1 spans, 0 errors
 service product-catalog: 1 spans, 0 errors
 service shipping: 1 spans, 0 errors
 valid: Checkout trace 4bf92f35 (3 panels, 1 data sources)
-wrote checkout.svg (18157 bytes, fnv1a64 2730d280cfbb8117)
+wrote checkout.svg (20986 bytes, fnv1a64 c4c61c30ee1ec4ec)
 ```
 
 Open `checkout.svg` to see the ranked findings strip, critical-path waterfall, p95 stat card, and RED summary row. See the [trace walkthrough](examples/trace-investigation.md) for a panel-by-panel breakdown.
@@ -213,12 +213,14 @@ Every diagram surface speaks the same scene spec and ranks the same findings ove
 
 ```text
 telorama sessions [--limit <N>] [--dir <path>] [--json]
-telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect auto|...] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
+telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect auto|...] [--burn] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
 telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama map <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]
+telorama diff <before> <after> [--theme light|dark] [--html] [--json] [--fail-on-regression] [--out <diff.svg|diff.html|->]
+telorama share <input> --out <dir> [--dialect auto|...] [--mode auto|...]
 telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]
 telorama mcp-config [claude-code|claude-desktop|codex|cursor]
 telorama inspect <traces.json>
@@ -230,11 +232,11 @@ telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [-
 telorama schema
 ```
 
-`telorama-mcp` exposes the same engine over JSON-RPC stdio (supporting both `2025-06-18` and `2026-07-28` MCP revisions) with tools `validate_scene`, `inspect_traces`, `render_scene`, `session_run`, `session_frames`, `incident_scene`, and app-only `scene_panel_detail` linked to the self-contained `ui://telorama/scene` MCP Apps view (with findings evidence chips, clickable panel drill-down, SVG copy/download, zoom, and frame stepping). See [plugin](plugin/README.md) and root [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md) for Claude Code, Codex, and Cursor integration.
+`telorama-mcp` exposes the same engine over JSON-RPC stdio (supporting both `2025-06-18` and `2026-07-28` MCP revisions) with tools `validate_scene`, `inspect_traces`, `render_scene`, `session_run`, `session_frames`, `incident_scene`, `discover_sessions`, `inspect_latest_session`, `diff_telemetry`, and app-only `scene_panel_detail` linked to the self-contained `ui://telorama/scene` MCP Apps view (with findings evidence chips, clickable panel drill-down, SVG copy/download, zoom, and frame stepping). See [plugin](plugin/README.md) and root [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md) for Claude Code, Codex, and Cursor integration.
 
 ## Crates
 
-The workspace publishes five crates on crates.io at version `0.8.0`:
+The workspace publishes five crates on crates.io at version `1.0.0`:
 
 | Package | Role |
 | --- | --- |
@@ -253,7 +255,7 @@ The workspace publishes five crates on crates.io at version `0.8.0`:
 - [Worked examples](examples/README.md) — step-by-step walkthroughs for traces, all four session dialects, incidents, and live frames
 - [Invariants](docs/INVARIANTS.md) — one-to-one traceability from every guarantee to the test that enforces it
 - [Roadmap](docs/ROADMAP.md) & [Decision record](DECISIONS.md) — launch perfection roadmap and full historical log
-- [API reference](https://docs.rs/telorama) on docs.rs
+- [API reference](https://docs.rs/telorama-scene) (plus [telorama-ingest](https://docs.rs/telorama-ingest) and [telorama-svg](https://docs.rs/telorama-svg)) on docs.rs
 
 ## Related projects
 

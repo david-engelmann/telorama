@@ -74,8 +74,11 @@ type ThemeMode = "auto" | "light" | "dark";
 const KIND_LABELS: Record<string, string> = {
   errors: "Errors",
   latency: "Latency",
+  fanout: "Fanout",
   wait: "Wait",
   cost: "Cost",
+  thrash: "Thrash",
+  cache: "Cache",
 };
 
 const DIALECT_LABELS: Record<string, string> = {
