@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SandboxPanel from "./SandboxPanel";
 
 export interface EvidencePoint {
   label: string;
@@ -166,7 +167,7 @@ function Inspector({
   );
 }
 
-function FindingsPane({
+export function FindingsPane({
   findings,
   anchors,
   panels,
@@ -209,7 +210,7 @@ function FindingsPane({
 }
 
 function tabSlug(tab: string, sessions: SessionData[]): string {
-  if (tab === "all" || tab === "incident") return tab;
+  if (tab === "all" || tab === "incident" || tab === "sandbox") return tab;
   const session = sessions.find((s) => s.session_id === tab);
   if (!session) return "all";
   return session.dialect === "claude_code" ? "claude-code" : session.dialect;
@@ -219,6 +220,7 @@ function tabFromHash(hash: string, sessions: SessionData[]): string {
   const slug = hash.replace(/^#/, "").trim().toLowerCase();
   if (!slug || slug === "all") return "all";
   if (slug === "incident") return "incident";
+  if (slug === "sandbox") return "sandbox";
   const matched = sessions.find(
     (s) =>
       s.session_id.toLowerCase() === slug ||
@@ -227,7 +229,7 @@ function tabFromHash(hash: string, sessions: SessionData[]): string {
   return matched ? matched.session_id : "all";
 }
 
-function SceneCanvas({
+export function SceneCanvas({
   svg,
   hash,
   label,
@@ -542,6 +544,13 @@ export default function Viewer({ data }: { data: RecordData }) {
             </button>
             <button
               type="button"
+              className={activeTab === "sandbox" ? "tab tab-sandbox active" : "tab tab-sandbox"}
+              onClick={() => selectTab("sandbox")}
+            >
+              Try Your Own Data
+            </button>
+            <button
+              type="button"
               className={activeTab === "incident" ? "tab active" : "tab"}
               onClick={() => selectTab("incident")}
             >
@@ -573,60 +582,66 @@ export default function Viewer({ data }: { data: RecordData }) {
       </nav>
 
       <main>
-        <section className="summary-bar" aria-label="Record summary">
-          <div className="summary-lead">
-            <span className="summary-label">Look here first</span>
-            <span className="summary-headline">{incident.summary.headline}</span>
-          </div>
-          <div className="summary-counts">
-            {kindOrder.map((kind) => (
-              <div className="count" key={kind}>
-                <span className={`kind-dot kind-${kind}`} />
-                <span className="count-value">{kindCounts.get(kind)}</span>
-                <span className="count-label">
-                  {KIND_LABELS[kind] ?? kind}
+        {activeTab === "sandbox" ? (
+          <SandboxPanel isDark={isDark} />
+        ) : (
+          <>
+            <section className="summary-bar" aria-label="Record summary">
+              <div className="summary-lead">
+                <span className="summary-label">Look here first</span>
+                <span className="summary-headline">{incident.summary.headline}</span>
+              </div>
+              <div className="summary-counts">
+                {kindOrder.map((kind) => (
+                  <div className="count" key={kind}>
+                    <span className={`kind-dot kind-${kind}`} />
+                    <span className="count-value">{kindCounts.get(kind)}</span>
+                    <span className="count-label">
+                      {KIND_LABELS[kind] ?? kind}
+                    </span>
+                  </div>
+                ))}
+                <span className="summary-scope">
+                  Incident and each session&apos;s final frame
                 </span>
               </div>
+            </section>
+
+            {(activeTab === "all" || activeTab === "incident") && (
+              <section className="record-section">
+                <div className="section-header">
+                  <div>
+                    <span className="dialect-badge">OTLP Incident</span>
+                    <h2>{incident.summary.title}</h2>
+                  </div>
+                  <p className="section-question">{incident.summary.question}</p>
+                </div>
+                <div className="section-grid">
+                  <SceneCanvas
+                    svg={incidentSvg}
+                    hash={incidentHash}
+                    label={incident.summary.title}
+                    downloadName={`checkout-incident-${incidentHash}.svg`}
+                  />
+                  <FindingsPane
+                    findings={incident.investigation}
+                    anchors={incident.anchors}
+                    panels={incident.summary.panels}
+                  />
+                </div>
+              </section>
+            )}
+
+            {visibleSessions.map((session) => (
+              <SessionSection
+                key={session.session_id}
+                session={session}
+                isDark={isDark}
+                keyboardActive={activeTab === session.session_id}
+              />
             ))}
-            <span className="summary-scope">
-              Incident and each session&apos;s final frame
-            </span>
-          </div>
-        </section>
-
-        {(activeTab === "all" || activeTab === "incident") && (
-          <section className="record-section">
-            <div className="section-header">
-              <div>
-                <span className="dialect-badge">OTLP Incident</span>
-                <h2>{incident.summary.title}</h2>
-              </div>
-              <p className="section-question">{incident.summary.question}</p>
-            </div>
-            <div className="section-grid">
-              <SceneCanvas
-                svg={incidentSvg}
-                hash={incidentHash}
-                label={incident.summary.title}
-                downloadName={`checkout-incident-${incidentHash}.svg`}
-              />
-              <FindingsPane
-                findings={incident.investigation}
-                anchors={incident.anchors}
-                panels={incident.summary.panels}
-              />
-            </div>
-          </section>
+          </>
         )}
-
-        {visibleSessions.map((session) => (
-          <SessionSection
-            key={session.session_id}
-            session={session}
-            isDark={isDark}
-            keyboardActive={activeTab === session.session_id}
-          />
-        ))}
 
         <footer className="footer">
           <p>

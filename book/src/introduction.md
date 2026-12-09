@@ -37,4 +37,4 @@ Neither reader is asked to guess, and neither surface can disagree with the othe
 
 - [Visual Families](visual-families.md) shows every panel family rendered from the test fixtures.
 - [Static Gallery](https://david-engelmann.github.io/telorama/gallery/) shows all 16 committed scenes in both light and dark themes.
-- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) lets you step through recorded incident and session investigations interactively.
+- [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) lets you step through recorded incident and session investigations interactively, or drop your own trace/session file directly into the [Zero-Server WASM Sandbox](https://david-engelmann.github.io/telorama/viewer/#sandbox).
