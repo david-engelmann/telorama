@@ -27,7 +27,7 @@
   <text x="146" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">10 panel families</text>
 
   <rect x="240" y="404" width="156" height="38" rx="19" fill="#1A1D21" stroke="#30353D" stroke-width="1.5"/>
-  <text x="318" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">4 agent dialects</text>
+  <text x="318" y="429" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">6 agent formats</text>
 
   <rect x="64" y="456" width="186" height="38" rx="19" fill="#1A1D21" stroke="#30353D" stroke-width="1.5"/>
   <text x="157" y="481" font-size="15" font-weight="600" text-anchor="middle" fill="#EDEDED">Byte-deterministic</text>

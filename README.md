@@ -3,13 +3,15 @@
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/telorama-lockup-dark.svg">
     <img alt="telorama" src="docs/media/telorama-lockup-light.svg" height="58">
   </picture>
-  <p><strong>OpenTelemetry-native visualization engine in Rust — agents author a validated scene spec and get deterministic diagrams with ranked findings across traces, profiles, and four agent dialects.</strong></p>
+  <p><strong>OpenTelemetry-native visualization engine in Rust — agents author a validated scene spec and get deterministic diagrams with ranked findings across traces, profiles, and six agent session formats.</strong></p>
   <p>
     <a href="https://david-engelmann.github.io/telorama/"><img src="https://img.shields.io/badge/docs-handbook-0072B2.svg" alt="Handbook"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/v/telorama.svg" alt="crates.io version"></a>
     <a href="https://docs.rs/telorama-scene"><img src="https://docs.rs/telorama-scene/badge.svg" alt="docs.rs"></a>
     <a href="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/l/telorama.svg" alt="licence"></a>
+    <a href="https://registry.modelcontextprotocol.io/v0/servers?search=telorama"><img src="https://img.shields.io/badge/MCP_Registry-active-0072B2.svg" alt="Official MCP Registry"></a>
+    <a href="https://glama.ai/mcp/servers/@david-engelmann/telorama"><img src="https://img.shields.io/badge/Glama-MCP_Server-009E73.svg" alt="Glama MCP Server"></a>
     <a href="https://hol.org/registry/plugins/david-engelmann%2Ftelorama"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Ddavid-engelmann%252Ftelorama%26metric%3Drelease" alt="HOL Registry"></a>
   </p>
   <p>
@@ -34,14 +36,17 @@
 An AI agent describes the diagram it wants in a small structured document called a **scene spec**. `telorama` validates the spec against machine-enforced honesty rules, computes layout deterministically in Rust, ranks where an investigator should look first, and renders publication-grade diagrams for AI chats, pull requests, terminal exports, or static pages.
 
 <p align="center">
-  <img alt="How telorama works: ingesting OTLP traces, profiles, and four agent dialects, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams" src="docs/media/how-it-works.svg" width="880">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/how-it-works-dark.svg">
+    <img alt="How telorama works: ingesting OTLP traces, profiles, and six agent session formats, validating honesty rules and ranking findings, and rendering for MCP Apps, SVG, HTML, and frame streams" src="docs/media/how-it-works-light.svg" width="880">
+  </picture>
 </p>
 
 ## Why telorama
 
 Observability MCP servers stop at raw JSON and deeplinks to an external UI. Generic chart servers wrap a JavaScript library and return static pictures without OpenTelemetry semantics. `telorama` puts **one shared truth layer** behind both readers:
 
-- **Humans get publication-grade diagrams** — incident compositions, critical-path waterfalls, service maps with de-conflicted Bezier edges, conserved Sankey flows, real-bucket latency heatmaps, flame graphs, agent run timelines, and live agent state cards, in both light and dark themes.
+- **Humans get publication-grade diagrams** — incident compositions, critical-path waterfalls, service maps with de-conflicted Bezier edges, conserved Sankey flows, real-bucket latency heatmaps, flame graphs, agent run timelines, turn-by-turn token burn charts, baseline diffs, and live agent state cards, in both light and dark themes.
 - **Agents get ranked, structured evidence** — every render derives a `Look here first` investigation list ordered `errors` → `latency` → `fanout` → `wait` → `cost` → `thrash` → `cache`, backed by exact figures and real exemplar IDs from the data.
 - **Honesty is enforced by the validator, not by prompt discipline** — durations are percentiles and never averages, Sankey flows name an explicit residual bucket, heatmaps use real histogram edges, unpriced models are excluded and named in the open, and every panel carries its source, query, window, and sampling state.
 - **Zero network, zero drift** — no HTTP client sits in the render path; identical spec + data + engine version always produce byte-identical SVG (`fnv1a64`), verified across 94 tracked invariants.
@@ -56,7 +61,7 @@ Observability MCP servers stop at raw JSON and deeplinks to an external UI. Gene
 | `heatmap` | OTLP trace spans | Explicit strictly increasing `le` histogram edges declared on the data source; busiest cell names exemplar |
 | `sankey` | OTLP trace spans | Conserves inflow/outflow across call depths; missing parents or cycles enter a named `residual` bucket |
 | `flame` | Folded CPU stacks or spans | Declared sample type, floor, and exact sample count checked against folded input before rendering |
-| `agent_run` | Agent logs / spans | Four dialects normalized; permission-wait lead segments & TTFT ticks; unpriced models disclosed explicitly |
+| `agent_run` | Agent logs / spans | Six session formats normalized (Claude Code OTLP/JSONL, Codex OTLP/JSONL, GenAI, OpenInference); permission-wait lead segments & TTFT ticks; unpriced models disclosed explicitly |
 | `agent_state` | Agent state JSON | Refuses empty `doing` or `why` fields; shows `ACTIVE` / `WAITING` status and explicit blockers |
 | `token_burn` | Agent logs / spans | Turn-by-turn stacked token volumes (`cache_read`, `cache_creation`, `input`, `output`) and cumulative USD burn |
 | `stat` | OTLP trace spans | Percentiles (`p50`/`p95`/`p99`), counts, rates, or error ratios only — averages are rejected (`INV-2`) |
@@ -173,7 +178,7 @@ Given a window of traces, `telorama` identifies the failing service, picks the l
   <img alt="The incident scene telorama composes for the checkout window, headed by the ranked findings strip" src="docs/media/incident.png">
 </picture>
 
-### Agent run timelines across four dialects
+### Agent run timelines across six session formats
 
 `telorama` normalizes **Claude Code** (OTLP logs + span fusion or native `.jsonl` transcripts), **Codex** (OTLP logs or native rollout `.jsonl` with disclosed token pricing), **GenAI** semantic conventions, and **OpenInference** spans into one canonical run diagram with `--dialect auto` detection.
 
@@ -261,7 +266,7 @@ The workspace publishes five crates on crates.io at version `1.0.1`:
 | [telorama](https://crates.io/crates/telorama) | Command line front end |
 | [telorama-mcp](https://crates.io/crates/telorama-mcp) | Dual-era MCP server & MCP Apps view |
 | [telorama-scene](https://crates.io/crates/telorama-scene) | Scene spec, honesty validator, investigation & telemetry derivations |
-| [telorama-ingest](https://crates.io/crates/telorama-ingest) | OTLP trace/log/profile readers & four agent dialect adapters |
+| [telorama-ingest](https://crates.io/crates/telorama-ingest) | OTLP trace/log/profile readers & six agent session adapters |
 | [telorama-svg](https://crates.io/crates/telorama-svg) | Deterministic DisplayList, light/dark palettes & SVG/HTML emitter |
 | [plugin](plugin) | Claude Code plugin packaging and agent skill |
 
@@ -270,7 +275,7 @@ The workspace publishes five crates on crates.io at version `1.0.1`:
 - [Handbook](https://david-engelmann.github.io/telorama/) ([source](book/src/introduction.md)) — full guide to visual families, dialects, honesty rules, MCP Apps, CLI, and privacy
 - [Live Gallery](https://david-engelmann.github.io/telorama/gallery/) ([static page](docs/gallery.html)) — zero-script showcase of every scene family in light and dark themes
 - [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([source](web/README.md)) & [Live WASM Sandbox](https://david-engelmann.github.io/telorama/viewer/#sandbox) — interactive trace & session inspector plus zero-server browser drop-zone over your own telemetry files
-- [Worked examples](examples/README.md) — step-by-step walkthroughs for traces, all four session dialects, incidents, and live frames
+- [Worked examples](examples/README.md) — step-by-step walkthroughs for traces, all session formats, incidents, and live frames
 - [Invariants](docs/INVARIANTS.md) — one-to-one traceability from every guarantee to the test that enforces it
 - [Roadmap](docs/ROADMAP.md) & [Decision record](DECISIONS.md) — launch perfection roadmap and full historical log
 - [API reference](https://docs.rs/telorama-scene) (plus [telorama-ingest](https://docs.rs/telorama-ingest) and [telorama-svg](https://docs.rs/telorama-svg)) on docs.rs

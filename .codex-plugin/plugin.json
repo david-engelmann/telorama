@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "telorama",
     "shortDescription": "Deterministic OpenTelemetry diagrams & ranked findings for agents and humans",
-    "longDescription": "Validates agent-authored scene specs against machine-enforced honesty rules and deterministically renders trace waterfalls, service maps, RED summaries, conserved Sankey flows, latency heatmaps, flame graphs, and six agent session dialects into SVG and MCP Apps views.",
+    "longDescription": "Validates agent-authored scene specs against machine-enforced honesty rules and deterministically renders trace waterfalls, service maps, RED summaries, conserved Sankey flows, latency heatmaps, flame graphs, turn-by-turn token burn charts, baseline diffs, and six agent session formats into SVG and MCP Apps views.",
     "developerName": "david-engelmann",
     "category": "Developer Tools",
     "capabilities": ["Read"],
@@ -34,6 +34,6 @@
     ],
     "composerIcon": "./docs/media/icon.png",
     "logo": "./docs/media/icon.png",
-    "screenshots": ["./assets/social-card.png"]
+    "screenshots": ["./assets/social-card.png", "./docs/media/incident-dark.png", "./docs/media/token-burn-dark.png", "./docs/media/diff-dark.png"]
   }
 }

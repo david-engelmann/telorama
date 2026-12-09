@@ -3,10 +3,10 @@
     "name": "David Engelmann",
     "url": "https://github.com/david-engelmann"
   },
-  "description": "OpenTelemetry-native visualization for agents. Validated scene specs render as deterministic diagrams inside AI chats, with an MCP Apps view where the host supports one and a model-legible text and structured form everywhere else.",
+  "description": "OpenTelemetry-native visualization engine in Rust: deterministic SVG & MCP Apps diagrams with ranked findings across traces, CPU profiles, six agent session formats, token burn, and baseline diffs.",
   "homepage": "https://david-engelmann.github.io/telorama/",
   "icon": "./icon.png",
-  "keywords": ["opentelemetry", "visualization", "mcp", "mcp-apps", "observability", "agents"],
+  "keywords": ["opentelemetry", "otlp", "visualization", "mcp", "mcp-apps", "observability", "agents", "flamegraph", "token-usage"],
   "license": "MIT OR Apache-2.0",
   "mcpServers": {
     "telorama": {
