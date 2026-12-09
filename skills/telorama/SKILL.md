@@ -11,16 +11,16 @@ Telorama turns telemetry into deterministic SVG and MCP Apps scenes paired with 
 
 When working directly in a shell without writing a scene spec JSON first:
 
-- `telorama sessions [--limit <N>] [--json]` — discover recent local Claude Code (`~/.claude/projects/*/*.jsonl`) and Codex CLI (`~/.codex/sessions/**/rollout-*.jsonl`) transcripts
-- `telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark]` — exemplar waterfall + p95 latency stat + RED row
-- `telorama map <traces.json> --out <out.svg|out.html|-> [--theme light|dark]` — cross-service dependency graph + RED summary
-- `telorama sankey <traces.json> --out <out.svg|out.html|-> [--theme light|dark]` — conserved call-depth flow with `other` residual bucket
-- `telorama heatmap <traces.json> --out <out.svg|out.html|-> [--theme light|dark]` — latency distribution over explicit second buckets
-- `telorama profile <stacks.txt> --out <out.svg|out.html|-> [--sample-type cpu]` — sampled flame graph verified against exact stack total
-- `telorama agent (<session-file> | --latest) [--dialect auto] --out <out.svg|out.html|-> [--frames | --burn]` — canonical run timeline, `token_burn` chart, or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
-- `telorama diff <before> <after> [--fail-on-regression] --out <diff.svg|diff.html|diff.json|->` — percentile, error, cost, cache, and tool-error regression diff (exit code `2` on regression)
-- `telorama share <input> --out <dir>` — emit paired `scene-light.svg`, `scene-dark.svg`, zero-script `scene.html`, and paste-ready PR `summary.md`
-- `telorama incident --traces <traces.json> --render <out.svg|out.html>` — automated 4-panel incident triage composition
+- `telorama sessions [--limit <N>] [--json]`: discover recent local Claude Code (`~/.claude/projects/*/*.jsonl`) and Codex CLI (`~/.codex/sessions/**/rollout-*.jsonl`) transcripts
+- `telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark]`: exemplar waterfall + p95 latency stat + RED row
+- `telorama map <traces.json> --out <out.svg|out.html|-> [--theme light|dark]`: cross-service dependency graph + RED summary
+- `telorama sankey <traces.json> --out <out.svg|out.html|-> [--theme light|dark]`: conserved call-depth flow with `other` residual bucket
+- `telorama heatmap <traces.json> --out <out.svg|out.html|-> [--theme light|dark]`: latency distribution over explicit second buckets
+- `telorama profile <stacks.txt> --out <out.svg|out.html|-> [--sample-type cpu]`: sampled flame graph verified against exact stack total
+- `telorama agent (<session-file> | --latest) [--dialect auto] --out <out.svg|out.html|-> [--frames | --burn]`: canonical run timeline, `token_burn` chart, or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
+- `telorama diff <before> <after> [--fail-on-regression] --out <diff.svg|diff.html|diff.json|->`: percentile, error, cost, cache, and tool-error regression diff (exit code `2` on regression)
+- `telorama share <input> --out <dir>`: emit paired `scene-light.svg`, `scene-dark.svg`, zero-script `scene.html`, and paste-ready PR `summary.md`
+- `telorama incident --traces <traces.json> --render <out.svg|out.html>`: automated 4-panel incident triage composition
 
 ## MCP tools
 
@@ -49,7 +49,7 @@ When working directly in a shell without writing a scene spec JSON first:
 ## Machine-enforced honesty rules
 
 1. Headlines, provenance (`generated_by` + `question`), explicit queries/trace IDs, and sampling state (`unsampled`, `sampled`, or `unknown`) are mandatory.
-2. Duration stats allow percentiles (`p50`, `p95`, `p99`), counts, rates, error ratios, or `last` — never averages.
+2. Duration stats allow percentiles (`p50`, `p95`, `p99`), counts, rates, error ratios, or `last`; never averages.
 3. Cost is reported from the dialect (`Claude Code` OTLP logs) or estimated using telorama's dated pricing table (`Codex`, `GenAI`, `OpenInference`, native JSONL). Unpriced models stay explicitly named with their cost excluded rather than zeroed.
 4. Color (`Okabe-Ito`) is never the sole signal: error spans carry bold `· error` labels.
 5. Zero outbound network calls and zero script fetches in all views (`ui://telorama/scene`).

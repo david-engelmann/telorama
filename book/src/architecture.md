@@ -23,7 +23,7 @@ SceneSpec (JSON) ─▶ validate ─▶ derive (pure) ─▶ layout ─▶ Displ
 
 ## Scope fences
 
-- **No datastore** — telemetry arrives as files or tool arguments; nothing is persisted across runs.
-- **No query language** — scenes name the exact query or trace ID that produced the data.
-- **No dashboard editor or alerting** — scenes answer one specific investigative question cleanly.
-- **No hosted renderer** — all rendering executes locally and deterministically in-process.
+- **No datastore:** telemetry arrives as files or tool arguments; nothing is persisted across runs.
+- **No query language:** scenes name the exact query or trace ID that produced the data.
+- **No dashboard editor or alerting:** scenes answer one specific investigative question cleanly.
+- **No hosted renderer:** all rendering executes locally and deterministically in-process.
