@@ -208,6 +208,25 @@ function FindingsPane({
   );
 }
 
+function tabSlug(tab: string, sessions: SessionData[]): string {
+  if (tab === "all" || tab === "incident") return tab;
+  const session = sessions.find((s) => s.session_id === tab);
+  if (!session) return "all";
+  return session.dialect === "claude_code" ? "claude-code" : session.dialect;
+}
+
+function tabFromHash(hash: string, sessions: SessionData[]): string {
+  const slug = hash.replace(/^#/, "").trim().toLowerCase();
+  if (!slug || slug === "all") return "all";
+  if (slug === "incident") return "incident";
+  const matched = sessions.find(
+    (s) =>
+      s.session_id.toLowerCase() === slug ||
+      (s.dialect === "claude_code" ? "claude-code" : s.dialect) === slug
+  );
+  return matched ? matched.session_id : "all";
+}
+
 function SceneCanvas({
   svg,
   hash,
@@ -220,6 +239,21 @@ function SceneCanvas({
   downloadName: string;
 }) {
   const [fullSize, setFullSize] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+      return;
+    }
+    navigator.clipboard
+      .writeText(svg)
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => {});
+  };
+
   return (
     <div className="scene-wrap">
       <div className="scene-toolbar">
@@ -231,6 +265,13 @@ function SceneCanvas({
             onClick={() => setFullSize((v) => !v)}
           >
             {fullSize ? "Fit width" : "100% scale"}
+          </button>
+          <button
+            type="button"
+            className="tool-btn"
+            onClick={handleCopy}
+          >
+            {copied ? "Copied" : "Copy SVG"}
           </button>
           <button
             type="button"
@@ -362,6 +403,44 @@ export default function Viewer({ data }: { data: RecordData }) {
     return () => mq.removeEventListener("change", listener);
   }, []);
 
+  useEffect(() => {
+    const syncFromHash = () => {
+      setActiveTab(tabFromHash(window.location.hash, sessions));
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [sessions]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "t" || e.key === "T") {
+        setThemeMode((prev) =>
+          prev === "auto" ? "light" : prev === "light" ? "dark" : "auto"
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const selectTab = (tab: string) => {
+    setActiveTab(tab);
+    const slug = tabSlug(tab, sessions);
+    window.history.replaceState(null, "", `#${slug}`);
+  };
+
   const isDark = themeMode === "dark" || (themeMode === "auto" && systemDark);
   const incidentSvg = isDark ? incident.svg_dark : incident.svg;
   const incidentHash = isDark ? incident.svg_dark_fnv1a64 : incident.svg_fnv1a64;
@@ -440,42 +519,56 @@ export default function Viewer({ data }: { data: RecordData }) {
               ))}
             </div>
           </div>
-          <div className="provenance-row">
-            <span className="prov-chip">generator {data.record.generator}</span>
-            <span className="prov-chip">engine {data.record.engine_version}</span>
-            <span className="prov-chip">scene spec {data.record.scene_version}</span>
-            <span className="prov-chip">{data.record.fixtures.length} committed fixtures</span>
-            <span className="prov-chip">FNV-1a verified</span>
-          </div>
+            <div className="provenance-row">
+              <span className="prov-chip">generator {data.record.generator}</span>
+              <span className="prov-chip">engine {data.record.engine_version}</span>
+              <span className="prov-chip">scene spec {data.record.scene_version}</span>
+              <span className="prov-chip">{data.record.fixtures.length} committed fixtures</span>
+              <span className="prov-chip">FNV-1a verified</span>
+              <span className="prov-chip shortcut-hint">← / → frames · t theme</span>
+            </div>
         </div>
       </header>
 
       <nav className="studio-tabs" aria-label="View selector">
         <div className="tabs-inner">
-          <button
-            type="button"
-            className={activeTab === "all" ? "tab active" : "tab"}
-            onClick={() => setActiveTab("all")}
-          >
-            All Views ({1 + sessions.length})
-          </button>
-          <button
-            type="button"
-            className={activeTab === "incident" ? "tab active" : "tab"}
-            onClick={() => setActiveTab("incident")}
-          >
-            Checkout Incident
-          </button>
-          {sessions.map((session) => (
+          <div className="tabs-group">
             <button
-              key={session.session_id}
               type="button"
-              className={activeTab === session.session_id ? "tab active" : "tab"}
-              onClick={() => setActiveTab(session.session_id)}
+              className={activeTab === "all" ? "tab active" : "tab"}
+              onClick={() => selectTab("all")}
             >
-              {dialectLabel(session.dialect)}
+              All Views ({1 + sessions.length})
             </button>
-          ))}
+            <button
+              type="button"
+              className={activeTab === "incident" ? "tab active" : "tab"}
+              onClick={() => selectTab("incident")}
+            >
+              Checkout Incident
+            </button>
+            {sessions.map((session) => (
+              <button
+                key={session.session_id}
+                type="button"
+                className={activeTab === session.session_id ? "tab active" : "tab"}
+                onClick={() => selectTab(session.session_id)}
+              >
+                {dialectLabel(session.dialect)}
+              </button>
+            ))}
+          </div>
+          <div className="studio-links">
+            <a className="ext-link" href="https://david-engelmann.github.io/telorama/">
+              Handbook ↗
+            </a>
+            <a className="ext-link" href="https://david-engelmann.github.io/telorama/gallery/">
+              Gallery ↗
+            </a>
+            <a className="ext-link" href="https://github.com/david-engelmann/telorama">
+              GitHub ↗
+            </a>
+          </div>
         </div>
       </nav>
 

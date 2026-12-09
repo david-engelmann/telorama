@@ -2,7 +2,7 @@
 
 The readers of the telorama visualization engine. This crate parses OpenTelemetry trace exports in OTLP JSON form, folded stack profiles, and agent session exports, and adapts them into the canonical models the scene crate derives from.
 
-Six agent session formats are normalized across four dialects with automatic dialect detection: OTLP Claude Code logs + span fusion, native Claude Code JSONL transcripts, OTLP Codex logs, native Codex CLI rollouts, GenAI semantic convention spans, and OpenInference spans. Formats without exported cost are priced from the engine's dated price table and marked transparently, naming any unpriced models rather than silently zeroing them.
+Six agent session formats are normalized across four dialects with automatic dialect detection and bounded local session discovery (`~/.claude/projects/*/*.jsonl` and `~/.codex/sessions/**/rollout-*.jsonl`): OTLP Claude Code logs + span fusion, native Claude Code JSONL transcripts, OTLP Codex logs, native Codex CLI rollouts, GenAI semantic convention spans, and OpenInference spans. Formats without exported cost are priced from the engine's dated price table and marked transparently, naming any unpriced models rather than silently zeroing them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/david-engelmann/telorama/main/docs/media/agent-run-dark.png">

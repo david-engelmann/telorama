@@ -10,6 +10,7 @@
     <a href="https://docs.rs/telorama"><img src="https://docs.rs/telorama/badge.svg" alt="docs.rs"></a>
     <a href="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml"><img src="https://github.com/david-engelmann/telorama/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <a href="https://crates.io/crates/telorama"><img src="https://img.shields.io/crates/l/telorama.svg" alt="licence"></a>
+    <a href="https://hol.org/registry/plugins/david-engelmann%2Ftelorama"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Ddavid-engelmann%252Ftelorama%26metric%3Drelease" alt="HOL Registry"></a>
   </p>
   <p>
     <a href="https://david-engelmann.github.io/telorama/">Handbook</a> ·
@@ -75,15 +76,20 @@ cargo install telorama telorama-mcp --locked
 
 ### Zero-config one-liners (no hand-written spec needed)
 
-Inspect OTLP traces, folded profiles, or agent session files directly — `telorama` validates, derives, ranks `Look here first` findings, and writes SVG or zero-script standalone HTML:
+Discover local AI sessions or inspect OTLP traces, folded profiles, and session transcripts directly — `telorama` validates, derives, ranks `Look here first` findings, and writes SVG/HTML to `--out` or streams cleanly to stdout:
 
 ```sh
+# Discover recent local Claude Code & Codex sessions, then inspect the latest one
+telorama sessions
+telorama agent --latest --html > latest-session.html
+
+# Render OTLP traces, profiles, or explicit session exports (omit --out to stream SVG/HTML to stdout)
 telorama trace tests/fixtures/otel-demo-checkout.json --out trace.svg
 telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
 telorama sankey tests/fixtures/otel-demo-checkout.json --out sankey.svg
 telorama heatmap tests/fixtures/otel-demo-checkout.json --out heatmap.svg
 telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
-telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
+telorama agent tests/fixtures/agents/claude-code-native.jsonl > run.svg
 ```
 
 `--dialect auto` automatically detects all six session formats: OTLP `claude_code` logs, OTLP `codex` logs, native `claude_code_jsonl` (`~/.claude/projects/*/*.jsonl`), native `codex_jsonl` (`~/.codex/sessions/**/rollout-*.jsonl`), `genai` spans, and `openinference` spans.
@@ -120,9 +126,13 @@ wrote checkout.svg (18157 bytes, fnv1a64 2730d280cfbb8117)
 
 Open `checkout.svg` to see the ranked findings strip, critical-path waterfall, p95 stat card, and RED summary row. See the [trace walkthrough](examples/trace-investigation.md) for a panel-by-panel breakdown.
 
-### Connect via MCP or Claude Code plugin
+### Connect via MCP or AI client plugins
 
-Register `telorama-mcp` in `.mcp.json` or install the repository directly as a plugin for **Claude Code** (`.claude-plugin/`), **Codex** (`.codex-plugin/`), or **Cursor** (`.cursor-plugin/`) using the bundled [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md):
+Print copy-pasteable config with `telorama mcp-config` (or register `telorama-mcp` in `.mcp.json` / install directly for **Claude Code** `.claude-plugin/`, **Codex** `.codex-plugin/`, or **Cursor** `.cursor-plugin/` using the bundled [`skills/telorama/SKILL.md`](skills/telorama/SKILL.md)):
+
+```sh
+telorama mcp-config claude-code
+```
 
 ```json
 {
@@ -184,17 +194,19 @@ Explore all 16 committed scenes in both light and dark themes in the [Live Galle
 Every diagram surface speaks the same scene spec and ranks the same findings over the same inputs:
 
 ```text
-telorama trace <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
-telorama map <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
-telorama sankey <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
-telorama heatmap <traces.json> --out <out.svg|out.html> [--theme light|dark] [--html]
-telorama profile <stacks.txt> --out <out.svg|out.html> [--sample-type <type>] [--theme light|dark] [--html]
-telorama agent <session-file> [--spans <spans.json>] [--dialect auto|...] --out <out.svg|out.html> [--theme light|dark] [--html] [--frames]
-telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html>] [--html]
+telorama sessions [--limit <N>] [--dir <path>] [--json]
+telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect auto|...] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
+telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
+telorama map <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
+telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
+telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
+telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]
+telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]
+telorama mcp-config [claude-code|claude-desktop|codex|cursor]
 telorama inspect <traces.json>
 telorama validate <scene.json>
-telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg>
-telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html>
+telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg|->
+telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html|->
 telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]
 telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]
 telorama schema

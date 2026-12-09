@@ -1661,3 +1661,76 @@ fn detect_and_parse_session_auto_covers_all_six_formats() {
         "codex_jsonl"
     );
 }
+
+#[test]
+fn discover_local_sessions_finds_claude_and_codex_and_skips_noise() {
+    let base = std::env::temp_dir().join(format!("telorama-discovery-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+
+    let claude_root = base.join(".claude").join("projects");
+    let claude_proj = claude_root.join("-Users-dev-telorama");
+    let claude_subagents = claude_proj.join("subagents");
+    std::fs::create_dir_all(&claude_subagents).unwrap();
+
+    let codex_root = base.join(".codex").join("sessions");
+    let codex_day = codex_root.join("2026").join("12").join("08");
+    std::fs::create_dir_all(&codex_day).unwrap();
+
+    let cc_file = claude_proj.join("sess-main-01.jsonl");
+    let cc_empty = claude_proj.join("sess-empty.jsonl");
+    let cc_agent = claude_proj.join("agent-sidecar.jsonl");
+    let cc_sub = claude_subagents.join("sess-nested.jsonl");
+    let cx_file = codex_day.join("rollout-2026-12-08T10-00-00-abc.jsonl");
+    let cx_other = codex_day.join("notes.jsonl");
+
+    let cc_sample = include_str!("../../../tests/fixtures/agents/claude-code-native.jsonl");
+    let cx_sample = include_str!("../../../tests/fixtures/agents/codex-rollout-native.jsonl");
+    std::fs::write(&cc_file, cc_sample).unwrap();
+    std::fs::write(&cc_empty, "").unwrap();
+    std::fs::write(&cc_agent, cc_sample).unwrap();
+    std::fs::write(&cc_sub, cc_sample).unwrap();
+    std::fs::write(&cx_file, cx_sample).unwrap();
+    std::fs::write(&cx_other, cx_sample).unwrap();
+
+    let roots = vec![
+        telorama_ingest::LocalSessionRoot {
+            kind: telorama_ingest::SessionSourceKind::ClaudeCode,
+            path: claude_root.clone(),
+        },
+        telorama_ingest::LocalSessionRoot {
+            kind: telorama_ingest::SessionSourceKind::Codex,
+            path: codex_root,
+        },
+        telorama_ingest::LocalSessionRoot {
+            kind: telorama_ingest::SessionSourceKind::ClaudeCode,
+            path: base.join("does-not-exist"),
+        },
+        telorama_ingest::LocalSessionRoot {
+            kind: telorama_ingest::SessionSourceKind::ClaudeCode,
+            path: claude_root,
+        },
+    ];
+
+    let found = telorama_ingest::discover_local_sessions(&roots);
+    assert_eq!(found.len(), 2, "expected 2 sessions, got {found:?}");
+
+    let cc = found
+        .iter()
+        .find(|s| s.session_id == "sess-main-01")
+        .expect("claude session discovered");
+    assert_eq!(cc.dialect, "claude_code_jsonl");
+    assert_eq!(cc.source, telorama_ingest::SessionSourceKind::ClaudeCode);
+    assert_eq!(cc.project.as_deref(), Some("-Users-dev-telorama"));
+    assert!(cc.size_bytes > 0);
+
+    let cx = found
+        .iter()
+        .find(|s| s.session_id == "rollout-2026-12-08T10-00-00-abc")
+        .expect("codex rollout discovered");
+    assert_eq!(cx.dialect, "codex_jsonl");
+    assert_eq!(cx.source, telorama_ingest::SessionSourceKind::Codex);
+    assert_eq!(cx.project, None);
+    assert!(cx.size_bytes > 0);
+
+    let _ = std::fs::remove_dir_all(&base);
+}

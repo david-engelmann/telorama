@@ -33,6 +33,7 @@
 
 pub mod claude_code;
 pub mod codex;
+pub mod discovery;
 pub(crate) mod events;
 pub mod native_jsonl;
 mod pricing;
@@ -46,6 +47,10 @@ use telorama_scene::{Span, SpanKind, StackSample};
 
 pub use claude_code::parse_claude_code_session;
 pub use codex::parse_codex_session;
+pub use discovery::{
+    LocalSession, LocalSessionRoot, SessionSourceKind, default_session_roots,
+    discover_local_sessions,
+};
 pub use native_jsonl::{
     detect_session_dialect, parse_claude_code_jsonl, parse_codex_jsonl, parse_session_auto,
 };

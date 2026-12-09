@@ -12,11 +12,16 @@ An AI agent describes the diagram it wants in a small, versioned JSON document c
 
 ```sh
 # Prebuilt release binaries (Linux & macOS, verifies SHA256SUMS)
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/telorama/main/install.sh | sh
+curl -fsSL \
+  https://raw.githubusercontent.com/david-engelmann/telorama/main/install.sh | sh
 
 # Or via cargo-binstall / crates.io
 cargo binstall telorama telorama-mcp
 cargo install telorama telorama-mcp --locked
+
+# Inspect your latest local Claude Code or Codex session immediately
+telorama sessions
+telorama agent --latest --html > session.html
 ```
 
 ## Two readers, one truth
