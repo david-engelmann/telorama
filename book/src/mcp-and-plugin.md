@@ -24,10 +24,13 @@ telorama mcp-config claude-desktop
 
 - `validate_scene` — checks a scene spec JSON against the schema and honesty rules.
 - `inspect_traces` — summarizes an OTLP trace export (span/trace counts, time window, per-service error breakdown).
-- `render_scene` — renders a scene to deterministic SVG, returning the triple contract (`content` text summary for the model, `structuredContent` summary + ranked findings, and `_meta["telorama/svg"]` for the view).
-- `session_run` — adapts a session export (`claude_code`, `codex`, `genai`, `openinference`) into canonical `AgentRun` JSON + findings.
+- `render_scene` — renders a scene to deterministic SVG (including `token_burn` views), returning the triple contract (`content` text summary for the model, `structuredContent` summary + ranked findings, and `_meta["telorama/svg"]` for the view).
+- `session_run` — adapts a session export (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`) into canonical `AgentRun` JSON + findings.
 - `session_frames` — builds the turn-by-turn frame stream (`_meta["telorama/frames"]`).
 - `incident_scene` — composes and renders the four-panel incident template from traces (plus overlapping session if provided).
+- `discover_sessions` — scans standard local Claude Code (`~/.claude/projects/*/*.jsonl`) and Codex (`~/.codex/sessions/**/rollout-*.jsonl`) session directories newest-first so an agent can locate recent transcripts autonomously.
+- `inspect_latest_session` — reads, adapts, investigates, and renders the newest discovered local session directly into SVG + structured findings (optional `--burn` / `token_burn` mode).
+- `diff_telemetry` — compares baseline vs. candidate OTLP traces or agent sessions, returning structured regression deltas plus a side-by-side diff SVG.
 - `scene_panel_detail` — app-only drill-down tool (`visibility: ["app"]`) kept out of model context so UI panel inspection costs zero tokens.
 
 ## Interactive MCP Apps view (`ui://telorama/scene`)
@@ -36,6 +39,6 @@ Hosts that support MCP Apps (SEP-1865) render `VIEW_HTML` inside a sandboxed ifr
 
 ## Multi-client plugin manifests
 
-Root `.claude-plugin/`, `.codex-plugin/`, and `.cursor-plugin/` manifests (together with `plugin/` and synced `skills/telorama/SKILL.md`) register `telorama-mcp` and guide agents on when to choose a waterfall, service map, Sankey, heatmap, flame graph, agent run, agent state card, or incident composition.
+Root `.claude-plugin/`, `.codex-plugin/`, and `.cursor-plugin/` manifests (together with `plugin/` and synced `skills/telorama/SKILL.md`) register `telorama-mcp` and guide agents on when to choose a waterfall, service map, Sankey, heatmap, flame graph, agent run, `token_burn`, agent state card, regression diff, or incident composition.
 
 ![Agent state panel drawn from an active worker report](media/agent-state.png)

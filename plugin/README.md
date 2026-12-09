@@ -12,8 +12,10 @@ which teaches an agent when to render what.
 ## What you need first
 
 The plugin starts a binary named `telorama-mcp`, so that binary
-has to be on your PATH before the plugin can serve. Build it from
-the repository root with cargo.
+has to be on your PATH before the plugin can serve. Install prebuilt
+release binaries from [GitHub Releases](https://github.com/david-engelmann/telorama/releases),
+via `cargo binstall telorama-mcp`, or from crates.io (`cargo install telorama-mcp --locked`),
+or build from source with Cargo:
 
 ```sh
 cargo build --release -p telorama-mcp
@@ -36,8 +38,11 @@ registration in `.mcp.json`, and the skill in
 
 ## What it gives the agent
 
-Seven MCP tools covering scene validation, trace inspection, scene
-rendering with the triple contract, agent session adaptation
-across the Claude Code, Codex, GenAI, and OpenInference dialects,
-incident composition, the session frame stream, and an app-only
-panel drill-down for hosts that render MCP Apps.
+Ten MCP tools covering scene validation, trace inspection, scene
+rendering with the triple contract (including `token_burn` views),
+agent session adaptation across all six dialects (`claude_code`,
+`codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`),
+autonomous local session discovery (`discover_sessions`,
+`inspect_latest_session`), baseline-vs-candidate regression diffing
+(`diff_telemetry`), incident composition, the session frame stream,
+and an app-only panel drill-down for hosts that render MCP Apps.

@@ -182,6 +182,24 @@ Given a window of traces, `telorama` identifies the failing service, picks the l
   <img alt="An agent run diagram with turns, model TTFT markers, permission waits, and subagent nesting" src="docs/media/agent-run.png">
 </picture>
 
+### Token burn & cumulative spend (`token_burn`)
+
+`telorama agent --burn` renders turn-by-turn stacked token volumes (`cache_read`, `cache_creation`, `input`, and `output`) alongside cumulative USD cost so prompt-cache misses jump straight off the page.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/token-burn-dark.png">
+  <img alt="Turn-by-turn token burn stacked bars and cumulative spend trendline" src="docs/media/token-burn.png">
+</picture>
+
+### Telemetry regression diff (`telorama diff`)
+
+Compare baseline and candidate OTLP traces or agent sessions side by side in PR comments and CI gates (`--fail-on-regression` exits `2` on error, latency, tool-error, cost, or cache-hit regressions).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/diff-dark.png">
+  <img alt="Side-by-side regression diff comparing baseline and candidate windows" src="docs/media/diff.png">
+</picture>
+
 ### Agent state panels
 
 Working agents report what they are doing, why, what they are waiting on, and what comes next. Entries with an empty action or empty reason are refused rather than drawing blank telemetry.
@@ -205,7 +223,7 @@ Sankey diagrams stage spans by call depth and route unstageable or cyclic ancest
   <img alt="A sampled CPU flame graph of the checkout service" src="docs/media/flame.png">
 </picture>
 
-Explore all 16 committed scenes in both light and dark themes in the [Live Gallery](https://david-engelmann.github.io/telorama/gallery/) ([static source](docs/gallery.html)), or step through recorded incident and session investigations frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([web source](web/README.md)).
+Explore all 17 committed scenes in both light and dark themes in the [Live Gallery](https://david-engelmann.github.io/telorama/gallery/) ([static source](docs/gallery.html)), or step through recorded incident and session investigations frame-by-frame in the [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([web source](web/README.md)).
 
 ## CLI & MCP server
 

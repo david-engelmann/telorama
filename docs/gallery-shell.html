@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <title>telorama · scene gallery</title>
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
-<meta name="description" content="Static dual-theme gallery of all 16 committed telorama OpenTelemetry scenes rendered deterministically in light and dark themes.">
+<meta name="description" content="Static dual-theme gallery of all 17 committed telorama OpenTelemetry scenes rendered deterministically in light and dark themes.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="telorama">
 <meta property="og:title" content="telorama · scene gallery">
-<meta property="og:description" content="Static dual-theme gallery of all 16 committed telorama OpenTelemetry scenes rendered deterministically in light and dark themes.">
+<meta property="og:description" content="Static dual-theme gallery of all 17 committed telorama OpenTelemetry scenes rendered deterministically in light and dark themes.">
 <meta property="og:url" content="https://david-engelmann.github.io/telorama/gallery/">
 <meta property="og:image" content="https://david-engelmann.github.io/telorama/social-card.png">
 <meta property="og:image:width" content="1280">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="telorama OpenTelemetry visualization engine dark incident diagram">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="telorama · scene gallery">
-<meta name="twitter:description" content="Static dual-theme gallery of all 16 committed telorama OpenTelemetry scenes rendered deterministically in light and dark themes.">
+<meta name="twitter:description" content="Static dual-theme gallery of all 17 committed telorama OpenTelemetry scenes rendered deterministically in light and dark themes.">
 <meta name="twitter:image" content="https://david-engelmann.github.io/telorama/social-card.png">
 <style>
   * { box-sizing: border-box; }
@@ -290,7 +290,7 @@
     <div class="hero-badges">
       <span class="hero-badge">10 panel families</span>
       <span class="hero-badge">4 agent dialects</span>
-      <span class="hero-badge">16 scenes × 2 themes</span>
+      <span class="hero-badge">17 scenes × 2 themes</span>
       <span class="hero-badge">Ranked findings strip</span>
       <span class="hero-badge">Zero scripts · Zero fetches</span>
     </div>
@@ -338,6 +338,15 @@
     </div>
     <div class="theme-dark">
       <img src="media/incident-dark.png" alt="The incident composition over the checkout traces in dark theme with the findings strip at its head">
+    </div>
+
+    <h2>Before vs. after regression diff</h2>
+    <p>Side-by-side semantic telemetry regression comparison produced by <code>telorama diff</code> and MCP <code>diff_telemetry</code>, catching percentile, error-rate, tool-error, cache-hit, and cost regressions with deterministic exit code gates in CI.</p>
+    <div class="theme-light">
+      <img src="media/diff.png" alt="Side-by-side trace regression diff comparing baseline and candidate windows">
+    </div>
+    <div class="theme-dark">
+      <img src="media/diff-dark.png" alt="Side-by-side trace regression diff comparing baseline and candidate windows in dark theme">
     </div>
   </div>
 <div class="theme-light">

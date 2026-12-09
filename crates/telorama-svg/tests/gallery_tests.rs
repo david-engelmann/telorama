@@ -123,6 +123,19 @@ fn sections() -> Vec<Section> {
             &[],
             &spans,
         ));
+        let burn_scene = telorama_scene::parse_scene(&workspace_file(
+            "tests/fixtures/scenes/token_burn_scene.json",
+        ))
+        .expect("token burn scene must validate");
+        out.push(tool_render(
+            "Agent runs",
+            burn_scene,
+            &[],
+            &[],
+            Some(&run),
+            &[],
+            &spans,
+        ));
     }
     for (scene_file, logs_file) in [
         ("agent_run_codex_scene.json", "codex-session-logs.json"),
