@@ -1115,10 +1115,9 @@ fn share_command_writes_light_dark_svgs_html_and_pr_markdown() {
     let s_md = std::fs::read_to_string(session_dir.join("summary.md")).unwrap();
     assert!(s_md.contains("./scene-dark.svg"));
     assert!(s_md.contains("| Dialect | Turns | Spend | Cache hit | Wall time | Tool errors |"));
-    let s_findings: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(session_dir.join("findings.json")).unwrap(),
-    )
-    .unwrap();
+    let s_findings: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(session_dir.join("findings.json")).unwrap())
+            .unwrap();
     assert_eq!(s_findings["schema_version"], "1");
     assert!(s_findings["findings"].as_array().is_some());
 
@@ -1155,30 +1154,38 @@ fn pi_review_trace_share_and_spend_ceiling_satisfy_acceptance_criteria() {
 
     let md = std::fs::read_to_string(share_dir.join("summary.md")).unwrap();
     assert!(md.contains("| `genai` | 1 | $1.0000 | 76.2% |"), "{md}");
-    assert!(md.contains("| 3 |"), "3 denied tool spans -> 3 tool errors: {md}");
+    assert!(
+        md.contains("| 3 |"),
+        "3 denied tool spans -> 3 tool errors: {md}"
+    );
     assert!(!md.contains("unpriced"), "{md}");
 
     let svg = std::fs::read_to_string(share_dir.join("scene-light.svg")).unwrap();
     assert!(svg.contains("$1.0000"), "{svg}");
     assert!(!svg.contains("unpriced"), "{svg}");
 
-    let findings_doc: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(share_dir.join("findings.json")).unwrap(),
-    )
-    .unwrap();
+    let findings_doc: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(share_dir.join("findings.json")).unwrap())
+            .unwrap();
     assert_eq!(findings_doc["schema_version"], "1");
     assert_eq!(findings_doc["dialect"], "genai");
     assert!((findings_doc["total_cost_usd"].as_f64().unwrap() - 1.0).abs() < 1e-6);
     assert_eq!(findings_doc["tool_errors"], 3);
     let ratio = findings_doc["cache_hit_ratio"].as_f64().unwrap();
-    assert!((ratio - (320_000.0 / 420_000.0)).abs() < 1e-6, "ratio={ratio}");
+    assert!(
+        (ratio - (320_000.0 / 420_000.0)).abs() < 1e-6,
+        "ratio={ratio}"
+    );
     assert_eq!(findings_doc["unpriced_models"], serde_json::json!([]));
     assert_eq!(findings_doc["tokens"]["uncached_input"], 100_000);
     assert_eq!(findings_doc["tokens"]["cache_read"], 320_000);
     assert_eq!(findings_doc["tokens"]["output"], 20_000);
 
     let findings = findings_doc["findings"].as_array().unwrap();
-    let kinds: Vec<&str> = findings.iter().map(|f| f["kind"].as_str().unwrap()).collect();
+    let kinds: Vec<&str> = findings
+        .iter()
+        .map(|f| f["kind"].as_str().unwrap())
+        .collect();
     assert_eq!(kinds, vec!["errors", "latency", "cost", "thrash"]);
     for (idx, f) in findings.iter().enumerate() {
         assert_eq!(f["rank"].as_u64().unwrap(), (idx + 1) as u64);
@@ -1201,7 +1208,10 @@ fn pi_review_trace_share_and_spend_ceiling_satisfy_acceptance_criteria() {
     ]);
     assert_eq!(over.status.code(), Some(1));
     let over_stdout = String::from_utf8_lossy(&over.stdout);
-    assert!(over_stdout.contains("total_cost_usd: $1.0000"), "{over_stdout}");
+    assert!(
+        over_stdout.contains("total_cost_usd: $1.0000"),
+        "{over_stdout}"
+    );
     assert!(over_stdout.contains("status: exceeded"), "{over_stdout}");
 
     // 3) agent --fail-over-usd exits 1 above ceiling and 0 at/below (printing total either way)
@@ -1254,10 +1264,9 @@ fn pi_review_trace_share_and_spend_ceiling_satisfy_acceptance_criteria() {
         "stderr={}",
         String::from_utf8_lossy(&priced.stderr)
     );
-    let priced_findings: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(priced_dir.join("findings.json")).unwrap(),
-    )
-    .unwrap();
+    let priced_findings: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(priced_dir.join("findings.json")).unwrap())
+            .unwrap();
     assert!(priced_findings["total_cost_usd"].as_f64().unwrap() > 0.0);
     assert_eq!(priced_findings["unpriced_models"], serde_json::json!([]));
 

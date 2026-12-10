@@ -16,11 +16,8 @@ pub const PRICE_TABLE_AS_OF: &str = "2026-11-25";
 
 /// Default recorded span cost attributes checked when an export does
 /// not name an override attribute via `--cost-attr`.
-pub const DEFAULT_COST_ATTRIBUTES: &[&str] = &[
-    "pi.cost_usd",
-    "gen_ai.usage.cost_usd",
-    "gen_ai.cost_usd",
-];
+pub const DEFAULT_COST_ATTRIBUTES: &[&str] =
+    &["pi.cost_usd", "gen_ai.usage.cost_usd", "gen_ai.cost_usd"];
 
 /// One model's prices in US dollars per million tokens.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]

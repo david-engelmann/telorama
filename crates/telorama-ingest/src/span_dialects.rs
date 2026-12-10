@@ -114,8 +114,8 @@ const GENAI_USAGE_KEYS: &[&str] = &[
 ];
 
 fn has_genai_model_shape(span: &Span) -> bool {
-    let has_model =
-        attr(span, "gen_ai.request.model").is_some() || attr(span, "gen_ai.response.model").is_some();
+    let has_model = attr(span, "gen_ai.request.model").is_some()
+        || attr(span, "gen_ai.response.model").is_some();
     let has_usage = GENAI_USAGE_KEYS.iter().any(|k| attr(span, k).is_some());
     has_model && has_usage
 }
@@ -392,7 +392,14 @@ fn build_run(
             list.sort_by(by_start);
         }
         roots.sort_by(by_start);
-        resolve_trace_roles(spans, trace_indices, &children, &adopters, dialect, &mut roles);
+        resolve_trace_roles(
+            spans,
+            trace_indices,
+            &children,
+            &adopters,
+            dialect,
+            &mut roles,
+        );
         let mut seen: BTreeSet<usize> = BTreeSet::new();
         for root in roots {
             turns.push(build_turn(

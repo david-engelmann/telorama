@@ -1773,7 +1773,10 @@ fn pi_review_trace_ingests_seats_cache_recorded_cost_and_tool_errors() {
         }
         telorama_scene::AgentStep::Subagent(_) => {}
     });
-    assert_eq!(model_calls, 3, "three pi.seat spans without double-counting pi.task");
+    assert_eq!(
+        model_calls, 3,
+        "three pi.seat spans without double-counting pi.task"
+    );
     assert_eq!(tool_calls, 6, "six pi.tool spans walked under pi.seat");
     assert_eq!(tool_errors, 3, "three denied status=2 pi.tool spans");
 }

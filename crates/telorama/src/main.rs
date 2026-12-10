@@ -828,10 +828,7 @@ fn run_cost_usd(run: &telorama_scene::AgentRun) -> f64 {
     })
 }
 
-fn spans_cost_usd(
-    spans: &[telorama_scene::Span],
-    options: &telorama_ingest::IngestOptions,
-) -> f64 {
+fn spans_cost_usd(spans: &[telorama_scene::Span], options: &telorama_ingest::IngestOptions) -> f64 {
     let attrs = options.effective_cost_attributes();
     let span_cost = |span: &telorama_scene::Span| -> Option<f64> {
         for key in &attrs {
@@ -868,7 +865,9 @@ fn spans_cost_usd(
 fn format_spend_gate(total_cost_usd: f64, ceiling: f64) -> (String, ExitCode) {
     let exceeded = total_cost_usd > ceiling;
     let status = if exceeded { "exceeded" } else { "ok" };
-    let line = format!("total_cost_usd: ${total_cost_usd:.4} (ceiling: ${ceiling:.4}, status: {status})\n");
+    let line = format!(
+        "total_cost_usd: ${total_cost_usd:.4} (ceiling: ${ceiling:.4}, status: {status})\n"
+    );
     let code = if exceeded {
         ExitCode::from(1)
     } else {
@@ -992,7 +991,8 @@ fn cmd_agent(args: &[String]) -> Result<(String, ExitCode), String> {
         } else {
             telorama_scene::agent_scene(&run, "telorama-cli", theme)?
         };
-        let findings = telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
+        let findings =
+            telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
         let data = telorama_svg::SceneData {
             spans: &[],
             stacks: &[],
@@ -1569,12 +1569,8 @@ fn cmd_share(args: &[String]) -> Result<(String, ExitCode), String> {
         Some(run) => run_cost_usd(run),
         None => spans_cost_usd(&owned_spans, &ingest_options),
     };
-    let findings_json = build_share_findings_json(
-        &light_scene,
-        owned_run.as_ref(),
-        &findings,
-        total_cost_usd,
-    )?;
+    let findings_json =
+        build_share_findings_json(&light_scene, owned_run.as_ref(), &findings, total_cost_usd)?;
 
     let light_hash = telorama_scene::content_hash(svg_light.as_bytes());
     let dark_hash = telorama_scene::content_hash(svg_dark.as_bytes());
