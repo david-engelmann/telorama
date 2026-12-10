@@ -1,0 +1,193 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {"key": "service.name", "value": {"stringValue": "pi-waiter"}}
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000001",
+              "name": "pi.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797000000000000000",
+              "endTimeUnixNano": "1797000045000000000",
+              "attributes": [
+                {"key": "maidan.thread_id", "value": {"stringValue": "pi-review-thr-1"}},
+                {"key": "gen_ai.system", "value": {"stringValue": "cursor"}},
+                {"key": "gen_ai.response.model", "value": {"stringValue": "glm-4.7"}},
+                {"key": "pi.outcome", "value": {"stringValue": "Approve"}},
+                {"key": "pi.cost_usd", "value": {"doubleValue": 1.0}},
+                {"key": "gen_ai.usage.input_tokens", "value": {"intValue": "420000"}},
+                {"key": "gen_ai.usage.output_tokens", "value": {"intValue": "20000"}},
+                {"key": "gen_ai.usage.cached_input_tokens", "value": {"intValue": "320000"}}
+              ],
+              "status": {"code": 1}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000011",
+              "parentSpanId": "1000000000000001",
+              "name": "pi.seat",
+              "kind": 1,
+              "startTimeUnixNano": "1797000001000000000",
+              "endTimeUnixNano": "1797000010000000000",
+              "attributes": [
+                {"key": "maidan.thread_id", "value": {"stringValue": "pi-review-thr-1"}},
+                {"key": "pi.seat", "value": {"stringValue": "cursor-cli"}},
+                {"key": "pi.outcome", "value": {"stringValue": "Error"}},
+                {"key": "gen_ai.system", "value": {"stringValue": "cursor"}},
+                {"key": "gen_ai.request.model", "value": {"stringValue": "cursor-fast"}},
+                {"key": "gen_ai.response.model", "value": {"stringValue": "cursor-fast"}},
+                {"key": "gen_ai.usage.input_tokens", "value": {"intValue": "120000"}},
+                {"key": "gen_ai.usage.output_tokens", "value": {"intValue": "6000"}},
+                {"key": "gen_ai.usage.cached_input_tokens", "value": {"intValue": "90000"}},
+                {"key": "pi.cost_usd", "value": {"doubleValue": 0.25}}
+              ],
+              "status": {"code": 2}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000012",
+              "parentSpanId": "1000000000000001",
+              "name": "pi.seat",
+              "kind": 1,
+              "startTimeUnixNano": "1797000011000000000",
+              "endTimeUnixNano": "1797000023000000000",
+              "attributes": [
+                {"key": "maidan.thread_id", "value": {"stringValue": "pi-review-thr-1"}},
+                {"key": "pi.seat", "value": {"stringValue": "glm-cli"}},
+                {"key": "pi.outcome", "value": {"stringValue": "Error"}},
+                {"key": "gen_ai.system", "value": {"stringValue": "zai"}},
+                {"key": "gen_ai.request.model", "value": {"stringValue": "glm-4.7"}},
+                {"key": "gen_ai.response.model", "value": {"stringValue": "glm-4.7"}},
+                {"key": "gen_ai.usage.input_tokens", "value": {"intValue": "100000"}},
+                {"key": "gen_ai.usage.output_tokens", "value": {"intValue": "6000"}},
+                {"key": "gen_ai.usage.cached_input_tokens", "value": {"intValue": "80000"}},
+                {"key": "pi.cost_usd", "value": {"doubleValue": 0.30}}
+              ],
+              "status": {"code": 2}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000013",
+              "parentSpanId": "1000000000000001",
+              "name": "pi.seat",
+              "kind": 1,
+              "startTimeUnixNano": "1797000024000000000",
+              "endTimeUnixNano": "1797000044000000000",
+              "attributes": [
+                {"key": "maidan.thread_id", "value": {"stringValue": "pi-review-thr-1"}},
+                {"key": "pi.seat", "value": {"stringValue": "minimax-cli"}},
+                {"key": "pi.outcome", "value": {"stringValue": "Approve"}},
+                {"key": "gen_ai.system", "value": {"stringValue": "minimax"}},
+                {"key": "gen_ai.request.model", "value": {"stringValue": "minimax-m2"}},
+                {"key": "gen_ai.response.model", "value": {"stringValue": "minimax-m2"}},
+                {"key": "gen_ai.usage.input_tokens", "value": {"intValue": "200000"}},
+                {"key": "gen_ai.usage.output_tokens", "value": {"intValue": "8000"}},
+                {"key": "gen_ai.usage.cached_input_tokens", "value": {"intValue": "150000"}},
+                {"key": "gen_ai.usage.reasoning_tokens", "value": {"intValue": "1200"}},
+                {"key": "pi.cost_usd", "value": {"doubleValue": 0.45}}
+              ],
+              "status": {"code": 1}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000021",
+              "parentSpanId": "1000000000000013",
+              "name": "pi.tool",
+              "kind": 1,
+              "startTimeUnixNano": "1797000025000000000",
+              "endTimeUnixNano": "1797000026000000000",
+              "attributes": [
+                {"key": "pi.tool", "value": {"stringValue": "Read"}},
+                {"key": "pi.tool.kind", "value": {"stringValue": "read"}},
+                {"key": "pi.tool.allowed", "value": {"boolValue": true}}
+              ],
+              "status": {"code": 1}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000022",
+              "parentSpanId": "1000000000000013",
+              "name": "pi.tool",
+              "kind": 1,
+              "startTimeUnixNano": "1797000027000000000",
+              "endTimeUnixNano": "1797000028000000000",
+              "attributes": [
+                {"key": "pi.tool", "value": {"stringValue": "Bash"}},
+                {"key": "pi.tool.kind", "value": {"stringValue": "exec"}},
+                {"key": "pi.tool.allowed", "value": {"boolValue": false}}
+              ],
+              "status": {"code": 2}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000023",
+              "parentSpanId": "1000000000000013",
+              "name": "pi.tool",
+              "kind": 1,
+              "startTimeUnixNano": "1797000029000000000",
+              "endTimeUnixNano": "1797000030000000000",
+              "attributes": [
+                {"key": "pi.tool", "value": {"stringValue": "Bash"}},
+                {"key": "pi.tool.kind", "value": {"stringValue": "exec"}},
+                {"key": "pi.tool.allowed", "value": {"boolValue": false}}
+              ],
+              "status": {"code": 2}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000024",
+              "parentSpanId": "1000000000000013",
+              "name": "pi.tool",
+              "kind": 1,
+              "startTimeUnixNano": "1797000031000000000",
+              "endTimeUnixNano": "1797000032000000000",
+              "attributes": [
+                {"key": "pi.tool", "value": {"stringValue": "Bash"}},
+                {"key": "pi.tool.kind", "value": {"stringValue": "exec"}},
+                {"key": "pi.tool.allowed", "value": {"boolValue": false}}
+              ],
+              "status": {"code": 2}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000025",
+              "parentSpanId": "1000000000000013",
+              "name": "pi.tool",
+              "kind": 1,
+              "startTimeUnixNano": "1797000033000000000",
+              "endTimeUnixNano": "1797000035000000000",
+              "attributes": [
+                {"key": "pi.tool", "value": {"stringValue": "Bash"}},
+                {"key": "pi.tool.kind", "value": {"stringValue": "test"}},
+                {"key": "pi.tool.allowed", "value": {"boolValue": true}}
+              ],
+              "status": {"code": 1}
+            },
+            {
+              "traceId": "aa11bb22cc33dd44ee55ff6677889900",
+              "spanId": "1000000000000026",
+              "parentSpanId": "1000000000000013",
+              "name": "pi.tool",
+              "kind": 1,
+              "startTimeUnixNano": "1797000036000000000",
+              "endTimeUnixNano": "1797000038000000000",
+              "attributes": [
+                {"key": "pi.tool", "value": {"stringValue": "Read"}},
+                {"key": "pi.tool.kind", "value": {"stringValue": "read"}},
+                {"key": "pi.tool.allowed", "value": {"boolValue": true}}
+              ],
+              "status": {"code": 1}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

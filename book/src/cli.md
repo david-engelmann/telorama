@@ -7,9 +7,9 @@ Zero-config commands (--out defaults to stdout; use --out - for stdout):
   telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
   telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
   telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]
-  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--burn] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
-  telorama diff <before> <after> [--theme light|dark] [--html] [--json] [--fail-on-regression] [--out <diff.svg|diff.html|->]
-  telorama share <input> --out <dir> [--dialect auto|...] [--mode auto|...]
+  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--fail-over-usd <usd>] [--burn] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
+  telorama diff <before> <after> [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--theme light|dark] [--html] [--json] [--fail-on-regression] [--out <diff.svg|diff.html|->]
+  telorama share <input> [--spans <spans.json>] [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--fail-over-usd <usd>] --out <dir> [--mode auto|...] [--base-url <url>]
   telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]
 
 Discovery & setup:
@@ -46,11 +46,12 @@ telorama map tests/fixtures/otel-demo-checkout.json --theme dark --out map.html
 telorama profile tests/fixtures/profiles/checkout-cpu.txt --out flame.svg
 ```
 
-- **`agent`:** auto-detects OTLP session exports or native Claude Code / Codex JSONL transcripts and writes either an SVG/HTML timeline, (`--burn`) a turn-by-turn token burn & cumulative spend chart, or (`--frames`) a themed static framebook:
+- **`agent`:** auto-detects OTLP session exports or native Claude Code / Codex JSONL transcripts and writes either an SVG/HTML timeline, (`--burn`) a turn-by-turn token burn & cumulative spend chart, or (`--frames`) a themed static framebook. Pass `--cost-attr <name>` to override recorded span cost lookup (default checks `pi.cost_usd`, `gen_ai.usage.cost_usd`, `gen_ai.cost_usd`), `--prices <file.json>` for custom model rates, and `--fail-over-usd <N>` to gate CI with exit code `1` above `$N`:
 
 ```sh
 telorama agent tests/fixtures/agents/claude-code-native.jsonl --out run.svg
 telorama agent tests/fixtures/agents/claude-code-native.jsonl --burn --out burn.svg
+telorama agent tests/fixtures/agents/pi-review-trace.json --fail-over-usd 5.00 --out pi.svg
 telorama agent tests/fixtures/agents/codex-rollout-native.jsonl --frames --theme dark --out frames.html
 ```
 
@@ -68,10 +69,11 @@ telorama diff baseline-session.jsonl candidate-session.jsonl --fail-on-regressio
   <img alt="Before vs. after trace regression diff in dark theme rendered by telorama diff" src="media/diff-dark.png">
 </div>
 
-- **`share`:** generates a complete PR-ready review bundle inside `--out <dir>`: paired `scene-light.svg`, `scene-dark.svg`, standalone zero-script `scene.html`, and paste-ready GitHub Pull Request Markdown `summary.md` (`<picture>` dark/light switcher, KPI table, and collapsible findings with exemplars):
+- **`share`:** generates a complete PR-ready review bundle inside `--out <dir>`: paired `scene-light.svg`, `scene-dark.svg`, standalone zero-script `scene.html`, paste-ready GitHub Pull Request Markdown `summary.md`, and machine-readable `findings.json` (documented in [docs/findings-schema.md](https://github.com/david-engelmann/telorama/blob/main/docs/findings-schema.md)). Supports `--cost-attr`, `--prices`, and `--fail-over-usd`:
 
 ```sh
 telorama share tests/fixtures/otel-demo-checkout.json --out ./pr-preview
+telorama share tests/fixtures/agents/pi-review-trace.json --fail-over-usd 5.00 --out ./pi-report
 ```
 
 - **`inspect`:** summarizes span counts, trace counts, time window, and per-service errors.

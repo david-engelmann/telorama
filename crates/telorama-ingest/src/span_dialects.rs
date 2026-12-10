@@ -45,7 +45,7 @@ use telorama_scene::{
 };
 
 use crate::IngestError;
-use crate::pricing::{PRICE_TABLE_AS_OF, price_call};
+use crate::pricing::{IngestOptions, PRICE_TABLE_AS_OF, price_call_with_table};
 
 fn fail(message: impl Into<String>) -> IngestError {
     IngestError {
@@ -90,12 +90,57 @@ fn attr_u64(span: &Span, keys: &[&str]) -> u64 {
         .unwrap_or(0)
 }
 
+fn attr_f64(span: &Span, keys: &[&str]) -> Option<f64> {
+    for key in keys {
+        if let Some(raw) = attr(span, key)
+            && let Ok(val) = raw.parse::<f64>()
+            && val.is_finite()
+            && val >= 0.0
+        {
+            return Some(val);
+        }
+    }
+    None
+}
+
+const GENAI_USAGE_KEYS: &[&str] = &[
+    "gen_ai.usage.input_tokens",
+    "gen_ai.usage.output_tokens",
+    "gen_ai.usage.cached_input_tokens",
+    "gen_ai.usage.cache_read.input_tokens",
+    "gen_ai.usage.cache_read_input_tokens",
+    "gen_ai.usage.cache_read_tokens",
+    "gen_ai.usage.reasoning_tokens",
+];
+
+fn has_genai_model_shape(span: &Span) -> bool {
+    let has_model =
+        attr(span, "gen_ai.request.model").is_some() || attr(span, "gen_ai.response.model").is_some();
+    let has_usage = GENAI_USAGE_KEYS.iter().any(|k| attr(span, k).is_some());
+    has_model && has_usage
+}
+
+fn has_genai_tool_shape(span: &Span) -> bool {
+    attr(span, "gen_ai.tool.name").is_some()
+        || attr(span, "pi.tool").is_some()
+        || span.name == "pi.tool"
+}
+
 fn genai_classify(span: &Span) -> Role {
     match attr(span, "gen_ai.operation.name") {
         Some("chat" | "text_completion" | "embeddings" | "generate_content") => Role::Model,
         Some("execute_tool" | "retrieval") => Role::Tool,
         Some("invoke_agent" | "create_agent" | "invoke_workflow") => Role::Agent,
-        _ => Role::Container,
+        Some(_) => Role::Container,
+        None => {
+            if has_genai_tool_shape(span) {
+                Role::Tool
+            } else if has_genai_model_shape(span) {
+                Role::Model
+            } else {
+                Role::Container
+            }
+        }
     }
 }
 
@@ -114,7 +159,9 @@ fn genai_tokens(span: &Span) -> Tokens {
             span,
             &[
                 "gen_ai.usage.cache_read.input_tokens",
+                "gen_ai.usage.cache_read_input_tokens",
                 "gen_ai.usage.cache_read_tokens",
+                "gen_ai.usage.cached_input_tokens",
             ],
         ),
         cache_creation: attr_u64(
@@ -122,6 +169,7 @@ fn genai_tokens(span: &Span) -> Tokens {
             &[
                 "gen_ai.usage.cache_write.input_tokens",
                 "gen_ai.usage.cache_creation.input_tokens",
+                "gen_ai.usage.cache_creation_input_tokens",
                 "gen_ai.usage.cache_creation_tokens",
             ],
         ),
@@ -130,6 +178,7 @@ fn genai_tokens(span: &Span) -> Tokens {
 
 fn genai_tool_name(span: &Span) -> String {
     attr(span, "gen_ai.tool.name")
+        .or_else(|| attr(span, "pi.tool"))
         .unwrap_or(&span.name)
         .to_string()
 }
@@ -194,15 +243,83 @@ const OPENINFERENCE: Dialect = Dialect {
 
 /// Adapt GenAI semantic-convention spans into a run.
 pub fn parse_genai_session(spans: &[Span]) -> Result<AgentRun, IngestError> {
-    build_run(spans, &GENAI)
+    parse_genai_session_with_options(spans, &IngestOptions::default())
+}
+
+/// Adapt GenAI semantic-convention spans into a run with custom ingest
+/// options (recorded cost attribute overrides and user price tables).
+pub fn parse_genai_session_with_options(
+    spans: &[Span],
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
+    build_run(spans, &GENAI, options)
 }
 
 /// Adapt OpenInference spans into a run.
 pub fn parse_openinference_session(spans: &[Span]) -> Result<AgentRun, IngestError> {
-    build_run(spans, &OPENINFERENCE)
+    parse_openinference_session_with_options(spans, &IngestOptions::default())
 }
 
-fn build_run(spans: &[Span], dialect: &Dialect) -> Result<AgentRun, IngestError> {
+/// Adapt OpenInference spans into a run with custom ingest options
+/// (recorded cost attribute overrides and user price tables).
+pub fn parse_openinference_session_with_options(
+    spans: &[Span],
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
+    build_run(spans, &OPENINFERENCE, options)
+}
+
+/// Demote a span inferred via usage/model heuristics to [`Role::Container`]
+/// if any proper descendant already carries a [`Role::Model`] classification,
+/// so rollup root spans (such as `pi.task` wrapping `pi.seat`) walk cleanly
+/// without double-counting child usage or cost.
+fn resolve_trace_roles(
+    spans: &[Span],
+    trace_indices: &[usize],
+    children: &BTreeMap<&str, Vec<usize>>,
+    adopters: &BTreeMap<String, usize>,
+    dialect: &Dialect,
+    roles: &mut [Role],
+) {
+    for &idx in trace_indices {
+        roles[idx] = (dialect.classify)(&spans[idx]);
+    }
+    if dialect.name != "genai" {
+        return;
+    }
+    for &idx in trace_indices {
+        if roles[idx] != Role::Model || attr(&spans[idx], "gen_ai.operation.name").is_some() {
+            continue;
+        }
+        let mut seen: BTreeSet<usize> = BTreeSet::new();
+        seen.insert(idx);
+        let mut stack: Vec<usize> = children_of(children, adopters, idx, &spans[idx]).to_vec();
+        let mut has_child_model = false;
+        while let Some(desc) = stack.pop() {
+            if !seen.insert(desc) {
+                continue;
+            }
+            if roles[desc] == Role::Model {
+                has_child_model = true;
+                break;
+            }
+            stack.extend(
+                children_of(children, adopters, desc, &spans[desc])
+                    .iter()
+                    .copied(),
+            );
+        }
+        if has_child_model {
+            roles[idx] = Role::Container;
+        }
+    }
+}
+
+fn build_run(
+    spans: &[Span],
+    dialect: &Dialect,
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
     if spans.is_empty() {
         return Err(fail("no spans: nothing to build a run from"));
     }
@@ -239,6 +356,9 @@ fn build_run(spans: &[Span], dialect: &Dialect) -> Result<AgentRun, IngestError>
     }
     let mut priced: BTreeSet<String> = BTreeSet::new();
     let mut unpriced: BTreeSet<String> = BTreeSet::new();
+    let mut any_recorded_cost = false;
+    let mut used_table = false;
+    let mut roles = vec![Role::Container; spans.len()];
     let mut turns = Vec::new();
     for (trace_id, trace_indices) in &by_trace {
         let in_trace: BTreeSet<&str> = trace_indices
@@ -272,6 +392,7 @@ fn build_run(spans: &[Span], dialect: &Dialect) -> Result<AgentRun, IngestError>
             list.sort_by(by_start);
         }
         roots.sort_by(by_start);
+        resolve_trace_roles(spans, trace_indices, &children, &adopters, dialect, &mut roles);
         let mut seen: BTreeSet<usize> = BTreeSet::new();
         for root in roots {
             turns.push(build_turn(
@@ -279,14 +400,32 @@ fn build_run(spans: &[Span], dialect: &Dialect) -> Result<AgentRun, IngestError>
                 spans,
                 &children,
                 &adopters,
+                &roles,
                 dialect,
+                options,
                 &mut priced,
                 &mut unpriced,
+                &mut any_recorded_cost,
+                &mut used_table,
                 &mut seen,
             )?);
         }
     }
     turns.sort_by_key(|a| a.start_unix_nano);
+    let table_as_of = options
+        .prices
+        .as_ref()
+        .map(|p| p.effective_as_of().to_string())
+        .unwrap_or_else(|| PRICE_TABLE_AS_OF.to_string());
+    let pricing = if any_recorded_cost && !used_table && unpriced.is_empty() {
+        None
+    } else {
+        Some(Pricing {
+            table_as_of,
+            priced_models: priced.into_iter().collect(),
+            unpriced_models: unpriced.into_iter().collect(),
+        })
+    };
     Ok(AgentRun {
         session_id,
         dialect: dialect.name.to_string(),
@@ -296,11 +435,7 @@ fn build_run(spans: &[Span], dialect: &Dialect) -> Result<AgentRun, IngestError>
             spans_seen: spans.len() as u64,
             spans_merged: spans.len() as u64,
         },
-        pricing: Some(Pricing {
-            table_as_of: PRICE_TABLE_AS_OF.to_string(),
-            priced_models: priced.into_iter().collect(),
-            unpriced_models: unpriced.into_iter().collect(),
-        }),
+        pricing,
     })
 }
 
@@ -310,14 +445,18 @@ fn build_turn(
     spans: &[Span],
     children: &BTreeMap<&str, Vec<usize>>,
     adopters: &BTreeMap<String, usize>,
+    roles: &[Role],
     dialect: &Dialect,
+    options: &IngestOptions,
     priced: &mut BTreeSet<String>,
     unpriced: &mut BTreeSet<String>,
+    any_recorded_cost: &mut bool,
+    used_table: &mut bool,
     seen: &mut BTreeSet<usize>,
 ) -> Result<AgentTurn, IngestError> {
     let root_span = &spans[root];
     let mut steps = Vec::new();
-    match (dialect.classify)(root_span) {
+    match roles[root] {
         Role::Agent | Role::Container => {
             // The root itself never emits as a step, so seed
             // the set with its position and a cycle back to
@@ -325,12 +464,36 @@ fn build_turn(
             seen.insert(root);
             for &child in children_of(children, adopters, root, root_span) {
                 emit(
-                    child, spans, children, adopters, dialect, priced, unpriced, seen, &mut steps,
+                    child,
+                    spans,
+                    children,
+                    adopters,
+                    roles,
+                    dialect,
+                    options,
+                    priced,
+                    unpriced,
+                    any_recorded_cost,
+                    used_table,
+                    seen,
+                    &mut steps,
                 )?;
             }
         }
         _ => emit(
-            root, spans, children, adopters, dialect, priced, unpriced, seen, &mut steps,
+            root,
+            spans,
+            children,
+            adopters,
+            roles,
+            dialect,
+            options,
+            priced,
+            unpriced,
+            any_recorded_cost,
+            used_table,
+            seen,
+            &mut steps,
         )?,
     }
     let span_count = subtree_len(root, spans, children, adopters);
@@ -423,29 +586,46 @@ fn subtree_len(
     count
 }
 
+fn build_tool_call(span: &Span, dialect: &Dialect) -> ToolCall {
+    let denied = attr(span, "pi.tool.allowed") == Some("false");
+    ToolCall {
+        name: (dialect.tool_name)(span),
+        start_unix_nano: span.start_unix_nano,
+        end_unix_nano: span.end_unix_nano,
+        wait_nanos: 0,
+        is_error: span.is_error || denied,
+        decision: denied.then(|| "reject".to_string()),
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn emit(
     span: usize,
     spans: &[Span],
     children: &BTreeMap<&str, Vec<usize>>,
     adopters: &BTreeMap<String, usize>,
+    roles: &[Role],
     dialect: &Dialect,
+    options: &IngestOptions,
     priced: &mut BTreeSet<String>,
     unpriced: &mut BTreeSet<String>,
+    any_recorded_cost: &mut bool,
+    used_table: &mut bool,
     seen: &mut BTreeSet<usize>,
     sink: &mut Vec<AgentStep>,
 ) -> Result<(), IngestError> {
     // The walk runs on an explicit stack (INV-87). Each frame
-    // holds the steps its subtree emitted. A container frame
-    // splices them into its parent on completion, an agent
-    // frame wraps them in its subagent step. The seen rule
-    // fires when a frame opens or a leaf is reached, the
-    // points the recursive walk tested it.
+    // holds the steps its subtree emitted. A container or model
+    // child frame splices them into its parent on completion, an
+    // agent frame wraps them in its subagent step. The seen rule
+    // fires when a frame opens or a leaf is reached, the points
+    // the recursive walk tested it.
     struct Frame<'a> {
         span: &'a Span,
         kids: &'a [usize],
         next: usize,
         agent_depth: usize,
+        wrap_as_subagent: bool,
         steps: Vec<AgentStep>,
     }
 
@@ -454,6 +634,7 @@ fn emit(
         spans: &'a [Span],
         children: &'a BTreeMap<&str, Vec<usize>>,
         adopters: &BTreeMap<String, usize>,
+        roles: &[Role],
         agent_depth: usize,
         seen: &mut BTreeSet<usize>,
     ) -> Option<Frame<'a>> {
@@ -468,36 +649,48 @@ fn emit(
             kids: children_of(children, adopters, index, &spans[index]),
             next: 0,
             agent_depth,
+            wrap_as_subagent: roles[index] == Role::Agent,
             steps: Vec::new(),
         })
     }
 
     let span_ref = &spans[span];
     let mut stack: Vec<Frame> = Vec::new();
-    match (dialect.classify)(span_ref) {
+    match roles[span] {
         Role::Model => {
-            if seen.insert(span) {
-                sink.push(AgentStep::ModelCall(model_call(
-                    span_ref, dialect, priced, unpriced,
-                )));
+            if !seen.insert(span) {
+                return Ok(());
             }
-            return Ok(());
+            sink.push(AgentStep::ModelCall(model_call(
+                span_ref,
+                dialect,
+                options,
+                priced,
+                unpriced,
+                any_recorded_cost,
+                used_table,
+            )));
+            let kids = children_of(children, adopters, span, span_ref);
+            if kids.is_empty() {
+                return Ok(());
+            }
+            stack.push(Frame {
+                span: span_ref,
+                kids,
+                next: 0,
+                agent_depth: 0,
+                wrap_as_subagent: false,
+                steps: Vec::new(),
+            });
         }
         Role::Tool => {
             if seen.insert(span) {
-                sink.push(AgentStep::ToolCall(ToolCall {
-                    name: (dialect.tool_name)(span_ref),
-                    start_unix_nano: span_ref.start_unix_nano,
-                    end_unix_nano: span_ref.end_unix_nano,
-                    wait_nanos: 0,
-                    is_error: span_ref.is_error,
-                    decision: None,
-                }));
+                sink.push(AgentStep::ToolCall(build_tool_call(span_ref, dialect)));
             }
             return Ok(());
         }
         Role::Container | Role::Agent => {
-            if let Some(frame) = open(span, spans, children, adopters, 0, seen) {
+            if let Some(frame) = open(span, spans, children, adopters, roles, 0, seen) {
                 stack.push(frame);
             }
         }
@@ -510,33 +703,44 @@ fn emit(
             } else {
                 let child = top.kids[top.next];
                 top.next += 1;
-                let depth = top.agent_depth
-                    + usize::from(matches!((dialect.classify)(top.span), Role::Agent));
+                let depth = top.agent_depth + usize::from(top.wrap_as_subagent);
                 (Some(child), depth)
             }
         };
         match child {
-            Some(child) => match (dialect.classify)(&spans[child]) {
+            Some(child) => match roles[child] {
                 Role::Model => {
                     if seen.insert(child) {
-                        let call = model_call(&spans[child], dialect, priced, unpriced);
+                        let call = model_call(
+                            &spans[child],
+                            dialect,
+                            options,
+                            priced,
+                            unpriced,
+                            any_recorded_cost,
+                            used_table,
+                        );
                         stack
                             .last_mut()
                             .expect("frames under construction")
                             .steps
                             .push(AgentStep::ModelCall(call));
+                        let kids = children_of(children, adopters, child, &spans[child]);
+                        if !kids.is_empty() {
+                            stack.push(Frame {
+                                span: &spans[child],
+                                kids,
+                                next: 0,
+                                agent_depth: child_depth,
+                                wrap_as_subagent: false,
+                                steps: Vec::new(),
+                            });
+                        }
                     }
                 }
                 Role::Tool => {
                     if seen.insert(child) {
-                        let step = AgentStep::ToolCall(ToolCall {
-                            name: (dialect.tool_name)(&spans[child]),
-                            start_unix_nano: spans[child].start_unix_nano,
-                            end_unix_nano: spans[child].end_unix_nano,
-                            wait_nanos: 0,
-                            is_error: spans[child].is_error,
-                            decision: None,
-                        });
+                        let step = AgentStep::ToolCall(build_tool_call(&spans[child], dialect));
                         stack
                             .last_mut()
                             .expect("frames under construction")
@@ -545,7 +749,7 @@ fn emit(
                     }
                 }
                 Role::Container | Role::Agent => {
-                    if matches!((dialect.classify)(&spans[child]), Role::Agent)
+                    if roles[child] == Role::Agent
                         && !seen.contains(&child)
                         && child_depth + 1 > MAX_AGENT_NESTING
                     {
@@ -553,30 +757,31 @@ fn emit(
                             "session nests agents deeper than the {MAX_AGENT_NESTING} level budget"
                         )));
                     }
-                    if let Some(frame) = open(child, spans, children, adopters, child_depth, seen) {
+                    if let Some(frame) =
+                        open(child, spans, children, adopters, roles, child_depth, seen)
+                    {
                         stack.push(frame);
                     }
                 }
             },
             None => {
                 let mut frame = stack.pop().expect("frames under construction");
-                match (dialect.classify)(frame.span) {
-                    Role::Agent => {
-                        let step = AgentStep::Subagent(SubagentRun {
-                            agent_id: (dialect.agent_id)(frame.span),
-                            start_unix_nano: frame.span.start_unix_nano,
-                            end_unix_nano: frame.span.end_unix_nano,
-                            steps: frame.steps,
-                        });
-                        match stack.last_mut() {
-                            Some(parent) => parent.steps.push(step),
-                            None => sink.push(step),
-                        }
+                if frame.wrap_as_subagent {
+                    let step = AgentStep::Subagent(SubagentRun {
+                        agent_id: (dialect.agent_id)(frame.span),
+                        start_unix_nano: frame.span.start_unix_nano,
+                        end_unix_nano: frame.span.end_unix_nano,
+                        steps: frame.steps,
+                    });
+                    match stack.last_mut() {
+                        Some(parent) => parent.steps.push(step),
+                        None => sink.push(step),
                     }
-                    _ => match stack.last_mut() {
+                } else {
+                    match stack.last_mut() {
                         Some(parent) => parent.steps.append(&mut frame.steps),
                         None => sink.append(&mut frame.steps),
-                    },
+                    }
                 }
             }
         }
@@ -584,11 +789,23 @@ fn emit(
     Ok(())
 }
 
+fn recorded_cost(span: &Span, dialect: &Dialect, options: &IngestOptions) -> Option<f64> {
+    if dialect.name != "genai" {
+        return None;
+    }
+    let attrs = options.effective_cost_attributes();
+    attr_f64(span, &attrs)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn model_call(
     span: &Span,
     dialect: &Dialect,
+    options: &IngestOptions,
     priced: &mut BTreeSet<String>,
     unpriced: &mut BTreeSet<String>,
+    any_recorded_cost: &mut bool,
+    used_table: &mut bool,
 ) -> ModelCall {
     let tokens = (dialect.tokens)(span);
     let cache_read = tokens.cache_read.min(tokens.gross_input);
@@ -605,13 +822,20 @@ fn model_call(
         cache_creation_tokens: tokens.cache_creation,
         cost_usd: 0.0,
     };
-    match price_call(&call) {
-        Some(cost) => {
-            call.cost_usd = cost;
-            priced.insert(call.model.clone());
-        }
-        None => {
-            unpriced.insert(call.model.clone());
+    if let Some(cost) = recorded_cost(span, dialect, options) {
+        call.cost_usd = cost;
+        priced.insert(call.model.clone());
+        *any_recorded_cost = true;
+    } else {
+        match price_call_with_table(&call, options.prices.as_ref()) {
+            Some(cost) => {
+                call.cost_usd = cost;
+                priced.insert(call.model.clone());
+                *used_table = true;
+            }
+            None => {
+                unpriced.insert(call.model.clone());
+            }
         }
     }
     call

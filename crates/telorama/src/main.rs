@@ -16,27 +16,27 @@ fn usage() -> &'static str {
     concat!(
         "telorama ",
         env!("CARGO_PKG_VERSION"),
-        " — deterministic OpenTelemetry visualization engine\n\n",
+        " - deterministic OpenTelemetry visualization engine\n\n",
         "Zero-config commands (--out defaults to stdout; use --out - for stdout):\n",
         "  telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
         "  telorama map <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
         "  telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
         "  telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]\n",
         "  telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]\n",
-        "  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames | --burn]\n",
-        "  telorama diff <before> <after> [--dialect <dialect>] [--out <out.svg|out.html|out.json|->] [--theme light|dark] [--html] [--json] [--fail-on-regression]\n",
-        "  telorama share <input> [--spans <spans.json>] [--dialect <dialect>] [--mode auto|incident|trace|map|sankey|heatmap|agent|token_burn|profile] --out <dir> [--base-url <url>]\n",
-        "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]\n\n",
+        "  telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--fail-over-usd <usd>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames | --burn]\n",
+        "  telorama diff <before> <after> [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--out <out.svg|out.html|out.json|->] [--theme light|dark] [--html] [--json] [--fail-on-regression]\n",
+        "  telorama share <input> [--spans <spans.json>] [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--fail-over-usd <usd>] [--mode auto|incident|trace|map|sankey|heatmap|agent|token_burn|profile] --out <dir> [--base-url <url>]\n",
+        "  telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]\n\n",
         "Discovery & setup:\n",
         "  telorama sessions [--limit <N>] [--dir <path>] [--json]\n",
         "  telorama mcp-config [claude-code|claude-desktop|codex|cursor]\n\n",
         "Scene & session pipeline:\n",
         "  telorama inspect <traces.json>\n",
         "  telorama validate <scene.json>\n",
-        "  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--state <state.json>] [--theme light|dark] --out <scene.svg|->\n",
+        "  telorama render --scene <scene.json> [--traces <traces.json>] [--profile <stacks.txt>] [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--state <state.json>] [--theme light|dark] --out <scene.svg|->\n",
         "  telorama render-html --scene <scene.json> [...] [--theme light|dark] --out <scene.html|->\n",
-        "  telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>]\n",
-        "  telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]\n",
+        "  telorama session (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>]\n",
+        "  telorama frames (--logs <logs> [--spans <spans.json>] | --spans <spans.json>) [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--theme light|dark] --out <frames.jsonl> [--html <framebook.html>]\n",
         "  telorama schema\n\n",
         "Dialects: auto, claude_code, codex, claude_code_jsonl, codex_jsonl, genai, openinference\n",
         "Options: -h, --help | -V, --version"
@@ -168,11 +168,70 @@ fn check_allowed_flags(
     Ok(())
 }
 
+fn all_flag_values<'a>(args: &'a [String], name: &str) -> Result<Vec<&'a str>, String> {
+    let mut values = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == name {
+            let v = args
+                .get(i + 1)
+                .ok_or_else(|| format!("missing value for {name}"))?;
+            values.push(v.as_str());
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+    Ok(values)
+}
+
+fn parse_ingest_options(args: &[String]) -> Result<telorama_ingest::IngestOptions, String> {
+    let mut cost_attributes = Vec::new();
+    for raw in all_flag_values(args, "--cost-attr")? {
+        for part in raw.split(',') {
+            let trimmed = part.trim();
+            if trimmed.is_empty() {
+                return Err("empty --cost-attr value".to_string());
+            }
+            cost_attributes.push(trimmed.to_string());
+        }
+    }
+    let prices = match flag(args, "--prices")? {
+        Some(path) => {
+            let text = read_file(path)?;
+            Some(telorama_ingest::PriceTable::from_json(&text).map_err(|e| e.to_string())?)
+        }
+        None => None,
+    };
+    Ok(telorama_ingest::IngestOptions {
+        cost_attributes,
+        prices,
+    })
+}
+
+fn parse_fail_over_usd(args: &[String]) -> Result<Option<f64>, String> {
+    match flag(args, "--fail-over-usd")? {
+        Some(raw) => {
+            let val: f64 = raw.parse().map_err(|_| {
+                format!("invalid --fail-over-usd value {raw:?}: expected non-negative number")
+            })?;
+            if !val.is_finite() || val < 0.0 {
+                return Err(format!(
+                    "invalid --fail-over-usd value {raw:?}: expected finite non-negative USD ceiling"
+                ));
+            }
+            Ok(Some(val))
+        }
+        None => Ok(None),
+    }
+}
+
 /// Build an agent run from a session export in the named dialect (or auto-detect).
 fn parse_session(
     logs_path: Option<&str>,
     spans_path: Option<&str>,
     dialect: &str,
+    options: &telorama_ingest::IngestOptions,
 ) -> Result<(telorama_scene::AgentRun, Vec<telorama_scene::Span>), String> {
     let spans_text = match spans_path {
         Some(path) => Some(read_file(path)?),
@@ -198,10 +257,9 @@ fn parse_session(
                 return Err(format!("session --dialect {resolved} needs --spans"));
             }
             match resolved {
-                "genai" => {
-                    telorama_ingest::parse_genai_session(&spans).map_err(|e| e.to_string())?
-                }
-                _ => telorama_ingest::parse_openinference_session(&spans)
+                "genai" => telorama_ingest::parse_genai_session_with_options(&spans, options)
+                    .map_err(|e| e.to_string())?,
+                _ => telorama_ingest::parse_openinference_session_with_options(&spans, options)
                     .map_err(|e| e.to_string())?,
             }
         }
@@ -209,13 +267,15 @@ fn parse_session(
             let text = logs_text
                 .as_deref()
                 .ok_or_else(|| "session --dialect claude_code_jsonl needs --logs".to_string())?;
-            telorama_ingest::parse_claude_code_jsonl(text).map_err(|e| e.to_string())?
+            telorama_ingest::parse_claude_code_jsonl_with_options(text, options)
+                .map_err(|e| e.to_string())?
         }
         "codex_jsonl" => {
             let text = logs_text
                 .as_deref()
                 .ok_or_else(|| "session --dialect codex_jsonl needs --logs".to_string())?;
-            telorama_ingest::parse_codex_jsonl(text).map_err(|e| e.to_string())?
+            telorama_ingest::parse_codex_jsonl_with_options(text, options)
+                .map_err(|e| e.to_string())?
         }
         "claude_code" | "codex" => {
             let text = logs_text
@@ -224,9 +284,8 @@ fn parse_session(
             match resolved {
                 "claude_code" => telorama_ingest::parse_claude_code_session(text, &spans)
                     .map_err(|e| e.to_string())?,
-                _ => {
-                    telorama_ingest::parse_codex_session(text, &spans).map_err(|e| e.to_string())?
-                }
+                _ => telorama_ingest::parse_codex_session_with_options(text, &spans, options)
+                    .map_err(|e| e.to_string())?,
             }
         }
         other => {
@@ -277,13 +336,15 @@ fn write_rendered_scene(
     write_text_output(out_text, out_path)
 }
 
-const RENDER_FLAGS: [&str; 9] = [
+const RENDER_FLAGS: [&str; 11] = [
     "--scene",
     "--traces",
     "--profile",
     "--session-logs",
     "--session-spans",
     "--dialect",
+    "--cost-attr",
+    "--prices",
     "--state",
     "--theme",
     "--out",
@@ -299,6 +360,7 @@ fn cmd_render_html(args: &[String]) -> Result<String, String> {
 
 fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
     check_allowed_flags(args, "render", &RENDER_FLAGS, &["--html"])?;
+    let ingest_options = parse_ingest_options(args)?;
     let (Some(scene_path), Some(out_path)) = (flag(args, "--scene")?, flag(args, "--out")?) else {
         return Err(format!("render needs --scene and --out\n{}", usage()));
     };
@@ -333,6 +395,7 @@ fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
             logs_flag,
             spans_flag,
             flag(args, "--dialect")?.unwrap_or("auto"),
+            &ingest_options,
         )?;
         session_spans = spans;
         Some(run)
@@ -363,11 +426,13 @@ fn cmd_render_like(args: &[String], html: bool) -> Result<String, String> {
     )
 }
 
-const INCIDENT_FLAGS: [&str; 7] = [
+const INCIDENT_FLAGS: [&str; 9] = [
     "--traces",
     "--session-logs",
     "--session-spans",
     "--dialect",
+    "--cost-attr",
+    "--prices",
     "--theme",
     "--out",
     "--render",
@@ -375,6 +440,7 @@ const INCIDENT_FLAGS: [&str; 7] = [
 
 fn cmd_incident(args: &[String]) -> Result<String, String> {
     check_allowed_flags(args, "incident", &INCIDENT_FLAGS, &["--html"])?;
+    let ingest_options = parse_ingest_options(args)?;
     let Some(traces_path) = flag(args, "--traces")? else {
         return Err(format!("incident needs --traces\n{}", usage()));
     };
@@ -392,6 +458,7 @@ fn cmd_incident(args: &[String]) -> Result<String, String> {
             logs_flag,
             spans_flag,
             flag(args, "--dialect")?.unwrap_or("auto"),
+            &ingest_options,
         )?;
         session_spans = spans;
         Some(run)
@@ -447,10 +514,12 @@ fn build_framebook_html(
     )
 }
 
-const FRAMES_FLAGS: [&str; 6] = [
+const FRAMES_FLAGS: [&str; 8] = [
     "--logs",
     "--spans",
     "--dialect",
+    "--cost-attr",
+    "--prices",
     "--theme",
     "--out",
     "--html",
@@ -458,6 +527,7 @@ const FRAMES_FLAGS: [&str; 6] = [
 
 fn cmd_frames(args: &[String]) -> Result<String, String> {
     check_allowed_flags(args, "frames", &FRAMES_FLAGS, &[])?;
+    let ingest_options = parse_ingest_options(args)?;
     let Some(out_path) = flag(args, "--out")? else {
         return Err(format!("frames needs --out\n{}", usage()));
     };
@@ -469,6 +539,7 @@ fn cmd_frames(args: &[String]) -> Result<String, String> {
         flag(args, "--logs")?,
         flag(args, "--spans")?,
         flag(args, "--dialect")?.unwrap_or("auto"),
+        &ingest_options,
     )?;
     let frames = telorama_scene::session_frames_with_theme(&run, "telorama-cli", theme);
     if frames.is_empty() {
@@ -517,11 +588,18 @@ fn cmd_frames(args: &[String]) -> Result<String, String> {
 }
 
 fn cmd_session(args: &[String]) -> Result<String, String> {
-    check_allowed_flags(args, "session", &["--logs", "--spans", "--dialect"], &[])?;
+    check_allowed_flags(
+        args,
+        "session",
+        &["--logs", "--spans", "--dialect", "--cost-attr", "--prices"],
+        &[],
+    )?;
+    let ingest_options = parse_ingest_options(args)?;
     let (run, _) = parse_session(
         flag(args, "--logs")?,
         flag(args, "--spans")?,
         flag(args, "--dialect")?.unwrap_or("auto"),
+        &ingest_options,
     )?;
     let mut out = serde_json::to_string_pretty(&run).map_err(|e| e.to_string())?;
     out.push('\n');
@@ -744,7 +822,62 @@ fn cmd_profile(args: &[String]) -> Result<String, String> {
     )
 }
 
-fn cmd_agent(args: &[String]) -> Result<String, String> {
+fn run_cost_usd(run: &telorama_scene::AgentRun) -> f64 {
+    run.turns.iter().fold(0.0f64, |acc, t| {
+        telorama_scene::add_costs(acc, t.cost_usd.max(0.0))
+    })
+}
+
+fn spans_cost_usd(
+    spans: &[telorama_scene::Span],
+    options: &telorama_ingest::IngestOptions,
+) -> f64 {
+    let attrs = options.effective_cost_attributes();
+    let span_cost = |span: &telorama_scene::Span| -> Option<f64> {
+        for key in &attrs {
+            if let Some(raw) = span.attributes.get(*key)
+                && let Ok(val) = raw.parse::<f64>()
+                && val.is_finite()
+                && val >= 0.0
+            {
+                return Some(val);
+            }
+        }
+        None
+    };
+    let mut parents_with_costed_child = std::collections::BTreeSet::new();
+    for s in spans {
+        if span_cost(s).is_some()
+            && let Some(parent_id) = s.parent_span_id.as_deref()
+        {
+            parents_with_costed_child.insert((s.trace_id.as_str(), parent_id));
+        }
+    }
+    let mut total = 0.0f64;
+    for s in spans {
+        if parents_with_costed_child.contains(&(s.trace_id.as_str(), s.span_id.as_str())) {
+            continue;
+        }
+        if let Some(cost) = span_cost(s) {
+            total = telorama_scene::add_costs(total, cost);
+        }
+    }
+    total
+}
+
+fn format_spend_gate(total_cost_usd: f64, ceiling: f64) -> (String, ExitCode) {
+    let exceeded = total_cost_usd > ceiling;
+    let status = if exceeded { "exceeded" } else { "ok" };
+    let line = format!("total_cost_usd: ${total_cost_usd:.4} (ceiling: ${ceiling:.4}, status: {status})\n");
+    let code = if exceeded {
+        ExitCode::from(1)
+    } else {
+        ExitCode::SUCCESS
+    };
+    (line, code)
+}
+
+fn cmd_agent(args: &[String]) -> Result<(String, ExitCode), String> {
     let (positional_path, rest): (Option<&str>, &[String]) = match args.first() {
         Some(first) if !first.starts_with('-') => (Some(first.as_str()), &args[1..]),
         _ => (None, args),
@@ -752,9 +885,20 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
     check_allowed_flags(
         rest,
         "agent",
-        &["--spans", "--dialect", "--out", "--theme", "--dir"],
+        &[
+            "--spans",
+            "--dialect",
+            "--cost-attr",
+            "--prices",
+            "--fail-over-usd",
+            "--out",
+            "--theme",
+            "--dir",
+        ],
         &["--html", "--frames", "--burn", "--latest"],
     )?;
+    let ingest_options = parse_ingest_options(rest)?;
+    let fail_over_usd = parse_fail_over_usd(rest)?;
     if has_bool_flag(rest, "--frames") && has_bool_flag(rest, "--burn") {
         return Err("pass either --frames or --burn, not both".to_string());
     }
@@ -798,11 +942,12 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
             txt.contains("\"resourceSpans\"") && !txt.contains("\"resourceLogs\"")
         });
     let (run, spans) = if is_span_only {
-        parse_session(None, Some(input_path), dialect)?
+        parse_session(None, Some(input_path), dialect, &ingest_options)?
     } else {
-        parse_session(Some(input_path), spans_flag, dialect)?
+        parse_session(Some(input_path), spans_flag, dialect, &ingest_options)?
     };
-    if has_bool_flag(rest, "--frames") {
+    let total_cost = run_cost_usd(&run);
+    let (mut out_text, code) = if has_bool_flag(rest, "--frames") {
         let frames = telorama_scene::session_frames_with_theme(&run, "telorama-cli", theme);
         if frames.is_empty() {
             return Err("the session has no turns: nothing to frame".to_string());
@@ -828,38 +973,51 @@ fn cmd_agent(args: &[String]) -> Result<String, String> {
             ));
         }
         let doc = build_framebook_html(&run.session_id, theme, frames.len(), &book);
-        return match out_path {
-            None | Some("-") => Ok(doc),
+        let text = match out_path {
+            None | Some("-") => doc,
             Some(path) => {
                 std::fs::write(path, &doc).map_err(|e| format!("cannot write {path}: {e}"))?;
-                Ok(format!(
+                format!(
                     "wrote {} frames ({} bytes, fnv1a64 {})\n",
                     frames.len(),
                     doc.len(),
                     telorama_scene::content_hash(doc.as_bytes())
-                ))
+                )
             }
         };
-    }
-    let scene = if has_bool_flag(rest, "--burn") {
-        telorama_scene::token_burn_scene(&run, "telorama-cli", theme)?
+        (text, ExitCode::SUCCESS)
     } else {
-        telorama_scene::agent_scene(&run, "telorama-cli", theme)?
+        let scene = if has_bool_flag(rest, "--burn") {
+            telorama_scene::token_burn_scene(&run, "telorama-cli", theme)?
+        } else {
+            telorama_scene::agent_scene(&run, "telorama-cli", theme)?
+        };
+        let findings = telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
+        let data = telorama_svg::SceneData {
+            spans: &[],
+            stacks: &[],
+            agent_run: Some(&run),
+            agent_state: &[],
+            findings: &findings,
+        };
+        let text = write_rendered_scene(
+            &scene,
+            &data,
+            out_path,
+            wants_html(out_path, has_bool_flag(rest, "--html")),
+        )?;
+        (text, ExitCode::SUCCESS)
     };
-    let findings = telorama_scene::investigate(&spans, Some(&run), scene.context.range.seconds());
-    let data = telorama_svg::SceneData {
-        spans: &[],
-        stacks: &[],
-        agent_run: Some(&run),
-        agent_state: &[],
-        findings: &findings,
-    };
-    write_rendered_scene(
-        &scene,
-        &data,
-        out_path,
-        wants_html(out_path, has_bool_flag(rest, "--html")),
-    )
+    if let Some(ceiling) = fail_over_usd {
+        let (gate_line, gate_code) = format_spend_gate(total_cost, ceiling);
+        if matches!(out_path, None | Some("-")) {
+            eprint!("{gate_line}");
+        } else {
+            out_text.push_str(&gate_line);
+        }
+        return Ok((out_text, gate_code));
+    }
+    Ok((out_text, code))
 }
 
 fn looks_like_plain_otlp_trace(text: &str) -> bool {
@@ -868,6 +1026,9 @@ fn looks_like_plain_otlp_trace(text: &str) -> bool {
         && !text.contains("openinference.span.kind")
         && !text.contains("llm.model_name")
         && !text.contains("gen_ai.")
+        && !text.contains("\"pi.seat\"")
+        && !text.contains("\"pi.task\"")
+        && !text.contains("\"pi.tool\"")
 }
 
 fn file_label(path: &str) -> &str {
@@ -881,15 +1042,16 @@ fn parse_session_for_diff(
     path: &str,
     text: &str,
     dialect: &str,
+    options: &telorama_ingest::IngestOptions,
 ) -> Result<telorama_scene::AgentRun, String> {
     let is_span_only = matches!(dialect, "genai" | "openinference")
         || (dialect == "auto"
             && text.contains("\"resourceSpans\"")
             && !text.contains("\"resourceLogs\""));
     let (run, _) = if is_span_only {
-        parse_session(None, Some(path), dialect)?
+        parse_session(None, Some(path), dialect, options)?
     } else {
-        parse_session(Some(path), None, dialect)?
+        parse_session(Some(path), None, dialect, options)?
     };
     Ok(run)
 }
@@ -905,9 +1067,10 @@ fn cmd_diff(args: &[String]) -> Result<(String, ExitCode), String> {
     check_allowed_flags(
         rest,
         "diff",
-        &["--dialect", "--out", "--theme"],
+        &["--dialect", "--cost-attr", "--prices", "--out", "--theme"],
         &["--html", "--json", "--fail-on-regression"],
     )?;
+    let ingest_options = parse_ingest_options(rest)?;
     let out_path = flag(rest, "--out")?;
     let wants_json =
         has_bool_flag(rest, "--json") || out_path.is_some_and(|p| p != "-" && p.ends_with(".json"));
@@ -953,8 +1116,8 @@ fn cmd_diff(args: &[String]) -> Result<(String, ExitCode), String> {
                 json,
             )
         } else {
-            let b_run = parse_session_for_diff(before_path, &before_text, "auto")?;
-            let a_run = parse_session_for_diff(after_path, &after_text, "auto")?;
+            let b_run = parse_session_for_diff(before_path, &before_text, "auto", &ingest_options)?;
+            let a_run = parse_session_for_diff(after_path, &after_text, "auto", &ingest_options)?;
             let diff = telorama_scene::diff_sessions(&b_run, &a_run)?;
             let reg = diff.has_regression;
             let svg = (!wants_json)
@@ -969,8 +1132,8 @@ fn cmd_diff(args: &[String]) -> Result<(String, ExitCode), String> {
             )
         }
     } else {
-        let b_run = parse_session_for_diff(before_path, &before_text, dialect)?;
-        let a_run = parse_session_for_diff(after_path, &after_text, dialect)?;
+        let b_run = parse_session_for_diff(before_path, &before_text, dialect, &ingest_options)?;
+        let a_run = parse_session_for_diff(after_path, &after_text, dialect, &ingest_options)?;
         let diff = telorama_scene::diff_sessions(&b_run, &a_run)?;
         let reg = diff.has_regression;
         let svg = (!wants_json)
@@ -1015,6 +1178,124 @@ fn with_scene_theme(
 ) -> telorama_scene::Scene {
     scene.theme = theme;
     scene
+}
+
+fn finding_cost_usd(finding: &telorama_scene::Finding, total_cost_usd: f64) -> Option<f64> {
+    if finding.kind != "cost" {
+        return None;
+    }
+    for point in &finding.evidence {
+        if point.label == "turn_cost_usd"
+            && let Ok(parsed) = point.value.trim_start_matches('$').parse::<f64>()
+            && parsed.is_finite()
+        {
+            return Some(parsed);
+        }
+    }
+    Some(total_cost_usd)
+}
+
+fn build_share_findings_json(
+    scene: &telorama_scene::Scene,
+    run: Option<&telorama_scene::AgentRun>,
+    findings: &[telorama_scene::Finding],
+    total_cost_usd: f64,
+) -> Result<String, String> {
+    let mut tool_errors = 0u64;
+    let mut cache_hit_ratio = None;
+    let mut unpriced_models: Vec<String> = Vec::new();
+    let mut tokens = serde_json::Value::Null;
+    let dialect = run.map(|r| r.dialect.clone());
+    if let Some(run) = run {
+        for turn in &run.turns {
+            telorama_scene::AgentStep::walk(&turn.steps, &mut |s| {
+                if let telorama_scene::AgentStep::ToolCall(tc) = s
+                    && tc.is_error
+                {
+                    tool_errors += 1;
+                }
+            });
+        }
+        let uncached_input: u64 = run.turns.iter().map(|t| t.input_tokens).sum();
+        let cache_read: u64 = run.turns.iter().map(|t| t.cache_read_tokens).sum();
+        let cache_creation: u64 = run.turns.iter().map(|t| t.cache_creation_tokens).sum();
+        let output: u64 = run.turns.iter().map(|t| t.output_tokens).sum();
+        let gross_input = uncached_input.saturating_add(cache_read);
+        let prompt = gross_input.saturating_add(cache_creation);
+        cache_hit_ratio = (prompt > 0).then(|| cache_read as f64 / prompt as f64);
+        tokens = serde_json::json!({
+            "uncached_input": uncached_input,
+            "cache_read": cache_read,
+            "cache_creation": cache_creation,
+            "output": output,
+            "gross_input": gross_input,
+        });
+        if let Some(p) = &run.pricing {
+            unpriced_models = p.unpriced_models.clone();
+        }
+    }
+    let entries: Vec<serde_json::Value> = findings
+        .iter()
+        .map(|f| {
+            serde_json::json!({
+                "rank": f.rank,
+                "kind": f.kind,
+                "subject": f.subject,
+                "message": f.statement,
+                "exemplars": f.exemplars,
+                "cost_usd": finding_cost_usd(f, total_cost_usd),
+                "evidence": f.evidence,
+            })
+        })
+        .collect();
+    let report = serde_json::json!({
+        "schema_version": "1",
+        "telorama_version": env!("CARGO_PKG_VERSION"),
+        "headline": scene.headline,
+        "title": scene.title,
+        "dialect": dialect,
+        "total_cost_usd": total_cost_usd,
+        "tool_errors": tool_errors,
+        "cache_hit_ratio": cache_hit_ratio,
+        "unpriced_models": unpriced_models,
+        "tokens": tokens,
+        "findings": entries,
+    });
+    let mut json = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
+    json.push('\n');
+    Ok(json)
+}
+
+fn run_stats(run: &telorama_scene::AgentRun) -> (f64, f64, i64, u64) {
+    let cost = run_cost_usd(run);
+    let input: u64 = run.turns.iter().map(|t| t.input_tokens).sum();
+    let cache_read: u64 = run.turns.iter().map(|t| t.cache_read_tokens).sum();
+    let cache_write: u64 = run.turns.iter().map(|t| t.cache_creation_tokens).sum();
+    let prompt = input.saturating_add(cache_read).saturating_add(cache_write);
+    let hit_ratio = if prompt > 0 {
+        cache_read as f64 / prompt as f64
+    } else {
+        0.0
+    };
+    let min_s = run
+        .turns
+        .iter()
+        .map(|t| t.start_unix_nano)
+        .min()
+        .unwrap_or(0);
+    let max_e = run.turns.iter().map(|t| t.end_unix_nano).max().unwrap_or(0);
+    let wall = max_e.saturating_sub(min_s).max(0);
+    let mut tool_errors = 0u64;
+    for turn in &run.turns {
+        telorama_scene::AgentStep::walk(&turn.steps, &mut |s| {
+            if let telorama_scene::AgentStep::ToolCall(tc) = s
+                && tc.is_error
+            {
+                tool_errors += 1;
+            }
+        });
+    }
+    (cost, hit_ratio, wall, tool_errors)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1065,36 +1346,7 @@ fn build_share_markdown(
             telorama_svg::fmt_duration(p99),
         ));
     } else if let Some(run) = run {
-        let cost = run.turns.iter().fold(0.0f64, |acc, t| {
-            telorama_scene::add_costs(acc, t.cost_usd.max(0.0))
-        });
-        let input: u64 = run.turns.iter().map(|t| t.input_tokens).sum();
-        let cache_read: u64 = run.turns.iter().map(|t| t.cache_read_tokens).sum();
-        let cache_write: u64 = run.turns.iter().map(|t| t.cache_creation_tokens).sum();
-        let prompt = input.saturating_add(cache_read).saturating_add(cache_write);
-        let hit_ratio = if prompt > 0 {
-            cache_read as f64 / prompt as f64
-        } else {
-            0.0
-        };
-        let min_s = run
-            .turns
-            .iter()
-            .map(|t| t.start_unix_nano)
-            .min()
-            .unwrap_or(0);
-        let max_e = run.turns.iter().map(|t| t.end_unix_nano).max().unwrap_or(0);
-        let wall = max_e.saturating_sub(min_s).max(0);
-        let mut tool_errors = 0u64;
-        for turn in &run.turns {
-            telorama_scene::AgentStep::walk(&turn.steps, &mut |s| {
-                if let telorama_scene::AgentStep::ToolCall(tc) = s
-                    && tc.is_error
-                {
-                    tool_errors += 1;
-                }
-            });
-        }
+        let (cost, hit_ratio, wall, tool_errors) = run_stats(run);
         md.push_str("| Dialect | Turns | Spend | Cache hit | Wall time | Tool errors |\n");
         md.push_str("|:---|---:|---:|---:|---:|---:|\n");
         md.push_str(&format!(
@@ -1142,7 +1394,7 @@ fn build_share_markdown(
                 ));
             } else {
                 md.push_str(&format!(
-                    "- **#{} (`{}`)**: {} — exemplars: {exemplars}\n",
+                    "- **#{} (`{}`)**: {} (exemplars: {exemplars})\n",
                     f.rank, f.kind, f.statement
                 ));
             }
@@ -1156,7 +1408,7 @@ fn build_share_markdown(
     md
 }
 
-fn cmd_share(args: &[String]) -> Result<String, String> {
+fn cmd_share(args: &[String]) -> Result<(String, ExitCode), String> {
     let Some(input_path) = args.first().filter(|a| !a.starts_with('-')) else {
         return Err(format!("missing input file path\n{}", usage()));
     };
@@ -1164,9 +1416,20 @@ fn cmd_share(args: &[String]) -> Result<String, String> {
     check_allowed_flags(
         rest,
         "share",
-        &["--spans", "--dialect", "--mode", "--out", "--base-url"],
+        &[
+            "--spans",
+            "--dialect",
+            "--cost-attr",
+            "--prices",
+            "--fail-over-usd",
+            "--mode",
+            "--out",
+            "--base-url",
+        ],
         &[],
     )?;
+    let ingest_options = parse_ingest_options(rest)?;
+    let fail_over_usd = parse_fail_over_usd(rest)?;
     let out_dir =
         flag(rest, "--out")?.ok_or_else(|| format!("share needs --out <dir>\n{}", usage()))?;
     let dialect = flag(rest, "--dialect")?.unwrap_or("auto");
@@ -1188,6 +1451,7 @@ fn cmd_share(args: &[String]) -> Result<String, String> {
     let mut owned_spans: Vec<telorama_scene::Span> = Vec::new();
     let mut owned_stacks: Vec<telorama_scene::StackSample> = Vec::new();
     let mut owned_run: Option<telorama_scene::AgentRun> = None;
+    let mut session_spans: Vec<telorama_scene::Span> = Vec::new();
 
     let is_profile = mode == "profile"
         || (mode == "auto"
@@ -1257,23 +1521,29 @@ fn cmd_share(args: &[String]) -> Result<String, String> {
                 && spans_flag.is_none()
                 && input_text.contains("\"resourceSpans\"")
                 && !input_text.contains("\"resourceLogs\""));
-        let (run, _) = if is_span_only {
-            parse_session(None, Some(input_path), dialect)?
+        let (run, s_spans) = if is_span_only {
+            parse_session(None, Some(input_path), dialect, &ingest_options)?
         } else {
-            parse_session(Some(input_path), spans_flag, dialect)?
+            parse_session(Some(input_path), spans_flag, dialect, &ingest_options)?
         };
         let scene = if mode == "token_burn" {
             telorama_scene::token_burn_scene(&run, "telorama-cli", telorama_scene::Theme::Light)?
         } else {
             telorama_scene::agent_scene(&run, "telorama-cli", telorama_scene::Theme::Light)?
         };
+        session_spans = s_spans;
         owned_run = Some(run);
         scene
     };
 
     let dark_scene = with_scene_theme(light_scene.clone(), telorama_scene::Theme::Dark);
+    let investigation_spans = if owned_run.is_some() {
+        session_spans.as_slice()
+    } else {
+        owned_spans.as_slice()
+    };
     let findings = telorama_scene::investigate(
-        &owned_spans,
+        investigation_spans,
         owned_run.as_ref(),
         light_scene.context.range.seconds(),
     );
@@ -1294,6 +1564,17 @@ fn cmd_share(args: &[String]) -> Result<String, String> {
         &svg_light,
         &telorama_svg::palette_for(telorama_scene::Theme::Light),
     );
+
+    let total_cost_usd = match owned_run.as_ref() {
+        Some(run) => run_cost_usd(run),
+        None => spans_cost_usd(&owned_spans, &ingest_options),
+    };
+    let findings_json = build_share_findings_json(
+        &light_scene,
+        owned_run.as_ref(),
+        &findings,
+        total_cost_usd,
+    )?;
 
     let light_hash = telorama_scene::content_hash(svg_light.as_bytes());
     let dark_hash = telorama_scene::content_hash(svg_dark.as_bytes());
@@ -1317,6 +1598,7 @@ fn cmd_share(args: &[String]) -> Result<String, String> {
         ("scene-dark.svg", &svg_dark),
         ("scene.html", &html_doc),
         ("summary.md", &summary_md),
+        ("findings.json", &findings_json),
     ];
     let mut manifest = String::new();
     for (name, content) in artifacts {
@@ -1330,7 +1612,14 @@ fn cmd_share(args: &[String]) -> Result<String, String> {
             telorama_scene::content_hash(content.as_bytes())
         ));
     }
-    Ok(manifest)
+    let code = if let Some(ceiling) = fail_over_usd {
+        let (gate_line, gate_code) = format_spend_gate(total_cost_usd, ceiling);
+        manifest.push_str(&gate_line);
+        gate_code
+    } else {
+        ExitCode::SUCCESS
+    };
+    Ok((manifest, code))
 }
 
 fn run() -> Result<(String, ExitCode), String> {
@@ -1366,9 +1655,9 @@ fn run() -> Result<(String, ExitCode), String> {
             cmd_trace_oneliner(TraceKind::Heatmap, &args[1..]).map(|s| (s, ExitCode::SUCCESS))
         }
         Some("profile") => cmd_profile(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
-        Some("agent") => cmd_agent(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("agent") => cmd_agent(&args[1..]),
         Some("diff") => cmd_diff(&args[1..]),
-        Some("share") => cmd_share(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
+        Some("share") => cmd_share(&args[1..]),
         Some("sessions") => cmd_sessions(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("mcp-config") => cmd_mcp_config(&args[1..]).map(|s| (s, ExitCode::SUCCESS)),
         Some("schema") if args.len() == 1 => {

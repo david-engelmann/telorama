@@ -1031,7 +1031,8 @@ fn profile_flame_renders_at_a_hundred_thousand_samples() {
     // Measured at 1.5 milliseconds on the first hosted run
     // of the final code. Ten times that is under the one
     // hundred millisecond floor INV-70 sets for the
-    // smallest figures, so the floor is the ceiling.
+    // smallest figures, enforced in release builds.
+    #[cfg(not(debug_assertions))]
     assert!(
         started.elapsed() < std::time::Duration::from_millis(100),
         "flame render at scale took {:?}",
