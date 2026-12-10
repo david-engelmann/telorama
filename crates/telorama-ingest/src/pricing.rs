@@ -1,18 +1,142 @@
 //! The renderer's own token price table, shared by every dialect
-//! that exports tokens but no cost. Prices are US dollars per
-//! million tokens. Prices rot; the table date rides on every priced
-//! run so a reader can judge the estimate.
+//! that exports tokens but no cost, plus user-supplied price overrides
+//! and ingest options. Prices are US dollars per million tokens.
+//! Prices rot; the table date rides on every priced run so a reader
+//! can judge the estimate.
 
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
 use telorama_scene::ModelCall;
 
-/// The date the price table below was compiled.
+use crate::{IngestError, fail};
+
+/// The date the built-in price table below was compiled.
 pub const PRICE_TABLE_AS_OF: &str = "2026-11-25";
 
+/// Default recorded span cost attributes checked when an export does
+/// not name an override attribute via `--cost-attr`.
+pub const DEFAULT_COST_ATTRIBUTES: &[&str] =
+    &["pi.cost_usd", "gen_ai.usage.cost_usd", "gen_ai.cost_usd"];
+
 /// One model's prices in US dollars per million tokens.
-struct ModelPrice {
-    input: f64,
-    cached_input: f64,
-    output: f64,
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct ModelPrice {
+    /// Price in USD per million uncached input tokens.
+    pub input: f64,
+    /// Price in USD per million cached input read tokens.
+    #[serde(default)]
+    pub cached_input: f64,
+    /// Price in USD per million output tokens.
+    pub output: f64,
+}
+
+/// User-supplied model price table overriding or extending the built-in
+/// price table (for example Cursor, GLM, and MiniMax models).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PriceTable {
+    /// Optional ISO date describing when the custom table was compiled.
+    pub as_of: Option<String>,
+    /// Per-model prices keyed by canonical model identifier.
+    pub models: BTreeMap<String, ModelPrice>,
+}
+
+#[derive(Debug, Deserialize)]
+struct WrappedPriceTable {
+    #[serde(default)]
+    as_of: Option<String>,
+    models: BTreeMap<String, ModelPrice>,
+}
+
+fn validate_model_prices(models: &BTreeMap<String, ModelPrice>) -> Result<(), IngestError> {
+    for (model, price) in models {
+        for (field, val) in [
+            ("input", price.input),
+            ("cached_input", price.cached_input),
+            ("output", price.output),
+        ] {
+            if !val.is_finite() || val < 0.0 {
+                return Err(fail(format!(
+                    "price table entry for {model:?} has invalid {field} rate {val}: expected finite non-negative USD per million tokens"
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
+impl PriceTable {
+    /// Parse a user price table JSON document.
+    ///
+    /// Accepts either a flat JSON object (`{"model": {"input": 1.0, "cached_input": 0.1, "output": 5.0}}`)
+    /// or a wrapped object (`{"as_of": "2026-12-09", "models": {...}}`).
+    pub fn from_json(text: &str) -> Result<Self, IngestError> {
+        let trimmed = text.trim();
+        if trimmed.is_empty() {
+            return Err(fail("price table JSON is empty"));
+        }
+        let value: serde_json::Value = serde_json::from_str(trimmed)
+            .map_err(|e| fail(format!("price table is not valid JSON: {e}")))?;
+        let Some(obj) = value.as_object() else {
+            return Err(fail(
+                "price table JSON must be an object mapping model names or holding {\"as_of\", \"models\"}",
+            ));
+        };
+        let table = if obj.contains_key("models") {
+            let wrapped: WrappedPriceTable = serde_json::from_value(value)
+                .map_err(|e| fail(format!("invalid wrapped price table: {e}")))?;
+            Self {
+                as_of: wrapped.as_of.filter(|s| !s.trim().is_empty()),
+                models: wrapped.models,
+            }
+        } else {
+            let models: BTreeMap<String, ModelPrice> = serde_json::from_value(value)
+                .map_err(|e| fail(format!("invalid price table entries: {e}")))?;
+            Self {
+                as_of: None,
+                models,
+            }
+        };
+        validate_model_prices(&table.models)?;
+        Ok(table)
+    }
+
+    /// Return this table's declared date, falling back to the built-in
+    /// table date when none was set.
+    pub fn effective_as_of(&self) -> &str {
+        self.as_of.as_deref().unwrap_or(PRICE_TABLE_AS_OF)
+    }
+}
+
+/// Optional settings for session ingestion: recorded span cost
+/// attributes and a user-supplied price table.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct IngestOptions {
+    /// Span attribute names checked (in order) for pre-recorded USD
+    /// cost before falling back to [`DEFAULT_COST_ATTRIBUTES`] and price tables.
+    pub cost_attributes: Vec<String>,
+    /// Custom price table checked before the built-in table.
+    pub prices: Option<PriceTable>,
+}
+
+impl IngestOptions {
+    /// Return the deduplicated list of span cost attributes to check in
+    /// priority order: user-supplied names first, then [`DEFAULT_COST_ATTRIBUTES`].
+    pub fn effective_cost_attributes(&self) -> Vec<&str> {
+        let mut out = Vec::new();
+        for attr in &self.cost_attributes {
+            let trimmed = attr.trim();
+            if !trimmed.is_empty() && !out.contains(&trimmed) {
+                out.push(trimmed);
+            }
+        }
+        for &default_attr in DEFAULT_COST_ATTRIBUTES {
+            if !out.contains(&default_attr) {
+                out.push(default_attr);
+            }
+        }
+        out
+    }
 }
 
 fn price_exact(model: &str) -> Option<ModelPrice> {
@@ -167,13 +291,32 @@ fn dash_version_as_dots(model: &str) -> String {
     out
 }
 
+fn price_for_custom(model: &str, table: &PriceTable) -> Option<ModelPrice> {
+    if let Some(price) = table.models.get(model).copied() {
+        return Some(price);
+    }
+    let base = strip_date_suffix(model).unwrap_or(model);
+    if base != model
+        && let Some(price) = table.models.get(base).copied()
+    {
+        return Some(price);
+    }
+    let dotted = dash_version_as_dots(base);
+    if dotted != base {
+        return table.models.get(&dotted).copied();
+    }
+    None
+}
+
 /// The table row for a model id, tolerating the snapshot shapes
-/// real exports carry. The exact id is tried first, then the id
-/// with one trailing date suffix stripped, then the dash version
-/// form read as the dot form. Every candidate must match a row
-/// exactly, so a transform can only price a model the table
-/// carries under its canonical name (INV-84).
-fn price_for(model: &str) -> Option<ModelPrice> {
+/// real exports carry. Checks the custom table (when supplied) before
+/// falling back to the built-in table (INV-84).
+fn price_for_with_table(model: &str, custom: Option<&PriceTable>) -> Option<ModelPrice> {
+    if let Some(table) = custom
+        && let Some(price) = price_for_custom(model, table)
+    {
+        return Some(price);
+    }
     if let Some(price) = price_exact(model) {
         return Some(price);
     }
@@ -190,16 +333,21 @@ fn price_for(model: &str) -> Option<ModelPrice> {
     None
 }
 
-/// The priced cost of one call, or None when the table has no row for
-/// the model.
-pub(crate) fn price_call(call: &ModelCall) -> Option<f64> {
-    let price = price_for(&call.model)?;
+/// The priced cost of one call using an optional custom table before the
+/// built-in table, or None when neither table has a row for the model.
+pub(crate) fn price_call_with_table(call: &ModelCall, custom: Option<&PriceTable>) -> Option<f64> {
+    let price = price_for_with_table(&call.model, custom)?;
     let per = |tokens: u64, rate: f64| tokens as f64 * rate / 1_000_000.0;
     Some(
         per(call.input_tokens, price.input)
             + per(call.cache_read_tokens, price.cached_input)
             + per(call.output_tokens, price.output),
     )
+}
+
+#[cfg(test)]
+pub(crate) fn price_call(call: &ModelCall) -> Option<f64> {
+    price_call_with_table(call, None)
 }
 
 #[cfg(test)]
@@ -342,5 +490,32 @@ mod tests {
             ))
             .is_none()
         );
+    }
+
+    #[test]
+    fn custom_price_table_prices_unknown_models_and_overrides_builtin() {
+        let json = r#"{
+            "as_of": "2026-12-09",
+            "models": {
+                "glm-4.7": {"input": 0.50, "cached_input": 0.05, "output": 2.0},
+                "minimax-m2": {"input": 0.30, "output": 1.20}
+            }
+        }"#;
+        let table = PriceTable::from_json(json).expect("custom table parses");
+        assert_eq!(table.effective_as_of(), "2026-12-09");
+        let glm = call("glm-4-7-20261201", 100_000, 320_000, 10_000);
+        let cost = price_call_with_table(&glm, Some(&table)).expect("glm priced");
+        // 0.1M * 0.5 + 0.32M * 0.05 + 0.01M * 2.0 = 0.05 + 0.016 + 0.02 = 0.086
+        assert!((cost - 0.086).abs() < 1e-9, "cost={cost}");
+        let mm = call("minimax-m2", 1_000_000, 0, 500_000);
+        let mm_cost = price_call_with_table(&mm, Some(&table)).expect("minimax priced");
+        assert!((mm_cost - 0.90).abs() < 1e-9, "mm_cost={mm_cost}");
+    }
+
+    #[test]
+    fn custom_price_table_rejects_negative_or_bad_rates() {
+        let neg = r#"{"glm-4.7": {"input": -1.0, "output": 1.0}}"#;
+        let err = PriceTable::from_json(neg).expect_err("negative rate rejected");
+        assert!(err.message.contains("invalid input rate"));
     }
 }

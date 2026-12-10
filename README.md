@@ -236,14 +236,14 @@ Every diagram surface speaks the same scene spec and ranks the same findings ove
 
 ```text
 telorama sessions [--limit <N>] [--dir <path>] [--json]
-telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect auto|...] [--burn] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames]
+telorama agent (<session-file> | --latest [--dir <path>]) [--spans <spans.json>] [--dialect auto|...] [--cost-attr <attr>] [--prices <prices.json>] [--fail-over-usd <usd>] [--out <out.svg|out.html|->] [--theme light|dark] [--html] [--frames | --burn]
 telorama trace <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama map <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama sankey <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama heatmap <traces.json> [--out <out.svg|out.html|->] [--theme light|dark] [--html]
 telorama profile <stacks.txt> [--out <out.svg|out.html|->] [--sample-type <type>] [--theme light|dark] [--html]
-telorama diff <before> <after> [--theme light|dark] [--html] [--json] [--fail-on-regression] [--out <diff.svg|diff.html|->]
-telorama share <input> --out <dir> [--dialect auto|...] [--mode auto|...]
+telorama diff <before> <after> [--dialect <dialect>] [--cost-attr <attr>] [--prices <prices.json>] [--theme light|dark] [--html] [--json] [--fail-on-regression] [--out <diff.svg|diff.html|->]
+telorama share <input> --out <dir> [--dialect auto|...] [--cost-attr <attr>] [--prices <prices.json>] [--fail-over-usd <usd>] [--mode auto|...]
 telorama incident --traces <traces.json> [--session-logs <logs>] [--session-spans <spans.json>] [--dialect <dialect>] [--theme light|dark] [--out <scene.json>] [--render <out.svg|out.html|->] [--html]
 telorama mcp-config [claude-code|claude-desktop|codex|cursor]
 telorama inspect <traces.json>
@@ -277,6 +277,7 @@ The workspace publishes five crates on crates.io at version `1.0.1`:
 - [Verdict Studio](https://david-engelmann.github.io/telorama/viewer/) ([source](web/README.md)) & [Live WASM Sandbox](https://david-engelmann.github.io/telorama/viewer/#sandbox): interactive trace and session inspector plus zero-server browser drop-zone over your own telemetry files
 - [Worked examples](examples/README.md): step-by-step walkthroughs for traces, all session formats, incidents, and live frames
 - [Invariants](docs/INVARIANTS.md): one-to-one traceability from every guarantee to the test that enforces it
+- [Findings JSON & Price Table Schema](docs/findings-schema.md): machine-readable `findings.json` contract from `telorama share` and custom `--prices` format
 - [Roadmap](docs/ROADMAP.md) & [Decision record](DECISIONS.md): release roadmap and full historical log
 - [API reference](https://docs.rs/telorama-scene) (plus [telorama-ingest](https://docs.rs/telorama-ingest) and [telorama-svg](https://docs.rs/telorama-svg)) on docs.rs
 

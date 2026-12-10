@@ -36,7 +36,7 @@ fn fail(message: impl Into<String>) -> IngestError {
 }
 
 pub use crate::pricing::PRICE_TABLE_AS_OF;
-use crate::pricing::price_call;
+use crate::pricing::{IngestOptions, price_call_with_table};
 
 struct TurnBuilder {
     prompt_time: Option<i64>,
@@ -60,6 +60,16 @@ impl TurnBuilder {
 /// log export. The export must carry exactly one conversation. Spans
 /// may be supplied for coverage counting; this dialect merges none.
 pub fn parse_codex_session(logs_text: &str, spans: &[Span]) -> Result<AgentRun, IngestError> {
+    parse_codex_session_with_options(logs_text, spans, &IngestOptions::default())
+}
+
+/// Build the canonical run for one Codex conversation with custom
+/// ingest options (such as a user price table).
+pub fn parse_codex_session_with_options(
+    logs_text: &str,
+    spans: &[Span],
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
     let events = parse_events(logs_text)?;
     let mut conversation_ids: Vec<&str> = events
         .iter()
@@ -230,7 +240,7 @@ pub fn parse_codex_session(logs_text: &str, spans: &[Span]) -> Result<AgentRun, 
             let AgentStep::ModelCall(call) = step else {
                 continue;
             };
-            match price_call(call) {
+            match price_call_with_table(call, options.prices.as_ref()) {
                 Some(cost) => {
                     call.cost_usd = cost;
                     priced_models.insert(call.model.clone());
@@ -304,7 +314,11 @@ pub fn parse_codex_session(logs_text: &str, spans: &[Span]) -> Result<AgentRun, 
             spans_merged: 0,
         },
         pricing: Some(Pricing {
-            table_as_of: PRICE_TABLE_AS_OF.to_string(),
+            table_as_of: options
+                .prices
+                .as_ref()
+                .map(|p| p.effective_as_of().to_string())
+                .unwrap_or_else(|| PRICE_TABLE_AS_OF.to_string()),
             priced_models: priced_models.into_iter().collect(),
             unpriced_models: unpriced_models.into_iter().collect(),
         }),

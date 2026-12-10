@@ -1115,6 +1115,160 @@ fn share_command_writes_light_dark_svgs_html_and_pr_markdown() {
     let s_md = std::fs::read_to_string(session_dir.join("summary.md")).unwrap();
     assert!(s_md.contains("./scene-dark.svg"));
     assert!(s_md.contains("| Dialect | Turns | Spend | Cache hit | Wall time | Tool errors |"));
+    let s_findings: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(session_dir.join("findings.json")).unwrap())
+            .unwrap();
+    assert_eq!(s_findings["schema_version"], "1");
+    assert!(s_findings["findings"].as_array().is_some());
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
+#[test]
+fn pi_review_trace_share_and_spend_ceiling_satisfy_acceptance_criteria() {
+    let tmp = std::env::temp_dir().join(format!("telorama-pi-cli-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&tmp);
+    std::fs::create_dir_all(&tmp).unwrap();
+
+    let pi_trace = workspace_file("tests/fixtures/agents/pi-review-trace.json");
+
+    // 1) share on pi-review-trace.json writes summary.md + findings.json with exact metrics
+    let share_dir = tmp.join("share-ok");
+    let out = telorama(&[
+        "share",
+        pi_trace.to_str().unwrap(),
+        "--fail-over-usd",
+        "1.00",
+        "--out",
+        share_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "at ceiling must exit 0: stderr={}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("total_cost_usd: $1.0000"), "{stdout}");
+    assert!(stdout.contains("status: ok"), "{stdout}");
+
+    let md = std::fs::read_to_string(share_dir.join("summary.md")).unwrap();
+    assert!(md.contains("| `genai` | 1 | $1.0000 | 76.2% |"), "{md}");
+    assert!(
+        md.contains("| 3 |"),
+        "3 denied tool spans -> 3 tool errors: {md}"
+    );
+    assert!(!md.contains("unpriced"), "{md}");
+
+    let svg = std::fs::read_to_string(share_dir.join("scene-light.svg")).unwrap();
+    assert!(svg.contains("$1.0000"), "{svg}");
+    assert!(!svg.contains("unpriced"), "{svg}");
+
+    let findings_doc: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(share_dir.join("findings.json")).unwrap())
+            .unwrap();
+    assert_eq!(findings_doc["schema_version"], "1");
+    assert_eq!(findings_doc["dialect"], "genai");
+    assert!((findings_doc["total_cost_usd"].as_f64().unwrap() - 1.0).abs() < 1e-6);
+    assert_eq!(findings_doc["tool_errors"], 3);
+    let ratio = findings_doc["cache_hit_ratio"].as_f64().unwrap();
+    assert!(
+        (ratio - (320_000.0 / 420_000.0)).abs() < 1e-6,
+        "ratio={ratio}"
+    );
+    assert_eq!(findings_doc["unpriced_models"], serde_json::json!([]));
+    assert_eq!(findings_doc["tokens"]["uncached_input"], 100_000);
+    assert_eq!(findings_doc["tokens"]["cache_read"], 320_000);
+    assert_eq!(findings_doc["tokens"]["output"], 20_000);
+
+    let findings = findings_doc["findings"].as_array().unwrap();
+    let kinds: Vec<&str> = findings
+        .iter()
+        .map(|f| f["kind"].as_str().unwrap())
+        .collect();
+    assert_eq!(kinds, vec!["errors", "latency", "cost", "thrash"]);
+    for (idx, f) in findings.iter().enumerate() {
+        assert_eq!(f["rank"].as_u64().unwrap(), (idx + 1) as u64);
+        assert!(!f["message"].as_str().unwrap().is_empty());
+        assert!(!f["exemplars"].as_array().unwrap().is_empty());
+    }
+    let cost_entry = findings.iter().find(|f| f["kind"] == "cost").unwrap();
+    assert!((cost_entry["cost_usd"].as_f64().unwrap() - 1.0).abs() < 1e-6);
+    assert!(!cost_entry["message"].as_str().unwrap().contains("unpriced"));
+
+    // 2) share --fail-over-usd 0.99 exits 1 and prints total cost
+    let over_dir = tmp.join("share-over");
+    let over = telorama(&[
+        "share",
+        pi_trace.to_str().unwrap(),
+        "--fail-over-usd",
+        "0.99",
+        "--out",
+        over_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(over.status.code(), Some(1));
+    let over_stdout = String::from_utf8_lossy(&over.stdout);
+    assert!(
+        over_stdout.contains("total_cost_usd: $1.0000"),
+        "{over_stdout}"
+    );
+    assert!(over_stdout.contains("status: exceeded"), "{over_stdout}");
+
+    // 3) agent --fail-over-usd exits 1 above ceiling and 0 at/below (printing total either way)
+    let agent_svg = tmp.join("pi.svg");
+    let a_over = telorama(&[
+        "agent",
+        pi_trace.to_str().unwrap(),
+        "--fail-over-usd",
+        "0.99",
+        "--out",
+        agent_svg.to_str().unwrap(),
+    ]);
+    assert_eq!(a_over.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&a_over.stdout).contains("total_cost_usd: $1.0000"));
+
+    let a_stdout = telorama(&[
+        "agent",
+        pi_trace.to_str().unwrap(),
+        "--fail-over-usd",
+        "1.00",
+    ]);
+    assert_eq!(a_stdout.status.code(), Some(0));
+    assert!(String::from_utf8_lossy(&a_stdout.stdout).contains("<svg "));
+    assert!(String::from_utf8_lossy(&a_stdout.stderr).contains("total_cost_usd: $1.0000"));
+
+    // 4) Custom price table (--prices) prices models when pi.cost_usd is removed
+    let unpriced_path = tmp.join("pi-no-recorded-cost.json");
+    let stripped = std::fs::read_to_string(&pi_trace)
+        .unwrap()
+        .replace(r#""pi.cost_usd""#, r#""ignored.cost""#);
+    std::fs::write(&unpriced_path, stripped).unwrap();
+    let prices_path = tmp.join("prices.json");
+    std::fs::write(
+        &prices_path,
+        r#"{"as_of":"2026-12-09","models":{"cursor-fast":{"input":1.0,"cached_input":0.1,"output":5.0},"glm-4.7":{"input":2.0,"cached_input":0.2,"output":10.0},"minimax-m2":{"input":0.5,"cached_input":0.05,"output":2.0}}}"#,
+    )
+    .unwrap();
+    let priced_dir = tmp.join("share-custom-prices");
+    let priced = telorama(&[
+        "share",
+        unpriced_path.to_str().unwrap(),
+        "--prices",
+        prices_path.to_str().unwrap(),
+        "--out",
+        priced_dir.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        priced.status.code(),
+        Some(0),
+        "stderr={}",
+        String::from_utf8_lossy(&priced.stderr)
+    );
+    let priced_findings: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(priced_dir.join("findings.json")).unwrap())
+            .unwrap();
+    assert!(priced_findings["total_cost_usd"].as_f64().unwrap() > 0.0);
+    assert_eq!(priced_findings["unpriced_models"], serde_json::json!([]));
 
     let _ = std::fs::remove_dir_all(&tmp);
 }

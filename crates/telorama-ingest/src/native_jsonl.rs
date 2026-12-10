@@ -13,7 +13,7 @@ use telorama_scene::{
 };
 
 use crate::IngestError;
-use crate::pricing::{PRICE_TABLE_AS_OF, price_call};
+use crate::pricing::{IngestOptions, PRICE_TABLE_AS_OF, price_call_with_table};
 
 fn fail(message: impl Into<String>) -> IngestError {
     IngestError {
@@ -169,6 +169,15 @@ fn new_turn(prompt_id: String, start_ns: i64) -> AgentTurn {
 /// respects exported `costUSD` when present, and falls back to the
 /// engine's disclosed pricing table otherwise.
 pub fn parse_claude_code_jsonl(text: &str) -> Result<AgentRun, IngestError> {
+    parse_claude_code_jsonl_with_options(text, &IngestOptions::default())
+}
+
+/// Build the canonical [`AgentRun`] from a native Claude Code JSONL
+/// session transcript with custom ingest options.
+pub fn parse_claude_code_jsonl_with_options(
+    text: &str,
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
     let records = parse_jsonl_records(text, "claude_code_jsonl")?;
     let mut session_ids = BTreeSet::new();
     for rec in &records {
@@ -317,7 +326,7 @@ pub fn parse_claude_code_jsonl(text: &str) -> Result<AgentRun, IngestError> {
                         priced_models.insert(call.model.clone());
                     } else {
                         used_table_pricing = true;
-                        match price_call(&call) {
+                        match price_call_with_table(&call, options.prices.as_ref()) {
                             Some(cost) => {
                                 call.cost_usd = cost;
                                 priced_models.insert(call.model.clone());
@@ -386,9 +395,14 @@ pub fn parse_claude_code_jsonl(text: &str) -> Result<AgentRun, IngestError> {
         ));
     }
 
+    let table_as_of = options
+        .prices
+        .as_ref()
+        .map(|p| p.effective_as_of().to_string())
+        .unwrap_or_else(|| PRICE_TABLE_AS_OF.to_string());
     let pricing = if used_table_pricing {
         Some(Pricing {
-            table_as_of: PRICE_TABLE_AS_OF.to_string(),
+            table_as_of,
             priced_models: priced_models.into_iter().collect(),
             unpriced_models: unpriced_models.into_iter().collect(),
         })
@@ -417,6 +431,15 @@ pub fn parse_claude_code_jsonl(text: &str) -> Result<AgentRun, IngestError> {
 /// `custom_tool_call` with its `*_output` by `call_id`, and prices calls
 /// using the engine's disclosed price table.
 pub fn parse_codex_jsonl(text: &str) -> Result<AgentRun, IngestError> {
+    parse_codex_jsonl_with_options(text, &IngestOptions::default())
+}
+
+/// Build the canonical [`AgentRun`] from a native Codex CLI JSONL
+/// rollout file with custom ingest options.
+pub fn parse_codex_jsonl_with_options(
+    text: &str,
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
     let records = parse_jsonl_records(text, "codex_jsonl")?;
     let mut session_ids = BTreeSet::new();
     for rec in &records {
@@ -533,7 +556,7 @@ pub fn parse_codex_jsonl(text: &str) -> Result<AgentRun, IngestError> {
                             cache_creation_tokens: 0,
                             cost_usd: 0.0,
                         };
-                        match price_call(&call) {
+                        match price_call_with_table(&call, options.prices.as_ref()) {
                             Some(cost) => {
                                 call.cost_usd = cost;
                                 priced_models.insert(call.model.clone());
@@ -645,7 +668,11 @@ pub fn parse_codex_jsonl(text: &str) -> Result<AgentRun, IngestError> {
             spans_merged: 0,
         },
         pricing: Some(Pricing {
-            table_as_of: PRICE_TABLE_AS_OF.to_string(),
+            table_as_of: options
+                .prices
+                .as_ref()
+                .map(|p| p.effective_as_of().to_string())
+                .unwrap_or_else(|| PRICE_TABLE_AS_OF.to_string()),
             priced_models: priced_models.into_iter().collect(),
             unpriced_models: unpriced_models.into_iter().collect(),
         }),
@@ -712,6 +739,17 @@ pub fn parse_session_auto(
     spans_text: Option<&str>,
     spans: &[telorama_scene::Span],
 ) -> Result<AgentRun, IngestError> {
+    parse_session_auto_with_options(logs_text, spans_text, spans, &IngestOptions::default())
+}
+
+/// Parse an agent session export automatically with custom ingest
+/// options (recorded cost attribute overrides and user price tables).
+pub fn parse_session_auto_with_options(
+    logs_text: Option<&str>,
+    spans_text: Option<&str>,
+    spans: &[telorama_scene::Span],
+    options: &IngestOptions,
+) -> Result<AgentRun, IngestError> {
     let dialect = if logs_text.is_some() || spans_text.is_some() {
         detect_session_dialect(logs_text, spans_text)?
     } else if spans.iter().any(|s| {
@@ -727,17 +765,20 @@ pub fn parse_session_auto(
             logs_text.ok_or_else(|| fail("claude_code dialect requires logs"))?,
             spans,
         ),
-        "codex" => crate::parse_codex_session(
+        "codex" => crate::parse_codex_session_with_options(
             logs_text.ok_or_else(|| fail("codex dialect requires logs"))?,
             spans,
+            options,
         ),
-        "claude_code_jsonl" => parse_claude_code_jsonl(
+        "claude_code_jsonl" => parse_claude_code_jsonl_with_options(
             logs_text.ok_or_else(|| fail("claude_code_jsonl dialect requires logs"))?,
+            options,
         ),
-        "codex_jsonl" => {
-            parse_codex_jsonl(logs_text.ok_or_else(|| fail("codex_jsonl dialect requires logs"))?)
-        }
-        "openinference" => crate::parse_openinference_session(spans),
-        _ => crate::parse_genai_session(spans),
+        "codex_jsonl" => parse_codex_jsonl_with_options(
+            logs_text.ok_or_else(|| fail("codex_jsonl dialect requires logs"))?,
+            options,
+        ),
+        "openinference" => crate::parse_openinference_session_with_options(spans, options),
+        _ => crate::parse_genai_session_with_options(spans, options),
     }
 }

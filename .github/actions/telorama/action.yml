@@ -33,8 +33,20 @@ inputs:
     description: "Fail with exit code 2 if diff detects an error, latency, tool-error, cost, or cache regression"
     required: false
     default: "false"
+  fail-over-usd:
+    description: "Optional USD spend ceiling passed to telorama share (--fail-over-usd); fails with exit code 1 if exceeded"
+    required: false
+    default: ""
+  prices:
+    description: "Optional path to a custom model price JSON file passed to --prices"
+    required: false
+    default: ""
+  cost-attr:
+    description: "Optional recorded span cost attribute name override passed to --cost-attr"
+    required: false
+    default: ""
   out-dir:
-    description: "Directory where summary.md and SVG/HTML artifacts are written"
+    description: "Directory where summary.md, findings.json, and SVG/HTML artifacts are written"
     required: false
     default: "telorama-report"
   base-url:
@@ -46,6 +58,9 @@ outputs:
   summary-path:
     description: "Path to the generated Markdown summary card"
     value: ${{ steps.run.outputs.summary_path }}
+  findings-path:
+    description: "Path to the ranked findings.json report produced in share mode"
+    value: ${{ steps.run.outputs.findings_path }}
   svg-light-path:
     description: "Path to the light-theme SVG diagram"
     value: ${{ steps.run.outputs.svg_light_path }}
@@ -69,6 +84,9 @@ runs:
         TELORAMA_MODE: ${{ inputs.mode }}
         TELORAMA_DIALECT: ${{ inputs.dialect }}
         TELORAMA_FAIL_ON_REG: ${{ inputs.fail-on-regression }}
+        TELORAMA_FAIL_OVER_USD: ${{ inputs.fail-over-usd }}
+        TELORAMA_PRICES: ${{ inputs.prices }}
+        TELORAMA_COST_ATTR: ${{ inputs.cost-attr }}
         TELORAMA_OUT_DIR: ${{ inputs.out-dir }}
         TELORAMA_BASE_URL: ${{ inputs.base-url }}
       run: |
@@ -148,15 +166,32 @@ runs:
           if [[ -n "$TELORAMA_BASE_URL" ]]; then
             ARGS+=(--base-url "$TELORAMA_BASE_URL")
           fi
+          if [[ -n "$TELORAMA_COST_ATTR" ]]; then
+            ARGS+=(--cost-attr "$TELORAMA_COST_ATTR")
+          fi
+          if [[ -n "$TELORAMA_PRICES" ]]; then
+            ARGS+=(--prices "$TELORAMA_PRICES")
+          fi
+          if [[ -n "$TELORAMA_FAIL_OVER_USD" ]]; then
+            ARGS+=(--fail-over-usd "$TELORAMA_FAIL_OVER_USD")
+          fi
+          set +e
           "$TELORAMA_BIN" "${ARGS[@]}"
+          SHARE_CODE=$?
+          set -e
           SUMMARY_MD="${TELORAMA_OUT_DIR}/summary.md"
+          FINDINGS_JSON="${TELORAMA_OUT_DIR}/findings.json"
           if [[ -n "${GITHUB_STEP_SUMMARY:-}" && -f "$SUMMARY_MD" ]]; then
             cat "$SUMMARY_MD" >> "$GITHUB_STEP_SUMMARY"
           fi
           {
             echo "summary_path=${SUMMARY_MD}"
+            echo "findings_path=${FINDINGS_JSON}"
             echo "svg_light_path=${TELORAMA_OUT_DIR}/scene-light.svg"
             echo "svg_dark_path=${TELORAMA_OUT_DIR}/scene-dark.svg"
             echo "has_regression=false"
           } >> "$GITHUB_OUTPUT"
+          if [[ "$SHARE_CODE" -ne 0 ]]; then
+            exit "$SHARE_CODE"
+          fi
         fi

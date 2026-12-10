@@ -36,7 +36,7 @@ pub mod codex;
 pub mod discovery;
 pub(crate) mod events;
 pub mod native_jsonl;
-mod pricing;
+pub mod pricing;
 pub mod span_dialects;
 pub mod state;
 
@@ -46,15 +46,21 @@ use std::fmt;
 use telorama_scene::{Span, SpanKind, StackSample};
 
 pub use claude_code::parse_claude_code_session;
-pub use codex::parse_codex_session;
+pub use codex::{parse_codex_session, parse_codex_session_with_options};
 pub use discovery::{
     LocalSession, LocalSessionRoot, SessionSourceKind, default_session_roots,
     discover_local_sessions,
 };
 pub use native_jsonl::{
-    detect_session_dialect, parse_claude_code_jsonl, parse_codex_jsonl, parse_session_auto,
+    detect_session_dialect, parse_claude_code_jsonl, parse_claude_code_jsonl_with_options,
+    parse_codex_jsonl, parse_codex_jsonl_with_options, parse_session_auto,
+    parse_session_auto_with_options,
 };
-pub use span_dialects::{parse_genai_session, parse_openinference_session};
+pub use pricing::{DEFAULT_COST_ATTRIBUTES, IngestOptions, ModelPrice, PriceTable};
+pub use span_dialects::{
+    parse_genai_session, parse_genai_session_with_options, parse_openinference_session,
+    parse_openinference_session_with_options,
+};
 pub use state::parse_agent_state;
 
 /// An ingest failure with a message specific enough to act on.
@@ -185,7 +191,15 @@ struct OtlpSpan {
 #[derive(Debug, Deserialize)]
 struct OtlpStatus {
     #[serde(default)]
-    code: i32,
+    code: Option<serde_json::Value>,
+}
+
+fn status_is_error(status: &Option<OtlpStatus>) -> bool {
+    match status.as_ref().and_then(|s| s.code.as_ref()) {
+        Some(serde_json::Value::Number(n)) => n.as_i64() == Some(2),
+        Some(serde_json::Value::String(s)) => s == "STATUS_CODE_ERROR" || s == "2",
+        _ => false,
+    }
 }
 
 fn nano_value(v: &Option<serde_json::Value>) -> Option<i64> {
@@ -254,7 +268,7 @@ fn convert(doc: &ExportRequest, out: &mut Vec<Span>) -> Result<(), IngestError> 
                         .entry(format!("resource.{k}"))
                         .or_insert_with(|| v.clone());
                 }
-                let status_error = raw.status.as_ref().map(|s| s.code) == Some(2);
+                let status_error = status_is_error(&raw.status);
                 let attr_error = attributes
                     .get("error")
                     .map(|v| v == "true")

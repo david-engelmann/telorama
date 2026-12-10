@@ -17,9 +17,9 @@ When working directly in a shell without writing a scene spec JSON first:
 - `telorama sankey <traces.json> --out <out.svg|out.html|-> [--theme light|dark]`: conserved call-depth flow with `other` residual bucket
 - `telorama heatmap <traces.json> --out <out.svg|out.html|-> [--theme light|dark]`: latency distribution over explicit second buckets
 - `telorama profile <stacks.txt> --out <out.svg|out.html|-> [--sample-type cpu]`: sampled flame graph verified against exact stack total
-- `telorama agent (<session-file> | --latest) [--dialect auto] --out <out.svg|out.html|-> [--frames | --burn]`: canonical run timeline, `token_burn` chart, or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
-- `telorama diff <before> <after> [--fail-on-regression] --out <diff.svg|diff.html|diff.json|->`: percentile, error, cost, cache, and tool-error regression diff (exit code `2` on regression)
-- `telorama share <input> --out <dir>`: emit paired `scene-light.svg`, `scene-dark.svg`, zero-script `scene.html`, and paste-ready PR `summary.md`
+- `telorama agent (<session-file> | --latest) [--dialect auto] [--cost-attr <attr>] [--prices <file.json>] [--fail-over-usd <usd>] --out <out.svg|out.html|-> [--frames | --burn]`: canonical run timeline, `token_burn` chart, or per-turn framebook across all 6 session formats (`claude_code`, `codex`, `claude_code_jsonl`, `codex_jsonl`, `genai`, `openinference`, or `auto`)
+- `telorama diff <before> <after> [--cost-attr <attr>] [--prices <file.json>] [--fail-on-regression] --out <diff.svg|diff.html|diff.json|->`: percentile, error, cost, cache, and tool-error regression diff (exit code `2` on regression)
+- `telorama share <input> [--cost-attr <attr>] [--prices <file.json>] [--fail-over-usd <usd>] --out <dir>`: emit paired `scene-light.svg`, `scene-dark.svg`, zero-script `scene.html`, paste-ready PR `summary.md`, and machine-readable `findings.json` (`docs/findings-schema.md`)
 - `telorama incident --traces <traces.json> --render <out.svg|out.html>`: automated 4-panel incident triage composition
 
 ## MCP tools
